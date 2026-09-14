@@ -1,0 +1,16 @@
+temp.md
+reference/
+
+node_modules/
+dist/
+build/
+.turbo/
+
+.env
+.env.*
+!.env.example
+
+*.mp4
+
+.DS_Store
+*.log
