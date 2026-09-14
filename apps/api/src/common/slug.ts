@@ -5,7 +5,7 @@
  * string is decomposed (NFD) and the combining marks stripped before anything
  * else happens: "ação" becomes "acao", not "a-o".
  */
-export function slugify(title: string): number {
+export function slugify(title: string): string {
   return title
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
