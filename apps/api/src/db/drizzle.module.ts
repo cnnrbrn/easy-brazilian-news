@@ -1,4 +1,10 @@
-import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
+import {
+  Global,
+  Inject,
+  Logger,
+  Module,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
@@ -23,7 +29,19 @@ export type Database = NodePgDatabase<typeof schema>;
     {
       provide: PG_POOL,
       inject: [ENV],
-      useFactory: (env: Env): Pool => new Pool({ connectionString: env.DATABASE_URL }),
+      useFactory: (env: Env): Pool => {
+        const pool = new Pool({ connectionString: env.DATABASE_URL });
+
+        // An idle client losing its connection emits 'error' on the pool.
+        // Unhandled, that is an uncaught exception and Node exits - so a
+        // database restart would kill the process and take liveness with it.
+        // Readiness is what should fail here, not the container.
+        pool.on('error', (error) => {
+          new Logger('PgPool').error(error.message);
+        });
+
+        return pool;
+      },
     },
     {
       provide: DRIZZLE,
