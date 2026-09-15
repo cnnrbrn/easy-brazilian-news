@@ -5,6 +5,16 @@ const envSchema = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
+  // No default: a wrong-but-present connection string is far harder to debug
+  // than a missing one, and there is no sensible database to fall back to.
+  DATABASE_URL: z
+    .string()
+    .url()
+    .refine(
+      (value) =>
+        value.startsWith('postgresql://') || value.startsWith('postgres://'),
+      { message: 'must be a postgresql:// connection string' },
+    ),
 });
 
 export type Env = z.infer<typeof envSchema>;

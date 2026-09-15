@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+
+import { loadEnv } from './env';
+
+const valid = {
+  DATABASE_URL: 'postgresql://ebn:ebn@localhost:5432/ebn',
+};
+
+describe('loadEnv', () => {
+  it('applies defaults for optional variables', () => {
+    const env = loadEnv(valid);
+
+    expect(env.NODE_ENV).toBe('development');
+    expect(env.PORT).toBe(3000);
+  });
+
+  it('coerces PORT from a string', () => {
+    const env = loadEnv({ ...valid, PORT: '8080' });
+
+    expect(env.PORT).toBe(8080);
+  });
+
+  it('throws when DATABASE_URL is missing', () => {
+    expect(() => loadEnv({})).toThrow(/DATABASE_URL/);
+  });
+
+  it('throws when DATABASE_URL is not a postgres connection string', () => {
+    expect(() => loadEnv({ DATABASE_URL: 'mysql://localhost:3306/ebn' })).toThrow(
+      /postgresql/,
+    );
+  });
+
+  it('throws on an unknown NODE_ENV', () => {
+    expect(() => loadEnv({ ...valid, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
+  });
+});

@@ -5,7 +5,14 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    // The base config sets noEmit for typecheck-only packages; this one has to
+    // actually build. `tsc --noEmit` on the command line still overrides it.
+    "noEmit": false,
+    // `tsc --noEmit` (typecheck) and `nest build` would otherwise share one
+    // .tsbuildinfo, and a typecheck run convinces the next build there is
+    // nothing to emit.
+    "incremental": false
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

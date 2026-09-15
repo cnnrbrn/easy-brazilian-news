@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ebn
+      POSTGRES_PASSWORD: ebn
+      POSTGRES_DB: ebn
+    # 5433 on the host: 5432 is commonly already taken by another project's
+    # Postgres, and the failure that causes is a confusing auth error rather
+    # than a connection refused.
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ebn -d ebn"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:
