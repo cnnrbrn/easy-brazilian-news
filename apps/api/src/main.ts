@@ -7,13 +7,14 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
-import { loadEnv } from './config/env';
+import { ENV } from './config/config.module';
+import type { Env } from './config/env';
 
 async function bootstrap(): Promise<void> {
-
-  const env = loadEnv();
-
+  // ConfigModule parses the environment while the app is being constructed,
+  // so bad config throws here rather than on some later request.
   const app = await NestFactory.create(AppModule);
+  const env = app.get<Env>(ENV);
 
   app.enableShutdownHooks();
 
