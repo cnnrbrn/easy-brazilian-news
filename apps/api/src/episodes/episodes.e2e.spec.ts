@@ -1,0 +1,95 @@
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+import { AppModule } from '../app.module';
+import { ENV } from '../config/config.module';
+import { loadEnv } from '../config/env';
+import { DRIZZLE, type Database } from '../db/drizzle.module';
+import { episodes } from '../db/schema';
+import { TEST_DATABASE_URL } from '../test/db';
+
+const base = '/api/admin/episodes';
+const input = { date: '2026-09-18', title: 'Ação no Congresso', script: 'Olá.' };
+
+let app: INestApplication;
+let db: Database;
+
+beforeAll(async () => {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(ENV)
+    .useValue(loadEnv({ NODE_ENV: 'test', DATABASE_URL: TEST_DATABASE_URL }))
+    .compile();
+
+  app = moduleRef.createNestApplication();
+  await app.init();
+  db = app.get(DRIZZLE);
+});
+
+afterAll(async () => {
+  await app.close();
+});
+
+beforeEach(async () => {
+  await db.delete(episodes);
+});
+
+describe('/api/admin/episodes', () => {
+  it('creates, reads, updates and deletes an episode', async () => {
+    const created = await request(app.getHttpServer()).post(base).send(input).expect(201);
+    const url = `${base}/${created.body.id}`;
+
+    await request(app.getHttpServer()).get(base).expect(200).expect((res) => {
+      expect(res.body).toHaveLength(1);
+    });
+
+    await request(app.getHttpServer())
+      .patch(url)
+      .send({ title: 'Novo' })
+      .expect(200)
+      .expect((res) => expect(res.body.title).toBe('Novo'));
+
+    await request(app.getHttpServer()).delete(url).expect(204);
+    await request(app.getHttpServer()).get(url).expect(404);
+  });
+
+  it('400s naming the bad field', async () => {
+    const res = await request(app.getHttpServer())
+      .post(base)
+      .send({ ...input, date: '18/09/2026' })
+      .expect(400);
+
+    expect(res.body.errors).toEqual([expect.objectContaining({ field: 'date' })]);
+  });
+
+  it('400s on a date that does not exist', async () => {
+    await request(app.getHttpServer())
+      .post(base)
+      .send({ ...input, date: '2026-02-30' })
+      .expect(400);
+  });
+
+  it('400s on a field the client does not own', async () => {
+    await request(app.getHttpServer())
+      .post(base)
+      .send({ ...input, slug: 'mine' })
+      .expect(400);
+  });
+
+  it('400s on an empty update', async () => {
+    await request(app.getHttpServer()).patch(`${base}/1`).send({}).expect(400);
+  });
+
+  it('400s on a non-numeric id', async () => {
+    await request(app.getHttpServer()).get(`${base}/abc`).expect(400);
+  });
+
+  it('409s on a duplicate date', async () => {
+    await request(app.getHttpServer()).post(base).send(input).expect(201);
+    await request(app.getHttpServer())
+      .post(base)
+      .send({ ...input, title: 'Outra' })
+      .expect(409);
+  });
+});
