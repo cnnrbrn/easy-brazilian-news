@@ -8,7 +8,7 @@ import { ENV } from '../config/config.module';
 import { loadEnv } from '../config/env';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
-import { TEST_DATABASE_URL } from '../test/db';
+import { testDatabaseUrl } from '../test/db';
 
 const base = '/api/admin/episodes';
 const input = { date: '2026-09-18', title: 'Ação no Congresso', script: 'Olá.' };
@@ -19,7 +19,7 @@ let db: Database;
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ENV)
-    .useValue(loadEnv({ NODE_ENV: 'test', DATABASE_URL: TEST_DATABASE_URL }))
+    .useValue(loadEnv({ NODE_ENV: 'test', DATABASE_URL: testDatabaseUrl() }))
     .compile();
 
   app = moduleRef.createNestApplication();
