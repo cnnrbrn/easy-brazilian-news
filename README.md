@@ -19,6 +19,7 @@ cp apps/api/.env.example apps/api/.env
 pnpm --filter @ebn/api db:migrate
 
 pnpm --filter @ebn/api dev
+pnpm --filter @ebn/admin dev                # Admin on localhost:5173
 ```
 
 Check it is up:
@@ -53,6 +54,7 @@ Migrations are committed. Generate them locally, review the SQL, commit it.
 
 ```
 apps/api        Nest API - admin endpoints, render bundle, health
+apps/admin      Admin SPA - Vite + React + TanStack Router + Tailwind
 docs/adr        Architecture decision records
 ```
 

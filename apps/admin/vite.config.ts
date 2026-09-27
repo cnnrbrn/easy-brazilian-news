@@ -1,0 +1,14 @@
+import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  // The router plugin must run before React's.
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.spec.tsx'],
+    setupFiles: ['src/test/setup.ts'],
+  },
+});
