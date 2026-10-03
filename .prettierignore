@@ -1,0 +1,4 @@
+# Generated; .gitignore'd paths are already skipped.
+pnpm-lock.yaml
+apps/admin/src/routeTree.gen.ts
+apps/api/drizzle/
