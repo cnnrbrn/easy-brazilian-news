@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { EpisodeListItem } from '@/api/episodes';
+import type { EpisodeListItem } from '@ebn/contracts';
 import { renderRoute } from '@/test/render';
 
 function stubFetch(response: Response) {

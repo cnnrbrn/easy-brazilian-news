@@ -1,7 +1,7 @@
+import type { CreateEpisodeInput } from '@ebn/contracts';
 import type { SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
-import type { CreateEpisodeInput } from '@/api/episodes';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';

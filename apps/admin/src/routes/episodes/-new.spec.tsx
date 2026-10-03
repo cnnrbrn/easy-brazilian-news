@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { EpisodeListItem } from '@/api/episodes';
+import type { EpisodeListItem } from '@ebn/contracts';
 import { renderRoute } from '@/test/render';
 
 const created: EpisodeListItem = {
