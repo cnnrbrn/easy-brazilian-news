@@ -47,7 +47,13 @@ function EpisodesPage() {
         {data.map((episode) => (
           <li key={episode.id} className="flex gap-4 py-2">
             <span className="text-gray-500">{episode.date}</span>
-            <span>{episode.title}</span>
+            <Link
+              to="/episodes/$id"
+              params={{ id: episode.id }}
+              className="underline-offset-4 hover:underline"
+            >
+              {episode.title}
+            </Link>
           </li>
         ))}
       </ul>

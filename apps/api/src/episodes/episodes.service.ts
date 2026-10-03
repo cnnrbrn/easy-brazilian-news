@@ -1,11 +1,10 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { CreateEpisodeInput, UpdateEpisodeInput } from '@ebn/contracts';
 import { desc, eq, sql } from 'drizzle-orm';
 
 import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
-import type { CreateEpisodeDto } from './dto/create-episode.dto';
-import type { UpdateEpisodeDto } from './dto/update-episode.dto';
 
 // Never select the audio bytes; ~5MB per row.
 const listColumns = {
@@ -35,7 +34,7 @@ const detailColumns = {
 export class EpisodesService {
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
-  async create(dto: CreateEpisodeDto) {
+  async create(dto: CreateEpisodeInput) {
     const [row] = await this.withConflicts(() =>
       this.db
         .insert(episodes)
@@ -59,7 +58,7 @@ export class EpisodesService {
   }
 
   // The slug is set once on create; changing it would break published URLs.
-  async update(id: number, dto: UpdateEpisodeDto) {
+  async update(id: number, dto: UpdateEpisodeInput) {
     if (dto.script !== undefined) {
       const current = await this.findOne(id);
 

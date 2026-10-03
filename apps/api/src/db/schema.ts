@@ -1,3 +1,4 @@
+import type { Word } from '@ebn/contracts';
 import {
   customType,
   date,
@@ -10,18 +11,6 @@ import {
   timestamp,
   varchar,
 } from 'drizzle-orm/pg-core';
-
-/**
- * A single word of the transcript, with the timings that came back from
- * ElevenLabs. `lineBreak` marks where the rendered video splits one on-screen
- * text block from the next.
- */
-export type Word = {
-  text: string;
-  start: number;
-  end: number;
-  lineBreak?: true;
-};
 
 /**
  * Drizzle has no built-in bytea column. Audio lives in Postgres rather than
