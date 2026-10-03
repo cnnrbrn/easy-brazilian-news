@@ -1,23 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { EpisodeListItem } from '../api/episodes';
-import { createAppRouter } from '../router';
-
-function renderHome() {
-  // A fresh client per test so no cached data leaks between them; no retries
-  // so an error shows at once.
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const history = createMemoryHistory({ initialEntries: ['/'] });
-
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={createAppRouter(queryClient, history)} />
-    </QueryClientProvider>,
-  );
-}
+import type { EpisodeListItem } from '@/api/episodes';
+import { renderRoute } from '@/test/render';
 
 function stubFetch(response: Response) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
@@ -44,7 +29,7 @@ describe('/', () => {
   it('lists episodes', async () => {
     stubFetch(Response.json([episode]));
 
-    renderHome();
+    renderRoute('/');
 
     expect(await screen.findByText('Chuva forte em São Paulo')).toBeInTheDocument();
     expect(screen.getByText('2026-10-01')).toBeInTheDocument();
@@ -54,7 +39,7 @@ describe('/', () => {
   it('says so when there are no episodes', async () => {
     stubFetch(Response.json([]));
 
-    renderHome();
+    renderRoute('/');
 
     expect(await screen.findByText('No episodes yet.')).toBeInTheDocument();
   });
@@ -62,7 +47,7 @@ describe('/', () => {
   it('shows an error when the API fails', async () => {
     stubFetch(new Response(null, { status: 500 }));
 
-    renderHome();
+    renderRoute('/');
 
     expect(await screen.findByText('Could not load episodes.')).toBeInTheDocument();
   });

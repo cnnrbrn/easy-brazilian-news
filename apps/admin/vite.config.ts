@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   // The router plugin must run before React's.
   plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+  // Resolves the `@/` alias from tsconfig.json's `paths`.
+  resolve: { tsconfigPaths: true },
   server: {
     proxy: {
       '/api': 'http://localhost:3000',
