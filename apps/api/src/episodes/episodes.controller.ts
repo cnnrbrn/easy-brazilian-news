@@ -9,10 +9,14 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import {
+  createEpisodeSchema,
+  updateEpisodeSchema,
+  type CreateEpisodeInput,
+  type UpdateEpisodeInput,
+} from '@ebn/contracts';
 
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
-import { createEpisodeSchema, type CreateEpisodeDto } from './dto/create-episode.dto';
-import { updateEpisodeSchema, type UpdateEpisodeDto } from './dto/update-episode.dto';
 import { EpisodesService } from './episodes.service';
 
 @Controller('api/admin/episodes')
@@ -20,7 +24,7 @@ export class EpisodesController {
   constructor(private readonly episodes: EpisodesService) {}
 
   @Post()
-  create(@Body(new ZodValidationPipe(createEpisodeSchema)) dto: CreateEpisodeDto) {
+  create(@Body(new ZodValidationPipe(createEpisodeSchema)) dto: CreateEpisodeInput) {
     return this.episodes.create(dto);
   }
 
@@ -37,7 +41,7 @@ export class EpisodesController {
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body(new ZodValidationPipe(updateEpisodeSchema)) dto: UpdateEpisodeDto,
+    @Body(new ZodValidationPipe(updateEpisodeSchema)) dto: UpdateEpisodeInput,
   ) {
     return this.episodes.update(id, dto);
   }
