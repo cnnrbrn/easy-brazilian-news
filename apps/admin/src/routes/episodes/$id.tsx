@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import type { UpdateEpisodeInput } from '@ebn/contracts';
-import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { ApiError } from '@/api/api-error';
@@ -13,7 +12,16 @@ import {
 } from '@/api/episodes';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EpisodeForm } from '@/components/episode-form';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 export const Route = createFileRoute('/episodes/$id')({
   // URL params are strings; convert once so the loader and component get a number.
@@ -21,8 +29,14 @@ export const Route = createFileRoute('/episodes/$id')({
     parse: ({ id }) => ({ id: Number(id) }),
     stringify: ({ id }) => ({ id: String(id) }),
   },
-  loader: ({ context, params }) =>
-    context.queryClient.query({ ...episodeQueryOptions(params.id), staleTime: 'static' }),
+  // Fills the query cache for the component; returns only the breadcrumb.
+  loader: async ({ context, params }) => {
+    const episode = await context.queryClient.query({
+      ...episodeQueryOptions(params.id),
+      staleTime: 'static',
+    });
+    return { crumb: episode.title };
+  },
   component: EditEpisodePage,
   pendingComponent: () => <PageMessage>Loading...</PageMessage>,
   errorComponent: ({ error }) => (
@@ -36,15 +50,10 @@ export const Route = createFileRoute('/episodes/$id')({
 
 function Header() {
   return (
-    <>
-      <Button variant="ghost" size="sm" asChild className="mb-2 -ml-2.5">
-        <Link to="/">
-          <ArrowLeft data-icon="inline-start" />
-          Back to episodes
-        </Link>
-      </Button>
-      <h1 className="text-2xl font-semibold">Edit episode</h1>
-    </>
+    <PageHeader
+      title="Edit episode"
+      description="The script locks once audio has been generated."
+    />
   );
 }
 
@@ -71,7 +80,7 @@ function EditEpisodePage() {
         queryKey: episodesQueryOptions.queryKey,
         refetchType: 'all',
       });
-      await navigate({ to: '/' });
+      await navigate({ to: '/episodes' });
     },
   });
 
@@ -84,7 +93,7 @@ function EditEpisodePage() {
         exact: true,
         refetchType: 'all',
       });
-      await navigate({ to: '/' });
+      await navigate({ to: '/episodes' });
       queryClient.removeQueries({ queryKey: episodeQueryOptions(id).queryKey });
     },
   });
@@ -102,25 +111,33 @@ function EditEpisodePage() {
         pendingLabel="Saving..."
       />
 
-      <div className="mt-8 border-t pt-6">
-        <ConfirmDialog
-          trigger={
-            <Button variant="destructive" disabled={deleteMutation.isPending}>
-              {deleteMutation.isPending ? 'Deleting...' : 'Delete episode'}
-            </Button>
-          }
-          title="Delete this episode?"
-          description="This can't be undone."
-          confirmLabel="Delete"
-          destructive
-          onConfirm={() => deleteMutation.mutate()}
-        />
+      <Card className="mt-6 ring-destructive/30 [--card-spacing:--spacing(6)]">
+        <CardHeader>
+          <CardTitle>Danger zone</CardTitle>
+          <CardDescription>Deleting an episode removes it for good.</CardDescription>
+          <CardAction>
+            <ConfirmDialog
+              trigger={
+                <Button variant="destructive" disabled={deleteMutation.isPending}>
+                  {deleteMutation.isPending ? 'Deleting...' : 'Delete episode'}
+                </Button>
+              }
+              title="Delete this episode?"
+              description="This can't be undone."
+              confirmLabel="Delete"
+              destructive
+              onConfirm={() => deleteMutation.mutate()}
+            />
+          </CardAction>
+        </CardHeader>
         {deleteMutation.isError && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            Could not delete the episode.
-          </p>
+          <CardContent>
+            <p role="alert" className="text-sm text-destructive">
+              Could not delete the episode.
+            </p>
+          </CardContent>
         )}
-      </div>
+      </Card>
     </>
   );
 }

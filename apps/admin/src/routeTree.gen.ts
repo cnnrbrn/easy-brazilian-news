@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EpisodesRouteRouteImport } from './routes/episodes/route'
+import { Route as EpisodesIndexRouteImport } from './routes/episodes/index'
 import { Route as EpisodesIdRouteImport } from './routes/episodes/$id'
 import { Route as EpisodesNewRouteImport } from './routes/episodes/new'
 
@@ -18,45 +20,66 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EpisodesIdRoute = EpisodesIdRouteImport.update({
-  id: '/episodes/$id',
-  path: '/episodes/$id',
+const EpisodesRouteRoute = EpisodesRouteRouteImport.update({
+  id: '/episodes',
+  path: '/episodes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EpisodesIndexRoute = EpisodesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EpisodesRouteRoute,
+} as any)
+const EpisodesIdRoute = EpisodesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => EpisodesRouteRoute,
+} as any)
 const EpisodesNewRoute = EpisodesNewRouteImport.update({
-  id: '/episodes/new',
-  path: '/episodes/new',
-  getParentRoute: () => rootRouteImport,
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => EpisodesRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/episodes': typeof EpisodesRouteRouteWithChildren
   '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
+  '/episodes/': typeof EpisodesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
+  '/episodes': typeof EpisodesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/episodes': typeof EpisodesRouteRouteWithChildren
   '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
+  '/episodes/': typeof EpisodesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/episodes/$id' | '/episodes/new'
+  fullPaths:
+    '/' | '/episodes' | '/episodes/$id' | '/episodes/new' | '/episodes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/episodes/$id' | '/episodes/new'
-  id: '__root__' | '/' | '/episodes/$id' | '/episodes/new'
+  to: '/' | '/episodes/$id' | '/episodes/new' | '/episodes'
+  id:
+    | '__root__'
+    | '/'
+    | '/episodes'
+    | '/episodes/$id'
+    | '/episodes/new'
+    | '/episodes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  EpisodesIdRoute: typeof EpisodesIdRoute
-  EpisodesNewRoute: typeof EpisodesNewRoute
+  EpisodesRouteRoute: typeof EpisodesRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -68,27 +91,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/episodes': {
+      id: '/episodes'
+      path: '/episodes'
+      fullPath: '/episodes'
+      preLoaderRoute: typeof EpisodesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/episodes/': {
+      id: '/episodes/'
+      path: '/'
+      fullPath: '/episodes/'
+      preLoaderRoute: typeof EpisodesIndexRouteImport
+      parentRoute: typeof EpisodesRouteRoute
+    }
     '/episodes/$id': {
       id: '/episodes/$id'
-      path: '/episodes/$id'
+      path: '/$id'
       fullPath: '/episodes/$id'
       preLoaderRoute: typeof EpisodesIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EpisodesRouteRoute
     }
     '/episodes/new': {
       id: '/episodes/new'
-      path: '/episodes/new'
+      path: '/new'
       fullPath: '/episodes/new'
       preLoaderRoute: typeof EpisodesNewRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof EpisodesRouteRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+interface EpisodesRouteRouteChildren {
+  EpisodesIdRoute: typeof EpisodesIdRoute
+  EpisodesNewRoute: typeof EpisodesNewRoute
+  EpisodesIndexRoute: typeof EpisodesIndexRoute
+}
+
+const EpisodesRouteRouteChildren: EpisodesRouteRouteChildren = {
   EpisodesIdRoute: EpisodesIdRoute,
   EpisodesNewRoute: EpisodesNewRoute,
+  EpisodesIndexRoute: EpisodesIndexRoute,
+}
+
+const EpisodesRouteRouteWithChildren = EpisodesRouteRoute._addFileChildren(
+  EpisodesRouteRouteChildren,
+)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  EpisodesRouteRoute: EpisodesRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

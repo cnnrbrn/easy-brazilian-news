@@ -68,6 +68,17 @@ describe('/episodes/$id', () => {
     expect(screen.getByLabelText('Script')).toHaveValue('Choveu muito em São Paulo hoje.');
   });
 
+  it('names the episode in the breadcrumbs', async () => {
+    stubFetch(episode);
+    renderRoute('/episodes/1');
+
+    const breadcrumb = await screen.findByRole('navigation', { name: 'breadcrumb' });
+    expect(await within(breadcrumb).findByText('Chuva forte em São Paulo')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
   it('saves changes and returns to the list', async () => {
     const fetchMock = stubFetch(episode);
     const { history } = renderRoute('/episodes/1');
@@ -79,7 +90,7 @@ describe('/episodes/$id', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByRole('heading', { name: 'Episodes' })).toBeInTheDocument();
-    expect(history.location.pathname).toBe('/');
+    expect(history.location.pathname).toBe('/episodes');
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/admin/episodes/1',
       expect.objectContaining({
@@ -125,8 +136,8 @@ describe('/episodes/$id', () => {
       const { user, dialog } = await openDeleteDialog();
       await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
-      expect(await screen.findByText('No episodes yet.')).toBeInTheDocument();
-      expect(history.location.pathname).toBe('/');
+      expect(await screen.findByText('No episodes yet')).toBeInTheDocument();
+      expect(history.location.pathname).toBe('/episodes');
       expect(fetchMock).toHaveBeenCalledWith('/api/admin/episodes/1', { method: 'DELETE' });
     });
 

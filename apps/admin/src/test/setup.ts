@@ -9,3 +9,15 @@ afterEach(() => {
 
 // jsdom doesn't implement it; the router calls it on navigation.
 window.scrollTo = () => {};
+
+// jsdom doesn't implement it; the sidebar calls it. Never matching gives tests the desktop layout.
+window.matchMedia = (query) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  addListener: () => {},
+  removeListener: () => {},
+  dispatchEvent: () => false,
+});

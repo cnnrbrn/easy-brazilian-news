@@ -1,8 +1,10 @@
 import type { CreateEpisodeInput } from '@ebn/contracts';
+import { Link } from '@tanstack/react-router';
 import type { SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -60,65 +62,74 @@ export function EpisodeForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4">
-      <FieldGroup>
-        <Field data-invalid={dateErrors.length > 0 || undefined}>
-          <FieldLabel htmlFor="date">Date</FieldLabel>
-          <Input
-            id="date"
-            name="date"
-            type="date"
-            required
-            defaultValue={defaultValues?.date}
-            className="w-fit"
-            aria-invalid={dateErrors.length > 0 || undefined}
-            aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
-          />
-          <FieldError id="date-error" errors={dateErrors} />
-        </Field>
+    <form onSubmit={handleSubmit} className="mt-6">
+      <Card className="[--card-spacing:--spacing(6)]">
+        <CardContent>
+          <FieldGroup>
+            <div className="grid gap-6 sm:grid-cols-[12rem_1fr]">
+              <Field data-invalid={dateErrors.length > 0 || undefined}>
+                <FieldLabel htmlFor="date">Date</FieldLabel>
+                <Input
+                  id="date"
+                  name="date"
+                  type="date"
+                  required
+                  defaultValue={defaultValues?.date}
+                  aria-invalid={dateErrors.length > 0 || undefined}
+                  aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
+                />
+                <FieldError id="date-error" errors={dateErrors} />
+              </Field>
 
-        <Field data-invalid={titleErrors.length > 0 || undefined}>
-          <FieldLabel htmlFor="title">Title</FieldLabel>
-          <Input
-            id="title"
-            name="title"
-            type="text"
-            required
-            maxLength={200}
-            defaultValue={defaultValues?.title}
-            aria-invalid={titleErrors.length > 0 || undefined}
-            aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
-          />
-          <FieldError id="title-error" errors={titleErrors} />
-        </Field>
+              <Field data-invalid={titleErrors.length > 0 || undefined}>
+                <FieldLabel htmlFor="title">Title</FieldLabel>
+                <Input
+                  id="title"
+                  name="title"
+                  type="text"
+                  required
+                  maxLength={200}
+                  defaultValue={defaultValues?.title}
+                  aria-invalid={titleErrors.length > 0 || undefined}
+                  aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
+                />
+                <FieldError id="title-error" errors={titleErrors} />
+              </Field>
+            </div>
 
-        <Field data-invalid={scriptErrors.length > 0 || undefined}>
-          <FieldLabel htmlFor="script">Script</FieldLabel>
-          <Textarea
-            id="script"
-            name="script"
-            required
-            rows={15}
-            defaultValue={defaultValues?.script}
-            // readOnly, not disabled: disabled fields are left out of FormData.
-            readOnly={scriptLocked}
-            aria-invalid={scriptErrors.length > 0 || undefined}
-            aria-describedby={scriptDescribedBy || undefined}
-          />
-          {scriptLocked && (
-            <FieldDescription id="script-lock">
-              Locked because audio has been generated from this script.
-            </FieldDescription>
-          )}
-          <FieldError id="script-error" errors={scriptErrors} />
-        </Field>
+            <Field data-invalid={scriptErrors.length > 0 || undefined}>
+              <FieldLabel htmlFor="script">Script</FieldLabel>
+              <Textarea
+                id="script"
+                name="script"
+                required
+                rows={15}
+                defaultValue={defaultValues?.script}
+                // readOnly, not disabled: disabled fields are left out of FormData.
+                readOnly={scriptLocked}
+                aria-invalid={scriptErrors.length > 0 || undefined}
+                aria-describedby={scriptDescribedBy || undefined}
+              />
+              {scriptLocked && (
+                <FieldDescription id="script-lock">
+                  Locked because audio has been generated from this script.
+                </FieldDescription>
+              )}
+              <FieldError id="script-error" errors={scriptErrors} />
+            </Field>
 
-        {formError && <FieldError>{formError}</FieldError>}
-
-        <Button type="submit" disabled={isPending} className="self-start">
-          {isPending ? pendingLabel : submitLabel}
-        </Button>
-      </FieldGroup>
+            {formError && <FieldError>{formError}</FieldError>}
+          </FieldGroup>
+        </CardContent>
+        <CardFooter className="justify-end gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/episodes">Cancel</Link>
+          </Button>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? pendingLabel : submitLabel}
+          </Button>
+        </CardFooter>
+      </Card>
     </form>
   );
 }

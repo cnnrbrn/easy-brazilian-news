@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
 import { createEpisode, episodesQueryOptions } from '@/api/episodes';
 import { EpisodeForm } from '@/components/episode-form';
-import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page-header';
 
 export const Route = createFileRoute('/episodes/new')({
+  loader: () => ({ crumb: 'New episode' }),
   component: NewEpisodePage,
 });
 
@@ -22,19 +22,13 @@ function NewEpisodePage() {
         queryKey: episodesQueryOptions.queryKey,
         refetchType: 'all',
       });
-      await navigate({ to: '/' });
+      await navigate({ to: '/episodes' });
     },
   });
 
   return (
     <>
-      <Button variant="ghost" size="sm" asChild className="mb-2 -ml-2.5">
-        <Link to="/">
-          <ArrowLeft data-icon="inline-start" />
-          Back to episodes
-        </Link>
-      </Button>
-      <h1 className="text-2xl font-semibold">New episode</h1>
+      <PageHeader title="New episode" />
 
       <EpisodeForm
         onSubmit={(input) => mutation.mutate(input)}
