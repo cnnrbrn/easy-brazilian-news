@@ -25,9 +25,7 @@ describe('loadEnv', () => {
   });
 
   it('throws when DATABASE_URL is not a postgres connection string', () => {
-    expect(() => loadEnv({ DATABASE_URL: 'mysql://localhost:3306/ebn' })).toThrow(
-      /postgresql/,
-    );
+    expect(() => loadEnv({ DATABASE_URL: 'mysql://localhost:3306/ebn' })).toThrow(/postgresql/);
   });
 
   it('throws on an unknown NODE_ENV', () => {

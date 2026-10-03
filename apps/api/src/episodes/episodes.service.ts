@@ -1,9 +1,4 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { desc, eq, sql } from 'drizzle-orm';
 
 import { slugify } from '../common/slug';
@@ -56,10 +51,7 @@ export class EpisodesService {
   }
 
   async findOne(id: number) {
-    const [row] = await this.db
-      .select(detailColumns)
-      .from(episodes)
-      .where(eq(episodes.id, id));
+    const [row] = await this.db.select(detailColumns).from(episodes).where(eq(episodes.id, id));
 
     if (!row) throw new NotFoundException(`Episode ${id} not found`);
 

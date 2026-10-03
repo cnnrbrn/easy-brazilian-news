@@ -76,7 +76,10 @@ describe('EpisodesService', () => {
 
     it('409s on a script edit once audio exists', async () => {
       const { id } = await service.create(input);
-      await db.update(episodes).set({ audioData: Buffer.from('mp3') }).where(eq(episodes.id, id));
+      await db
+        .update(episodes)
+        .set({ audioData: Buffer.from('mp3') })
+        .where(eq(episodes.id, id));
 
       await expect(service.update(id, { script: 'Tchau.' })).rejects.toBeInstanceOf(
         ConflictException,
@@ -84,9 +87,7 @@ describe('EpisodesService', () => {
     });
 
     it('404s on a missing id', async () => {
-      await expect(service.update(999, { title: 'x' })).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(service.update(999, { title: 'x' })).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 

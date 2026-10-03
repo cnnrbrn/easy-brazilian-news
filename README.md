@@ -33,12 +33,12 @@ curl localhost:3000/health/ready            # {"status":"ok","database":"up"}
 
 Run from the repo root; each one runs in every package that defines it.
 
-| Command          | What it does                                            |
-| ---------------- | ------------------------------------------------------- |
-| `pnpm lint`      | ESLint                                                  |
-| `pnpm typecheck` | `tsc --noEmit`                                          |
+| Command          | What it does                                           |
+| ---------------- | ------------------------------------------------------ |
+| `pnpm lint`      | ESLint                                                 |
+| `pnpm typecheck` | `tsc --noEmit`                                         |
 | `pnpm test`      | Vitest; needs Docker running (starts its own Postgres) |
-| `pnpm build`     | Build every app                                         |
+| `pnpm build`     | Build every app                                        |
 
 Database commands live in the API package:
 
