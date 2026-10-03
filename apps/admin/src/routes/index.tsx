@@ -1,20 +1,35 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { episodesQueryOptions } from '../api/episodes';
+import { episodesQueryOptions } from '@/api/episodes';
+import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute('/')({
-  loader: ({ context }) => context.queryClient.ensureQueryData(episodesQueryOptions),
+  // 'static' returns cached data without refetching; replaces the deprecated ensureQueryData.
+  loader: ({ context }) =>
+    context.queryClient.query({ ...episodesQueryOptions, staleTime: 'static' }),
   component: EpisodesPage,
   pendingComponent: () => <PageMessage>Loading...</PageMessage>,
   errorComponent: () => <PageMessage>Could not load episodes.</PageMessage>,
 });
 
+// Shown in every state, so "New episode" is there even with no episodes yet.
+function Header() {
+  return (
+    <div className="flex items-center justify-between">
+      <h1 className="text-2xl font-semibold">Episodes</h1>
+      <Button asChild>
+        <Link to="/episodes/new">New episode</Link>
+      </Button>
+    </div>
+  );
+}
+
 function PageMessage({ children }: { children: ReactNode }) {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Episodes</h1>
+      <Header />
       <p className="mt-4">{children}</p>
     </>
   );
@@ -27,7 +42,7 @@ function EpisodesPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Episodes</h1>
+      <Header />
       <ul className="mt-4 divide-y">
         {data.map((episode) => (
           <li key={episode.id} className="flex gap-4 py-2">

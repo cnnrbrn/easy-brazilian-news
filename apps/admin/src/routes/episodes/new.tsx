@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { ArrowLeft } from 'lucide-react';
 import type { SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
@@ -59,6 +60,12 @@ function NewEpisodePage() {
 
   return (
     <>
+      <Button variant="ghost" size="sm" asChild className="mb-2 -ml-2.5">
+        <Link to="/">
+          <ArrowLeft data-icon="inline-start" />
+          Back to episodes
+        </Link>
+      </Button>
       <h1 className="text-2xl font-semibold">New episode</h1>
 
       <form onSubmit={handleSubmit} className="mt-4">
