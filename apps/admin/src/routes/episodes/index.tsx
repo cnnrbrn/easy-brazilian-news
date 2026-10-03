@@ -1,8 +1,10 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { episodesQueryOptions } from '@/api/episodes';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute('/episodes/')({
@@ -17,12 +19,17 @@ export const Route = createFileRoute('/episodes/')({
 // Shown in every state, so "New episode" is there even with no episodes yet.
 function Header() {
   return (
-    <div className="flex items-center justify-between">
-      <h1 className="text-2xl font-semibold">Episodes</h1>
-      <Button asChild>
-        <Link to="/episodes/new">New episode</Link>
-      </Button>
-    </div>
+    <PageHeader
+      title="Episodes"
+      actions={
+        <Button asChild>
+          <Link to="/episodes/new">
+            <Plus data-icon="inline-start" />
+            New episode
+          </Link>
+        </Button>
+      }
+    />
   );
 }
 

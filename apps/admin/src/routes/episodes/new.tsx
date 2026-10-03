@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
 import { createEpisode, episodesQueryOptions } from '@/api/episodes';
 import { EpisodeForm } from '@/components/episode-form';
+import { PageHeader } from '@/components/page-header';
 
 export const Route = createFileRoute('/episodes/new')({
   loader: () => ({ crumb: 'New episode' }),
@@ -27,7 +28,7 @@ function NewEpisodePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">New episode</h1>
+      <PageHeader title="New episode" />
 
       <EpisodeForm
         onSubmit={(input) => mutation.mutate(input)}

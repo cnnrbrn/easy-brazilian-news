@@ -12,6 +12,7 @@ import {
 } from '@/api/episodes';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EpisodeForm } from '@/components/episode-form';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute('/episodes/$id')({
@@ -40,7 +41,12 @@ export const Route = createFileRoute('/episodes/$id')({
 });
 
 function Header() {
-  return <h1 className="text-2xl font-semibold">Edit episode</h1>;
+  return (
+    <PageHeader
+      title="Edit episode"
+      description="The script locks once audio has been generated."
+    />
+  );
 }
 
 function PageMessage({ children }: { children: ReactNode }) {
