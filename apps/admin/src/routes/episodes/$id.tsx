@@ -1,10 +1,11 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import type { UpdateEpisodeInput } from '@ebn/contracts';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { ApiError } from '@/api/api-error';
-import { episodeQueryOptions } from '@/api/episodes';
+import { episodeQueryOptions, episodesQueryOptions, updateEpisode } from '@/api/episodes';
 import { EpisodeForm } from '@/components/episode-form';
 import { Button } from '@/components/ui/button';
 
@@ -53,6 +54,20 @@ function PageMessage({ children }: { children: ReactNode }) {
 function EditEpisodePage() {
   const { id } = Route.useParams();
   const { data: episode } = useSuspenseQuery(episodeQueryOptions(id));
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const mutation = useMutation({
+    mutationFn: (input: UpdateEpisodeInput) => updateEpisode(id, input),
+    onSuccess: async () => {
+      // ['episodes'] prefixes ['episodes', id], so this refetches the list and this episode.
+      await queryClient.invalidateQueries({
+        queryKey: episodesQueryOptions.queryKey,
+        refetchType: 'all',
+      });
+      await navigate({ to: '/' });
+    },
+  });
 
   return (
     <>
@@ -60,10 +75,9 @@ function EditEpisodePage() {
       <EpisodeForm
         defaultValues={{ date: episode.date, title: episode.title, script: episode.script }}
         scriptLocked={episode.hasAudio}
-        // Saving is the next step.
-        onSubmit={() => {}}
-        error={null}
-        isPending={false}
+        onSubmit={(input) => mutation.mutate(input)}
+        error={mutation.error}
+        isPending={mutation.isPending}
         submitLabel="Save changes"
         pendingLabel="Saving..."
       />
