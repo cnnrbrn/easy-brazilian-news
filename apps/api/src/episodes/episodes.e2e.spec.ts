@@ -40,9 +40,12 @@ describe('/api/admin/episodes', () => {
     const created = await request(app.getHttpServer()).post(base).send(input).expect(201);
     const url = `${base}/${created.body.id}`;
 
-    await request(app.getHttpServer()).get(base).expect(200).expect((res) => {
-      expect(res.body).toHaveLength(1);
-    });
+    await request(app.getHttpServer())
+      .get(base)
+      .expect(200)
+      .expect((res) => {
+        expect(res.body).toHaveLength(1);
+      });
 
     await request(app.getHttpServer())
       .patch(url)

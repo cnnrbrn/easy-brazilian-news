@@ -53,9 +53,7 @@ export const episodes = pgTable(
 
     // Plain varchar, not a Postgres enum: adding a value to an enum needs its
     // own migration, and these will gain values.
-    renderStatus: varchar('render_status', { length: 20 })
-      .notNull()
-      .default('pending'),
+    renderStatus: varchar('render_status', { length: 20 }).notNull().default('pending'),
     renderedAt: timestamp('rendered_at', { withTimezone: true }),
 
     youtubeUrl: varchar('youtube_url', { length: 255 }),
@@ -65,12 +63,8 @@ export const episodes = pgTable(
 
     status: varchar('status', { length: 20 }).notNull().default('draft'),
 
-    createdAt: timestamp('created_at', { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp('updated_at', { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     // Serves the public list: published episodes, newest first.

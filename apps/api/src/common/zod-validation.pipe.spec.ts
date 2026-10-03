@@ -22,9 +22,7 @@ describe('ZodValidationPipe', () => {
   });
 
   it('rejects an unknown key rather than dropping it', () => {
-    expect(() => pipe.transform({ title: 'ok', slug: 'mine' })).toThrow(
-      BadRequestException,
-    );
+    expect(() => pipe.transform({ title: 'ok', slug: 'mine' })).toThrow(BadRequestException);
   });
 
   it('names the offending field', () => {
