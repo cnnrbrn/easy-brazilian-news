@@ -5,7 +5,13 @@ import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { ApiError } from '@/api/api-error';
-import { episodeQueryOptions, episodesQueryOptions, updateEpisode } from '@/api/episodes';
+import {
+  deleteEpisode,
+  episodeQueryOptions,
+  episodesQueryOptions,
+  updateEpisode,
+} from '@/api/episodes';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EpisodeForm } from '@/components/episode-form';
 import { Button } from '@/components/ui/button';
 
@@ -57,7 +63,7 @@ function EditEpisodePage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  const mutation = useMutation({
+  const saveMutation = useMutation({
     mutationFn: (input: UpdateEpisodeInput) => updateEpisode(id, input),
     onSuccess: async () => {
       // ['episodes'] prefixes ['episodes', id], so this refetches the list and this episode.
@@ -69,18 +75,52 @@ function EditEpisodePage() {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteEpisode(id),
+    onSuccess: async () => {
+      // exact: refetching ['episodes', id] too would 404 now it's gone.
+      await queryClient.invalidateQueries({
+        queryKey: episodesQueryOptions.queryKey,
+        exact: true,
+        refetchType: 'all',
+      });
+      await navigate({ to: '/' });
+      queryClient.removeQueries({ queryKey: episodeQueryOptions(id).queryKey });
+    },
+  });
+
   return (
     <>
       <Header />
       <EpisodeForm
         defaultValues={{ date: episode.date, title: episode.title, script: episode.script }}
         scriptLocked={episode.hasAudio}
-        onSubmit={(input) => mutation.mutate(input)}
-        error={mutation.error}
-        isPending={mutation.isPending}
+        onSubmit={(input) => saveMutation.mutate(input)}
+        error={saveMutation.error}
+        isPending={saveMutation.isPending}
         submitLabel="Save changes"
         pendingLabel="Saving..."
       />
+
+      <div className="mt-8 border-t pt-6">
+        <ConfirmDialog
+          trigger={
+            <Button variant="destructive" disabled={deleteMutation.isPending}>
+              {deleteMutation.isPending ? 'Deleting...' : 'Delete episode'}
+            </Button>
+          }
+          title="Delete this episode?"
+          description="This can't be undone."
+          confirmLabel="Delete"
+          destructive
+          onConfirm={() => deleteMutation.mutate()}
+        />
+        {deleteMutation.isError && (
+          <p role="alert" className="mt-2 text-sm text-destructive">
+            Could not delete the episode.
+          </p>
+        )}
+      </div>
     </>
   );
 }

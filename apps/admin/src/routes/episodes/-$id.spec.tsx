@@ -1,5 +1,5 @@
 import type { EpisodeDetail } from '@ebn/contracts';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -24,12 +24,26 @@ const episode: EpisodeDetail = {
   renderedAt: null,
 };
 
-// Episode 1 loads as `current`; PATCH succeeds; the list loads after the redirect.
-function stubFetch(current: EpisodeDetail) {
+// Episode 1 loads as `current`; PATCH succeeds; DELETE answers `deleteStatus`;
+// the list loads after the redirect, without the episode once it's deleted.
+function stubFetch(current: EpisodeDetail, { deleteStatus = 204 } = {}) {
+  let deleted = false;
+
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === 'PATCH') return Promise.resolve(Response.json(current));
+    if (init?.method === 'DELETE') {
+      if (deleteStatus !== 204) {
+        return Promise.resolve(
+          Response.json({ message: 'Internal server error' }, { status: deleteStatus }),
+        );
+      }
+      deleted = true;
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
     if (url === '/api/admin/episodes/1') return Promise.resolve(Response.json(current));
-    if (url === '/api/admin/episodes') return Promise.resolve(Response.json([current]));
+    if (url === '/api/admin/episodes') {
+      return Promise.resolve(Response.json(deleted ? [] : [current]));
+    }
 
     return Promise.resolve(
       Response.json({ message: 'Episode not found', statusCode: 404 }, { status: 404 }),
@@ -94,5 +108,52 @@ describe('/episodes/$id', () => {
     renderRoute('/episodes/999');
 
     expect(await screen.findByText('Episode not found.')).toBeInTheDocument();
+  });
+
+  describe('deleting', () => {
+    async function openDeleteDialog() {
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: 'Delete episode' }));
+
+      return { user, dialog: await screen.findByRole('alertdialog') };
+    }
+
+    it('deletes the episode and returns to the list', async () => {
+      const fetchMock = stubFetch(episode);
+      const { history } = renderRoute('/episodes/1');
+
+      const { user, dialog } = await openDeleteDialog();
+      await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+      expect(await screen.findByText('No episodes yet.')).toBeInTheDocument();
+      expect(history.location.pathname).toBe('/');
+      expect(fetchMock).toHaveBeenCalledWith('/api/admin/episodes/1', { method: 'DELETE' });
+    });
+
+    it('does nothing when cancelled', async () => {
+      const fetchMock = stubFetch(episode);
+      const { history } = renderRoute('/episodes/1');
+
+      const { user, dialog } = await openDeleteDialog();
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+      expect(history.location.pathname).toBe('/episodes/1');
+      expect(fetchMock).not.toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ method: 'DELETE' }),
+      );
+    });
+
+    it('says so when the delete fails', async () => {
+      stubFetch(episode, { deleteStatus: 500 });
+      const { history } = renderRoute('/episodes/1');
+
+      const { user, dialog } = await openDeleteDialog();
+      await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+      expect(await screen.findByText('Could not delete the episode.')).toBeInTheDocument();
+      expect(history.location.pathname).toBe('/episodes/1');
+    });
   });
 });
