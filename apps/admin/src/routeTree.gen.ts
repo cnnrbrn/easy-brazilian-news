@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EpisodesIdRouteImport } from './routes/episodes/$id'
 import { Route as EpisodesNewRouteImport } from './routes/episodes/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EpisodesIdRoute = EpisodesIdRouteImport.update({
+  id: '/episodes/$id',
+  path: '/episodes/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EpisodesNewRoute = EpisodesNewRouteImport.update({
@@ -25,27 +31,31 @@ const EpisodesNewRoute = EpisodesNewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/episodes/new'
+  fullPaths: '/' | '/episodes/$id' | '/episodes/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/episodes/new'
-  id: '__root__' | '/' | '/episodes/new'
+  to: '/' | '/episodes/$id' | '/episodes/new'
+  id: '__root__' | '/' | '/episodes/$id' | '/episodes/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EpisodesIdRoute: typeof EpisodesIdRoute
   EpisodesNewRoute: typeof EpisodesNewRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/episodes/$id': {
+      id: '/episodes/$id'
+      path: '/episodes/$id'
+      fullPath: '/episodes/$id'
+      preLoaderRoute: typeof EpisodesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/episodes/new': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EpisodesIdRoute: EpisodesIdRoute,
   EpisodesNewRoute: EpisodesNewRoute,
 }
 export const routeTree = rootRouteImport
