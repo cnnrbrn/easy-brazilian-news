@@ -32,7 +32,7 @@ describe('/', () => {
     renderRoute('/episodes');
 
     expect(await screen.findByText('Chuva forte em São Paulo')).toBeInTheDocument();
-    expect(screen.getByText('2026-10-01')).toBeInTheDocument();
+    expect(screen.getByText('Oct 1, 2026')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Episodes' })).toBeInTheDocument();
   });
 
@@ -41,7 +41,7 @@ describe('/', () => {
 
     renderRoute('/episodes');
 
-    expect(await screen.findByText('No episodes yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No episodes yet')).toBeInTheDocument();
   });
 
   it('shows an error when the API fails', async () => {

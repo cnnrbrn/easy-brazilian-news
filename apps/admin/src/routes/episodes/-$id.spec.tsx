@@ -136,7 +136,7 @@ describe('/episodes/$id', () => {
       const { user, dialog } = await openDeleteDialog();
       await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
-      expect(await screen.findByText('No episodes yet.')).toBeInTheDocument();
+      expect(await screen.findByText('No episodes yet')).toBeInTheDocument();
       expect(history.location.pathname).toBe('/episodes');
       expect(fetchMock).toHaveBeenCalledWith('/api/admin/episodes/1', { method: 'DELETE' });
     });

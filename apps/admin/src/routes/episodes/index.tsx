@@ -1,69 +1,81 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ListVideo, Plus } from 'lucide-react';
 
 import { episodesQueryOptions } from '@/api/episodes';
+import { EpisodesTable, EpisodesTableSkeleton } from '@/components/episodes-table';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 
 export const Route = createFileRoute('/episodes/')({
   // 'static' returns cached data without refetching; replaces the deprecated ensureQueryData.
   loader: ({ context }) =>
     context.queryClient.query({ ...episodesQueryOptions, staleTime: 'static' }),
   component: EpisodesPage,
-  pendingComponent: () => <PageMessage>Loading...</PageMessage>,
-  errorComponent: () => <PageMessage>Could not load episodes.</PageMessage>,
+  pendingComponent: () => (
+    <>
+      <Header />
+      <EpisodesTableSkeleton />
+    </>
+  ),
+  errorComponent: () => (
+    <>
+      <Header />
+      <p className="mt-6 text-sm text-muted-foreground">Could not load episodes.</p>
+    </>
+  ),
 });
 
-// Shown in every state, so "New episode" is there even with no episodes yet.
-function Header() {
+function NewEpisodeButton() {
   return (
-    <PageHeader
-      title="Episodes"
-      actions={
-        <Button asChild>
-          <Link to="/episodes/new">
-            <Plus data-icon="inline-start" />
-            New episode
-          </Link>
-        </Button>
-      }
-    />
+    <Button asChild>
+      <Link to="/episodes/new">
+        <Plus data-icon="inline-start" />
+        New episode
+      </Link>
+    </Button>
   );
 }
 
-function PageMessage({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <Header />
-      <p className="mt-4">{children}</p>
-    </>
-  );
+function Header() {
+  return <PageHeader title="Episodes" actions={<NewEpisodeButton />} />;
 }
 
 function EpisodesPage() {
   const { data } = useSuspenseQuery(episodesQueryOptions);
 
-  if (data.length === 0) return <PageMessage>No episodes yet.</PageMessage>;
+  if (data.length === 0) {
+    return (
+      <>
+        <Header />
+        <Empty className="mt-6 border border-dashed">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <ListVideo />
+            </EmptyMedia>
+            <EmptyTitle>No episodes yet</EmptyTitle>
+            <EmptyDescription>Create one from a Portuguese script.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <NewEpisodeButton />
+          </EmptyContent>
+        </Empty>
+      </>
+    );
+  }
 
   return (
     <>
       <Header />
-      <ul className="mt-4 divide-y">
-        {data.map((episode) => (
-          <li key={episode.id} className="flex gap-4 py-2">
-            <span className="text-gray-500">{episode.date}</span>
-            <Link
-              to="/episodes/$id"
-              params={{ id: episode.id }}
-              className="underline-offset-4 hover:underline"
-            >
-              {episode.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <EpisodesTable episodes={data} />
     </>
   );
 }
