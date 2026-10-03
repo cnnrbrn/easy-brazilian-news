@@ -2,11 +2,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import type { SubmitEvent } from 'react';
 
+import { ApiError } from '@/api/api-error';
 import { createEpisode, episodesQueryOptions, type CreateEpisodeInput } from '@/api/episodes';
 import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { fieldErrors } from '@/lib/form-errors';
 
 export const Route = createFileRoute('/episodes/new')({
   component: NewEpisodePage,
@@ -41,30 +43,73 @@ function NewEpisodePage() {
     mutation.mutate(input);
   }
 
+  const { error } = mutation;
+  const dateErrors = fieldErrors(error, 'date');
+  const titleErrors = fieldErrors(error, 'title');
+  const scriptErrors = fieldErrors(error, 'script');
+
+  // Field errors show under their inputs; anything else shows above the button.
+  let formError: string | undefined;
+  if (error instanceof ApiError) {
+    if (error.fieldErrors.length === 0) formError = error.message;
+  } else if (error) {
+    // fetch itself threw: the API is down or unreachable.
+    formError = 'Could not reach the server.';
+  }
+
   return (
     <>
       <h1 className="text-2xl font-semibold">New episode</h1>
 
-      <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="date">Date</Label>
-          <Input id="date" name="date" type="date" required className="w-fit" />
-        </div>
+      <form onSubmit={handleSubmit} className="mt-4">
+        <FieldGroup>
+          <Field data-invalid={dateErrors.length > 0 || undefined}>
+            <FieldLabel htmlFor="date">Date</FieldLabel>
+            <Input
+              id="date"
+              name="date"
+              type="date"
+              required
+              className="w-fit"
+              aria-invalid={dateErrors.length > 0 || undefined}
+              aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
+            />
+            <FieldError id="date-error" errors={dateErrors} />
+          </Field>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="title">Title</Label>
-          <Input id="title" name="title" type="text" required maxLength={200} />
-        </div>
+          <Field data-invalid={titleErrors.length > 0 || undefined}>
+            <FieldLabel htmlFor="title">Title</FieldLabel>
+            <Input
+              id="title"
+              name="title"
+              type="text"
+              required
+              maxLength={200}
+              aria-invalid={titleErrors.length > 0 || undefined}
+              aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
+            />
+            <FieldError id="title-error" errors={titleErrors} />
+          </Field>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="script">Script</Label>
-          <Textarea id="script" name="script" required rows={15} />
-        </div>
+          <Field data-invalid={scriptErrors.length > 0 || undefined}>
+            <FieldLabel htmlFor="script">Script</FieldLabel>
+            <Textarea
+              id="script"
+              name="script"
+              required
+              rows={15}
+              aria-invalid={scriptErrors.length > 0 || undefined}
+              aria-describedby={scriptErrors.length > 0 ? 'script-error' : undefined}
+            />
+            <FieldError id="script-error" errors={scriptErrors} />
+          </Field>
 
-        {/* Disabled while sending, so a double click can't POST twice. */}
-        <Button type="submit" disabled={mutation.isPending} className="self-start">
-          {mutation.isPending ? 'Creating...' : 'Create episode'}
-        </Button>
+          {formError && <FieldError>{formError}</FieldError>}
+
+          <Button type="submit" disabled={mutation.isPending} className="self-start">
+            {mutation.isPending ? 'Creating...' : 'Create episode'}
+          </Button>
+        </FieldGroup>
       </form>
     </>
   );
