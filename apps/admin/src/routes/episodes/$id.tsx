@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import type { UpdateEpisodeInput } from '@ebn/contracts';
-import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { ApiError } from '@/api/api-error';
@@ -21,8 +20,14 @@ export const Route = createFileRoute('/episodes/$id')({
     parse: ({ id }) => ({ id: Number(id) }),
     stringify: ({ id }) => ({ id: String(id) }),
   },
-  loader: ({ context, params }) =>
-    context.queryClient.query({ ...episodeQueryOptions(params.id), staleTime: 'static' }),
+  // Fills the query cache for the component; returns only the breadcrumb.
+  loader: async ({ context, params }) => {
+    const episode = await context.queryClient.query({
+      ...episodeQueryOptions(params.id),
+      staleTime: 'static',
+    });
+    return { crumb: episode.title };
+  },
   component: EditEpisodePage,
   pendingComponent: () => <PageMessage>Loading...</PageMessage>,
   errorComponent: ({ error }) => (
@@ -35,17 +40,7 @@ export const Route = createFileRoute('/episodes/$id')({
 });
 
 function Header() {
-  return (
-    <>
-      <Button variant="ghost" size="sm" asChild className="mb-2 -ml-2.5">
-        <Link to="/episodes">
-          <ArrowLeft data-icon="inline-start" />
-          Back to episodes
-        </Link>
-      </Button>
-      <h1 className="text-2xl font-semibold">Edit episode</h1>
-    </>
-  );
+  return <h1 className="text-2xl font-semibold">Edit episode</h1>;
 }
 
 function PageMessage({ children }: { children: ReactNode }) {
