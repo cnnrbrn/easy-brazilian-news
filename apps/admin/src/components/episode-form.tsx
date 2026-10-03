@@ -1,0 +1,108 @@
+import type { SubmitEvent } from 'react';
+
+import { ApiError } from '@/api/api-error';
+import type { CreateEpisodeInput } from '@/api/episodes';
+import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { fieldErrors } from '@/lib/form-errors';
+
+type EpisodeFormProps = {
+  defaultValues?: CreateEpisodeInput;
+  onSubmit: (input: CreateEpisodeInput) => void;
+  // The mutation's error and pending state; the form only displays them.
+  error: unknown;
+  isPending: boolean;
+  submitLabel: string;
+  pendingLabel: string;
+};
+
+export function EpisodeForm({
+  defaultValues,
+  onSubmit,
+  error,
+  isPending,
+  submitLabel,
+  pendingLabel,
+}: EpisodeFormProps) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = new FormData(event.currentTarget);
+    onSubmit({
+      date: String(form.get('date')),
+      title: String(form.get('title')),
+      script: String(form.get('script')),
+    });
+  }
+
+  const dateErrors = fieldErrors(error, 'date');
+  const titleErrors = fieldErrors(error, 'title');
+  const scriptErrors = fieldErrors(error, 'script');
+
+  // Field errors show under their inputs; anything else shows above the button.
+  let formError: string | undefined;
+  if (error instanceof ApiError) {
+    if (error.fieldErrors.length === 0) formError = error.message;
+  } else if (error) {
+    // fetch itself threw: the API is down or unreachable.
+    formError = 'Could not reach the server.';
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-4">
+      <FieldGroup>
+        <Field data-invalid={dateErrors.length > 0 || undefined}>
+          <FieldLabel htmlFor="date">Date</FieldLabel>
+          <Input
+            id="date"
+            name="date"
+            type="date"
+            required
+            defaultValue={defaultValues?.date}
+            className="w-fit"
+            aria-invalid={dateErrors.length > 0 || undefined}
+            aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
+          />
+          <FieldError id="date-error" errors={dateErrors} />
+        </Field>
+
+        <Field data-invalid={titleErrors.length > 0 || undefined}>
+          <FieldLabel htmlFor="title">Title</FieldLabel>
+          <Input
+            id="title"
+            name="title"
+            type="text"
+            required
+            maxLength={200}
+            defaultValue={defaultValues?.title}
+            aria-invalid={titleErrors.length > 0 || undefined}
+            aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
+          />
+          <FieldError id="title-error" errors={titleErrors} />
+        </Field>
+
+        <Field data-invalid={scriptErrors.length > 0 || undefined}>
+          <FieldLabel htmlFor="script">Script</FieldLabel>
+          <Textarea
+            id="script"
+            name="script"
+            required
+            rows={15}
+            defaultValue={defaultValues?.script}
+            aria-invalid={scriptErrors.length > 0 || undefined}
+            aria-describedby={scriptErrors.length > 0 ? 'script-error' : undefined}
+          />
+          <FieldError id="script-error" errors={scriptErrors} />
+        </Field>
+
+        {formError && <FieldError>{formError}</FieldError>}
+
+        <Button type="submit" disabled={isPending} className="self-start">
+          {isPending ? pendingLabel : submitLabel}
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+}
