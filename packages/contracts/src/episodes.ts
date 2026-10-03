@@ -1,0 +1,64 @@
+import { z } from 'zod';
+
+/**
+ * A single word of the transcript, with the timings that came back from
+ * ElevenLabs. `lineBreak` marks where the rendered video splits one on-screen
+ * text block from the next.
+ */
+export type Word = {
+  text: string;
+  start: number;
+  end: number;
+  lineBreak?: true;
+};
+
+// Strict: reject pipeline-owned fields (slug, words, status) instead of ignoring them.
+export const createEpisodeSchema = z
+  .object({
+    // Kept as a string so no timezone gets involved.
+    date: z.string().date('must be a real YYYY-MM-DD date'),
+    title: z.string().trim().min(1).max(200),
+    script: z.string().trim().min(1),
+    summary: z.string().trim().min(1).optional(),
+    metaDescription: z.string().trim().max(160).optional(), // varchar(160)
+  })
+  .strict();
+
+export type CreateEpisodeInput = z.infer<typeof createEpisodeSchema>;
+
+// The script lock depends on row state, so the API's service enforces it.
+export const updateEpisodeSchema = createEpisodeSchema
+  .partial()
+  .extend({
+    status: z.enum(['draft', 'published']).optional(),
+    youtubeUrl: z.string().url().max(255).optional(),
+  })
+  // An empty body would build an UPDATE with nothing to set.
+  .refine((value) => Object.keys(value).length > 0, {
+    message: 'must contain at least one field to update',
+  });
+
+export type UpdateEpisodeInput = z.infer<typeof updateEpisodeSchema>;
+
+// Responses as JSON: timestamps arrive as ISO strings.
+export type EpisodeListItem = {
+  id: number;
+  date: string;
+  title: string;
+  slug: string;
+  status: string;
+  renderStatus: string;
+  youtubeUrl: string | null;
+  hasAudio: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type EpisodeDetail = EpisodeListItem & {
+  script: string;
+  summary: string | null;
+  metaDescription: string | null;
+  audioDurationSecs: number | null;
+  words: Word[] | null;
+  renderedAt: string | null;
+};
