@@ -14,6 +14,14 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EpisodeForm } from '@/components/episode-form';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 export const Route = createFileRoute('/episodes/$id')({
   // URL params are strings; convert once so the loader and component get a number.
@@ -103,25 +111,33 @@ function EditEpisodePage() {
         pendingLabel="Saving..."
       />
 
-      <div className="mt-8 border-t pt-6">
-        <ConfirmDialog
-          trigger={
-            <Button variant="destructive" disabled={deleteMutation.isPending}>
-              {deleteMutation.isPending ? 'Deleting...' : 'Delete episode'}
-            </Button>
-          }
-          title="Delete this episode?"
-          description="This can't be undone."
-          confirmLabel="Delete"
-          destructive
-          onConfirm={() => deleteMutation.mutate()}
-        />
+      <Card className="mt-6 ring-destructive/30 [--card-spacing:--spacing(6)]">
+        <CardHeader>
+          <CardTitle>Danger zone</CardTitle>
+          <CardDescription>Deleting an episode removes it for good.</CardDescription>
+          <CardAction>
+            <ConfirmDialog
+              trigger={
+                <Button variant="destructive" disabled={deleteMutation.isPending}>
+                  {deleteMutation.isPending ? 'Deleting...' : 'Delete episode'}
+                </Button>
+              }
+              title="Delete this episode?"
+              description="This can't be undone."
+              confirmLabel="Delete"
+              destructive
+              onConfirm={() => deleteMutation.mutate()}
+            />
+          </CardAction>
+        </CardHeader>
         {deleteMutation.isError && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            Could not delete the episode.
-          </p>
+          <CardContent>
+            <p role="alert" className="text-sm text-destructive">
+              Could not delete the episode.
+            </p>
+          </CardContent>
         )}
-      </div>
+      </Card>
     </>
   );
 }
