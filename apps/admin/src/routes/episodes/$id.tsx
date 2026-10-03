@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 
 import { ApiError } from '@/api/api-error';
 import { episodeQueryOptions, episodesQueryOptions, updateEpisode } from '@/api/episodes';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EpisodeForm } from '@/components/episode-form';
 import { Button } from '@/components/ui/button';
 
@@ -81,6 +82,17 @@ function EditEpisodePage() {
         submitLabel="Save changes"
         pendingLabel="Saving..."
       />
+
+      <div className="mt-8 border-t pt-6">
+        <ConfirmDialog
+          trigger={<Button variant="destructive">Delete episode</Button>}
+          title="Delete this episode?"
+          description="This can't be undone."
+          confirmLabel="Delete"
+          destructive
+          onConfirm={() => {}}
+        />
+      </div>
     </>
   );
 }
