@@ -3,13 +3,15 @@ import type { SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
 import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { fieldErrors } from '@/lib/form-errors';
 
 type EpisodeFormProps = {
   defaultValues?: CreateEpisodeInput;
+  // Audio and word timings were generated from this exact script.
+  scriptLocked?: boolean;
   onSubmit: (input: CreateEpisodeInput) => void;
   // The mutation's error and pending state; the form only displays them.
   error: unknown;
@@ -20,6 +22,7 @@ type EpisodeFormProps = {
 
 export function EpisodeForm({
   defaultValues,
+  scriptLocked = false,
   onSubmit,
   error,
   isPending,
@@ -40,6 +43,12 @@ export function EpisodeForm({
   const dateErrors = fieldErrors(error, 'date');
   const titleErrors = fieldErrors(error, 'title');
   const scriptErrors = fieldErrors(error, 'script');
+  const scriptDescribedBy = [
+    scriptLocked && 'script-lock',
+    scriptErrors.length > 0 && 'script-error',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   // Field errors show under their inputs; anything else shows above the button.
   let formError: string | undefined;
@@ -91,9 +100,16 @@ export function EpisodeForm({
             required
             rows={15}
             defaultValue={defaultValues?.script}
+            // readOnly, not disabled: disabled fields are left out of FormData.
+            readOnly={scriptLocked}
             aria-invalid={scriptErrors.length > 0 || undefined}
-            aria-describedby={scriptErrors.length > 0 ? 'script-error' : undefined}
+            aria-describedby={scriptDescribedBy || undefined}
           />
+          {scriptLocked && (
+            <FieldDescription id="script-lock">
+              Locked because audio has been generated from this script.
+            </FieldDescription>
+          )}
           <FieldError id="script-error" errors={scriptErrors} />
         </Field>
 

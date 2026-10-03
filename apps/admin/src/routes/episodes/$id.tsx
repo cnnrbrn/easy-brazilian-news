@@ -59,6 +59,7 @@ function EditEpisodePage() {
       <Header />
       <EpisodeForm
         defaultValues={{ date: episode.date, title: episode.title, script: episode.script }}
+        scriptLocked={episode.hasAudio}
         // Saving is the next step.
         onSubmit={() => {}}
         error={null}
