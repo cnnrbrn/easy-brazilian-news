@@ -1,4 +1,4 @@
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useMatchRoute } from '@tanstack/react-router';
 import { ListVideo, Newspaper } from 'lucide-react';
 
 import {
@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/sidebar';
 
 export function AppSidebar() {
-  // Link only treats "/" as active on "/" itself, so also match the episode pages.
-  const pathname = useLocation({ select: (location) => location.pathname });
-  const isEpisodes = pathname === '/' || pathname.startsWith('/episodes/');
+  const matchRoute = useMatchRoute();
+  // Fuzzy, so it stays active on /episodes/new and /episodes/$id.
+  const isEpisodes = Boolean(matchRoute({ to: '/episodes', fuzzy: true }));
 
   return (
     <Sidebar variant="inset" collapsible="icon">
@@ -24,7 +24,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link to="/">
+              <Link to="/episodes">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                   <Newspaper className="size-4" />
                 </div>
@@ -43,7 +43,7 @@ export function AppSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isEpisodes} tooltip="Episodes">
-                <Link to="/" aria-current={isEpisodes ? 'page' : undefined}>
+                <Link to="/episodes">
                   <ListVideo />
                   <span>Episodes</span>
                 </Link>

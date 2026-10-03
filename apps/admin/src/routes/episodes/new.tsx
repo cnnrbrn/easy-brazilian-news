@@ -22,14 +22,14 @@ function NewEpisodePage() {
         queryKey: episodesQueryOptions.queryKey,
         refetchType: 'all',
       });
-      await navigate({ to: '/' });
+      await navigate({ to: '/episodes' });
     },
   });
 
   return (
     <>
       <Button variant="ghost" size="sm" asChild className="mb-2 -ml-2.5">
-        <Link to="/">
+        <Link to="/episodes">
           <ArrowLeft data-icon="inline-start" />
           Back to episodes
         </Link>

@@ -5,7 +5,7 @@
 
 ## Context
 
-One MP3 per episode, ~5 MB, about two a week - roughly 500 MB a year. It is read once by the
+One MP3 per episode, ~5 MB, about two a week, about 500 MB a year. It is read once by the
 render CLI and by nothing else; the public site plays the YouTube video.
 
 Object storage is the conventional answer, but it adds a managed service,

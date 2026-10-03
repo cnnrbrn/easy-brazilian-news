@@ -49,7 +49,7 @@ describe('/episodes/new', () => {
     await fillAndSubmit();
 
     expect(await screen.findByRole('heading', { name: 'Episodes' })).toBeInTheDocument();
-    expect(history.location.pathname).toBe('/');
+    expect(history.location.pathname).toBe('/episodes');
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/admin/episodes',
       expect.objectContaining({

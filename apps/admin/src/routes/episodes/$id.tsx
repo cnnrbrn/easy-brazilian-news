@@ -38,7 +38,7 @@ function Header() {
   return (
     <>
       <Button variant="ghost" size="sm" asChild className="mb-2 -ml-2.5">
-        <Link to="/">
+        <Link to="/episodes">
           <ArrowLeft data-icon="inline-start" />
           Back to episodes
         </Link>
@@ -71,7 +71,7 @@ function EditEpisodePage() {
         queryKey: episodesQueryOptions.queryKey,
         refetchType: 'all',
       });
-      await navigate({ to: '/' });
+      await navigate({ to: '/episodes' });
     },
   });
 
@@ -84,7 +84,7 @@ function EditEpisodePage() {
         exact: true,
         refetchType: 'all',
       });
-      await navigate({ to: '/' });
+      await navigate({ to: '/episodes' });
       queryClient.removeQueries({ queryKey: episodeQueryOptions(id).queryKey });
     },
   });
