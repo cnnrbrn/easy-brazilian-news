@@ -4,6 +4,8 @@ import { loadEnv } from './env';
 
 const valid = {
   DATABASE_URL: 'postgresql://ebn:ebn@localhost:5432/ebn',
+  ELEVENLABS_API_KEY: 'test-key',
+  ELEVENLABS_VOICE_ID: 'test-voice',
 };
 
 describe('loadEnv', () => {
@@ -25,7 +27,15 @@ describe('loadEnv', () => {
   });
 
   it('throws when DATABASE_URL is not a postgres connection string', () => {
-    expect(() => loadEnv({ DATABASE_URL: 'mysql://localhost:3306/ebn' })).toThrow(/postgresql/);
+    expect(() => loadEnv({ ...valid, DATABASE_URL: 'mysql://localhost:3306/ebn' })).toThrow(
+      /postgresql/,
+    );
+  });
+
+  it('throws when the ElevenLabs API key is missing', () => {
+    expect(() => loadEnv({ ...valid, ELEVENLABS_API_KEY: undefined })).toThrow(
+      /ELEVENLABS_API_KEY/,
+    );
   });
 
   it('throws on an unknown NODE_ENV', () => {
