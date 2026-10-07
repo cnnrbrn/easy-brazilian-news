@@ -19,7 +19,14 @@ let db: Database;
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ENV)
-    .useValue(loadEnv({ NODE_ENV: 'test', DATABASE_URL: testDatabaseUrl() }))
+    .useValue(
+      loadEnv({
+        NODE_ENV: 'test',
+        DATABASE_URL: testDatabaseUrl(),
+        ELEVENLABS_API_KEY: 'test-key',
+        ELEVENLABS_VOICE_ID: 'test-voice',
+      }),
+    )
     .compile();
 
   app = moduleRef.createNestApplication();
