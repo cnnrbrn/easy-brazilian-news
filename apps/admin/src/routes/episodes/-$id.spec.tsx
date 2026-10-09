@@ -24,13 +24,21 @@ const episode: EpisodeDetail = {
   renderedAt: null,
 };
 
-// Episode 1 loads as `current`; PATCH succeeds; DELETE answers `deleteStatus`;
-// the list loads after the redirect, without the episode once it's deleted.
-function stubFetch(current: EpisodeDetail, { deleteStatus = 204 } = {}) {
+// Episode 1 loads as `current`; PATCH succeeds; POST audio answers `audioStatus`;
+// DELETE answers `deleteStatus`; the list loads after the redirect, without the episode once it's deleted.
+function stubFetch(current: EpisodeDetail, { deleteStatus = 204, audioStatus = 201 } = {}) {
   let deleted = false;
 
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === 'PATCH') return Promise.resolve(Response.json(current));
+    if (init?.method === 'POST' && url === '/api/admin/episodes/1/audio') {
+      if (audioStatus !== 201) {
+        return Promise.resolve(
+          Response.json({ message: 'ElevenLabs request failed' }, { status: audioStatus }),
+        );
+      }
+      return Promise.resolve(Response.json({ ...current, hasAudio: true }, { status: 201 }));
+    }
     if (init?.method === 'DELETE') {
       if (deleteStatus !== 204) {
         return Promise.resolve(
@@ -112,6 +120,32 @@ describe('/episodes/$id', () => {
     expect(
       screen.getByText('Locked because audio has been generated from this script.'),
     ).toBeInTheDocument();
+  });
+
+  describe('generating audio', () => {
+    it('generates audio and locks the script', async () => {
+      const fetchMock = stubFetch(episode);
+      renderRoute('/episodes/1');
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: 'Generate audio' }));
+
+      expect(await screen.findByText('Audio generated.')).toBeInTheDocument();
+      expect(screen.getByLabelText('Script')).toHaveAttribute('readonly');
+      expect(screen.queryByRole('button', { name: 'Generate audio' })).not.toBeInTheDocument();
+      expect(fetchMock).toHaveBeenCalledWith('/api/admin/episodes/1/audio', { method: 'POST' });
+    });
+
+    it('shows the error when generating fails', async () => {
+      stubFetch(episode, { audioStatus: 502 });
+      renderRoute('/episodes/1');
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: 'Generate audio' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('ElevenLabs request failed');
+      expect(screen.getByLabelText('Script')).not.toHaveAttribute('readonly');
+    });
   });
 
   it('says so when the episode does not exist', async () => {
