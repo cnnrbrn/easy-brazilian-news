@@ -46,6 +46,11 @@ export class EpisodesController {
     return this.episodes.update(id, dto);
   }
 
+  @Post(':id/audio')
+  generateAudio(@Param('id', ParseIntPipe) id: number) {
+    return this.episodes.generateAudio(id);
+  }
+
   @Delete(':id')
   @HttpCode(204)
   remove(@Param('id', ParseIntPipe) id: number) {

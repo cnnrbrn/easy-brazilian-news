@@ -1,7 +1,15 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { CreateEpisodeInput, UpdateEpisodeInput } from '@ebn/contracts';
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
+import { ElevenLabsClient } from '../audio/elevenlabs.client';
+import { toWords } from '../audio/word-timings';
 import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
@@ -32,7 +40,10 @@ const detailColumns = {
 
 @Injectable()
 export class EpisodesService {
-  constructor(@Inject(DRIZZLE) private readonly db: Database) {}
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    private readonly elevenLabs: ElevenLabsClient,
+  ) {}
 
   async create(dto: CreateEpisodeInput) {
     const [row] = await this.withConflicts(() =>
@@ -76,6 +87,33 @@ export class EpisodesService {
     );
 
     if (!row) throw new NotFoundException(`Episode ${id} not found`);
+
+    return row;
+  }
+
+  // Saving audio is what locks the script (see update).
+  async generateAudio(id: number) {
+    const current = await this.findOne(id);
+
+    if (current.hasAudio) throw new ConflictException('Episode already has audio');
+
+    const speech = await this.elevenLabs.textToSpeech(current.script).catch((error) => {
+      throw new BadGatewayException('ElevenLabs request failed', { cause: error });
+    });
+
+    // Only saves if the episode still has no audio. If another request saved first, nothing updates and this 409s.
+    const [row] = await this.db
+      .update(episodes)
+      .set({
+        audioData: speech.audio,
+        audioDurationSecs: speech.alignment.character_end_times_seconds.at(-1) ?? 0,
+        words: toWords(speech.alignment),
+        updatedAt: new Date(),
+      })
+      .where(and(eq(episodes.id, id), isNull(episodes.audioData)))
+      .returning(detailColumns);
+
+    if (!row) throw new ConflictException('Episode already has audio');
 
     return row;
   }
