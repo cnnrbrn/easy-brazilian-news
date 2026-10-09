@@ -61,6 +61,14 @@ export async function updateEpisode(id: number, input: UpdateEpisodeInput): Prom
   return res.json() as Promise<EpisodeDetail>;
 }
 
+export async function generateAudio(id: number): Promise<EpisodeDetail> {
+  const res = await fetch(`/api/admin/episodes/${id}/audio`, { method: 'POST' });
+
+  if (!res.ok) throw await toApiError(res);
+
+  return res.json() as Promise<EpisodeDetail>;
+}
+
 export async function deleteEpisode(id: number): Promise<void> {
   const res = await fetch(`/api/admin/episodes/${id}`, { method: 'DELETE' });
 

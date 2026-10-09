@@ -8,6 +8,7 @@ import {
   deleteEpisode,
   episodeQueryOptions,
   episodesQueryOptions,
+  generateAudio,
   updateEpisode,
 } from '@/api/episodes';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -84,6 +85,20 @@ function EditEpisodePage() {
     },
   });
 
+  const generateMutation = useMutation({
+    mutationFn: () => generateAudio(id),
+    onSuccess: async (updated) => {
+      // The response is the updated episode, so no refetch is needed to lock the script.
+      queryClient.setQueryData(episodeQueryOptions(id).queryKey, updated);
+      // exact: a prefix match would also refetch the episode just written above.
+      await queryClient.invalidateQueries({
+        queryKey: episodesQueryOptions.queryKey,
+        exact: true,
+        refetchType: 'all',
+      });
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: () => deleteEpisode(id),
     onSuccess: async () => {
@@ -110,6 +125,34 @@ function EditEpisodePage() {
         submitLabel="Save changes"
         pendingLabel="Saving..."
       />
+
+      <Card className="mt-6 [--card-spacing:--spacing(6)]">
+        <CardHeader>
+          <CardTitle>Audio</CardTitle>
+          <CardDescription>
+            {episode.hasAudio
+              ? 'Audio generated.'
+              : 'Generate the voiceover. This locks the script.'}
+          </CardDescription>
+          {!episode.hasAudio && (
+            <CardAction>
+              <Button
+                disabled={generateMutation.isPending}
+                onClick={() => generateMutation.mutate()}
+              >
+                {generateMutation.isPending ? 'Generating...' : 'Generate audio'}
+              </Button>
+            </CardAction>
+          )}
+        </CardHeader>
+        {generateMutation.isError && (
+          <CardContent>
+            <p role="alert" className="text-sm text-destructive">
+              {generateMutation.error.message}
+            </p>
+          </CardContent>
+        )}
+      </Card>
 
       <Card className="mt-6 ring-destructive/30 [--card-spacing:--spacing(6)]">
         <CardHeader>
