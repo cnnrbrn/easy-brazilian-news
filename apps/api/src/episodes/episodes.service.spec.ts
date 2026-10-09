@@ -1,18 +1,22 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, ConflictException, NotFoundException } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import alignment from '../audio/alignment.fixture.json';
+import type { ElevenLabsClient } from '../audio/elevenlabs.client';
 import { episodes } from '../db/schema';
 import { createTestDb } from '../test/db';
 import { EpisodesService } from './episodes.service';
 
 const { db, pool } = createTestDb();
-const service = new EpisodesService(db);
+const textToSpeech = vi.fn();
+const service = new EpisodesService(db, { textToSpeech } as unknown as ElevenLabsClient);
 
 const input = { date: '2026-09-18', title: 'Ação no Congresso', script: 'Olá.' };
 
 beforeEach(async () => {
   await db.delete(episodes);
+  textToSpeech.mockReset().mockResolvedValue({ audio: Buffer.from('mp3'), alignment });
 });
 
 afterAll(async () => {
@@ -102,6 +106,42 @@ describe('EpisodesService', () => {
 
     it('404s on a missing id', async () => {
       await expect(service.remove(999)).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('generateAudio', () => {
+    it('saves the audio, duration and words, which locks the script', async () => {
+      const { id } = await service.create(input);
+
+      const episode = await service.generateAudio(id);
+
+      expect(textToSpeech).toHaveBeenCalledWith('Olá.');
+      expect(episode).toMatchObject({ hasAudio: true, audioDurationSecs: 13.096 });
+      expect(episode.words?.[0]).toEqual({ text: 'Olá.', start: 0, end: 0.778 });
+      await expect(service.update(id, { script: 'Tchau.' })).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+    });
+
+    it('409s without calling ElevenLabs when audio already exists', async () => {
+      const { id } = await service.create(input);
+      await service.generateAudio(id);
+      textToSpeech.mockClear();
+
+      await expect(service.generateAudio(id)).rejects.toBeInstanceOf(ConflictException);
+      expect(textToSpeech).not.toHaveBeenCalled();
+    });
+
+    it('502s and saves nothing when ElevenLabs fails', async () => {
+      const { id } = await service.create(input);
+      textToSpeech.mockRejectedValue(new Error('ElevenLabs returned 401'));
+
+      await expect(service.generateAudio(id)).rejects.toBeInstanceOf(BadGatewayException);
+      await expect(service.findOne(id)).resolves.toMatchObject({ hasAudio: false });
+    });
+
+    it('404s on a missing id', async () => {
+      await expect(service.generateAudio(999)).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 });
