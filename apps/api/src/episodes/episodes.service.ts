@@ -1,11 +1,12 @@
 import {
   BadGatewayException,
+  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { CreateEpisodeInput, UpdateEpisodeInput } from '@ebn/contracts';
+import type { CreateEpisodeInput, LineBreaksInput, UpdateEpisodeInput } from '@ebn/contracts';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { ElevenLabsClient } from '../audio/elevenlabs.client';
@@ -114,6 +115,37 @@ export class EpisodesService {
       .returning(detailColumns);
 
     if (!row) throw new ConflictException('Episode already has audio');
+
+    return row;
+  }
+
+  // Last write wins if two saves overlap; fine with one admin, and the timings can't change under it.
+  async setLineBreaks(id: number, { lineBreaks }: LineBreaksInput) {
+    const { words } = await this.findOne(id);
+
+    if (!words) throw new ConflictException('Episode has no words until audio is generated');
+
+    const outOfRange = lineBreaks.filter((index) => index >= words.length);
+    if (outOfRange.length > 0) {
+      throw new BadRequestException(`No word at index ${outOfRange.join(', ')}`);
+    }
+
+    const breaks = new Set(lineBreaks);
+    // Rebuilt from scratch so old flags are cleared.
+    const updated = words.map(({ text, start, end }, index) => ({
+      text,
+      start,
+      end,
+      ...(breaks.has(index) && { lineBreak: true as const }),
+    }));
+
+    const [row] = await this.db
+      .update(episodes)
+      .set({ words: updated, updatedAt: new Date() })
+      .where(eq(episodes.id, id))
+      .returning(detailColumns);
+
+    if (!row) throw new NotFoundException(`Episode ${id} not found`);
 
     return row;
   }

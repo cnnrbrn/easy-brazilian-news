@@ -40,6 +40,15 @@ export const updateEpisodeSchema = createEpisodeSchema
 
 export type UpdateEpisodeInput = z.infer<typeof updateEpisodeSchema>;
 
+// Indexes only, so the client can never change the timings. The upper bound depends on the episode, so the service checks it.
+export const lineBreaksSchema = z
+  .object({
+    lineBreaks: z.array(z.number().int().nonnegative()),
+  })
+  .strict();
+
+export type LineBreaksInput = z.infer<typeof lineBreaksSchema>;
+
 // Responses as JSON: timestamps arrive as ISO strings.
 export type EpisodeListItem = {
   id: number;

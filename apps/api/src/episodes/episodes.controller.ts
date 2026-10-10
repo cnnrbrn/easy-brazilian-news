@@ -8,11 +8,14 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import {
   createEpisodeSchema,
+  lineBreaksSchema,
   updateEpisodeSchema,
   type CreateEpisodeInput,
+  type LineBreaksInput,
   type UpdateEpisodeInput,
 } from '@ebn/contracts';
 
@@ -49,6 +52,14 @@ export class EpisodesController {
   @Post(':id/audio')
   generateAudio(@Param('id', ParseIntPipe) id: number) {
     return this.episodes.generateAudio(id);
+  }
+
+  @Put(':id/line-breaks')
+  setLineBreaks(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(lineBreaksSchema)) dto: LineBreaksInput,
+  ) {
+    return this.episodes.setLineBreaks(id, dto);
   }
 
   @Delete(':id')
