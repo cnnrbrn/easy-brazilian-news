@@ -1,4 +1,9 @@
-import { BadGatewayException, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -142,6 +147,46 @@ describe('EpisodesService', () => {
 
     it('404s on a missing id', async () => {
       await expect(service.generateAudio(999)).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('setLineBreaks', () => {
+    const flagged = (words: { lineBreak?: true }[] | null) =>
+      words?.flatMap((word, index) => (word.lineBreak ? [index] : []));
+
+    it('flags exactly the given words, clearing earlier breaks', async () => {
+      const { id } = await service.create(input);
+      const { words } = await service.generateAudio(id);
+      await service.setLineBreaks(id, { lineBreaks: [0, 2] });
+
+      const episode = await service.setLineBreaks(id, { lineBreaks: [2, 5] });
+
+      expect(flagged(episode.words)).toEqual([2, 5]);
+      expect(episode.words?.[2]).toEqual({ ...words![2], lineBreak: true });
+    });
+
+    it('409s before audio exists', async () => {
+      const { id } = await service.create(input);
+
+      await expect(service.setLineBreaks(id, { lineBreaks: [0] })).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+    });
+
+    it('400s and saves nothing on an index past the last word', async () => {
+      const { id } = await service.create(input);
+      const { words } = await service.generateAudio(id);
+
+      await expect(
+        service.setLineBreaks(id, { lineBreaks: [0, words!.length] }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(flagged((await service.findOne(id)).words)).toEqual([]);
+    });
+
+    it('404s on a missing id', async () => {
+      await expect(service.setLineBreaks(999, { lineBreaks: [] })).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
     });
   });
 });

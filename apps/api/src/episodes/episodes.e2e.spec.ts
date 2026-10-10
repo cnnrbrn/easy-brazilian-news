@@ -87,6 +87,13 @@ describe('/api/admin/episodes', () => {
       .expect(400);
   });
 
+  it('400s if the line-breaks body includes words', async () => {
+    await request(app.getHttpServer())
+      .put(`${base}/1/line-breaks`)
+      .send({ lineBreaks: [0], words: [] })
+      .expect(400);
+  });
+
   it('400s on an empty update', async () => {
     await request(app.getHttpServer()).patch(`${base}/1`).send({}).expect(400);
   });
