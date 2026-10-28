@@ -14,6 +14,7 @@ import { Route as EpisodesRouteRouteImport } from './routes/episodes/route'
 import { Route as EpisodesIndexRouteImport } from './routes/episodes/index'
 import { Route as EpisodesIdRouteImport } from './routes/episodes/$id'
 import { Route as EpisodesNewRouteImport } from './routes/episodes/new'
+import { Route as EpisodesIdLineBreaksRouteImport } from './routes/episodes/$id_.line-breaks'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const EpisodesNewRoute = EpisodesNewRouteImport.update({
   path: '/new',
   getParentRoute: () => EpisodesRouteRoute,
 } as any)
+const EpisodesIdLineBreaksRoute = EpisodesIdLineBreaksRouteImport.update({
+  id: '/$id_/line-breaks',
+  path: '/$id/line-breaks',
+  getParentRoute: () => EpisodesRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,12 +53,14 @@ export interface FileRoutesByFullPath {
   '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
   '/episodes/': typeof EpisodesIndexRoute
+  '/episodes/$id/line-breaks': typeof EpisodesIdLineBreaksRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
   '/episodes': typeof EpisodesIndexRoute
+  '/episodes/$id/line-breaks': typeof EpisodesIdLineBreaksRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,13 +69,24 @@ export interface FileRoutesById {
   '/episodes/$id': typeof EpisodesIdRoute
   '/episodes/new': typeof EpisodesNewRoute
   '/episodes/': typeof EpisodesIndexRoute
+  '/episodes/$id_/line-breaks': typeof EpisodesIdLineBreaksRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/episodes' | '/episodes/$id' | '/episodes/new' | '/episodes/'
+    | '/'
+    | '/episodes'
+    | '/episodes/$id'
+    | '/episodes/new'
+    | '/episodes/'
+    | '/episodes/$id/line-breaks'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/episodes/$id' | '/episodes/new' | '/episodes'
+  to:
+    | '/'
+    | '/episodes/$id'
+    | '/episodes/new'
+    | '/episodes'
+    | '/episodes/$id/line-breaks'
   id:
     | '__root__'
     | '/'
@@ -75,6 +94,7 @@ export interface FileRouteTypes {
     | '/episodes/$id'
     | '/episodes/new'
     | '/episodes/'
+    | '/episodes/$id_/line-breaks'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +139,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EpisodesNewRouteImport
       parentRoute: typeof EpisodesRouteRoute
     }
+    '/episodes/$id_/line-breaks': {
+      id: '/episodes/$id_/line-breaks'
+      path: '/$id/line-breaks'
+      fullPath: '/episodes/$id/line-breaks'
+      preLoaderRoute: typeof EpisodesIdLineBreaksRouteImport
+      parentRoute: typeof EpisodesRouteRoute
+    }
   }
 }
 
@@ -126,12 +153,14 @@ interface EpisodesRouteRouteChildren {
   EpisodesIdRoute: typeof EpisodesIdRoute
   EpisodesNewRoute: typeof EpisodesNewRoute
   EpisodesIndexRoute: typeof EpisodesIndexRoute
+  EpisodesIdLineBreaksRoute: typeof EpisodesIdLineBreaksRoute
 }
 
 const EpisodesRouteRouteChildren: EpisodesRouteRouteChildren = {
   EpisodesIdRoute: EpisodesIdRoute,
   EpisodesNewRoute: EpisodesNewRoute,
   EpisodesIndexRoute: EpisodesIndexRoute,
+  EpisodesIdLineBreaksRoute: EpisodesIdLineBreaksRoute,
 }
 
 const EpisodesRouteRouteWithChildren = EpisodesRouteRoute._addFileChildren(
