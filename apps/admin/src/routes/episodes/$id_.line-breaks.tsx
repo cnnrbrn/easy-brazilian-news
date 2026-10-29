@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { ApiError } from '@/api/api-error';
 import { episodeQueryOptions } from '@/api/episodes';
@@ -39,20 +39,42 @@ function PageMessage({ children }: { children: ReactNode }) {
 function LineBreaksPage() {
   const { id } = Route.useParams();
   const { data: episode } = useSuspenseQuery(episodeQueryOptions(id));
+  const [lineBreaks, setLineBreaks] = useState<Set<number>>(new Set());
 
   if (!episode.words) {
     return <PageMessage>Generate audio first.</PageMessage>;
   }
 
+  function toggle(index: number) {
+    // Copy, never mutate: React compares by reference, so the same Set would skip the re-render.
+    setLineBreaks((current) => {
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
+
   return (
     <>
-      <PageHeader title="Line breaks" description={episode.title} />
-      <p className="mt-6 flex flex-wrap gap-x-1 gap-y-2 leading-relaxed">
+      <PageHeader
+        title="Line breaks"
+        description={`${episode.title}. Click the word that ends each on-screen line.`}
+      />
+      <div className="mt-6 flex flex-wrap gap-x-1 gap-y-2 leading-relaxed">
         {/* Index keys are safe: the words are fixed once audio exists, so the list never reorders. */}
         {episode.words.map((word, index) => (
-          <span key={index}>{word.text}</span>
+          <button
+            key={index}
+            type="button"
+            aria-pressed={lineBreaks.has(index)}
+            onClick={() => toggle(index)}
+            className="rounded px-0.5 hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+          >
+            {word.text}
+          </button>
         ))}
-      </p>
+      </div>
     </>
   );
 }
