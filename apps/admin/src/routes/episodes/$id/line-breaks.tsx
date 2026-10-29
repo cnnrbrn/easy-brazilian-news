@@ -1,49 +1,20 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import type { Word } from '@ebn/contracts';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 
-import { ApiError } from '@/api/api-error';
 import { episodeQueryOptions } from '@/api/episodes';
 import { PageHeader } from '@/components/page-header';
 
-// The _ in $id_ makes this a separate page, not one rendered inside $id.tsx.
-export const Route = createFileRoute('/episodes/$id_/line-breaks')({
-  params: {
-    parse: ({ id }) => ({ id: Number(id) }),
-    stringify: ({ id }) => ({ id: String(id) }),
-  },
-  loader: async ({ context, params }) => {
-    await context.queryClient.query({ ...episodeQueryOptions(params.id), staleTime: 'static' });
-    return { crumb: 'Line breaks' };
-  },
+// The episode is loaded by the parent, $id/route.tsx.
+export const Route = createFileRoute('/episodes/$id/line-breaks')({
+  loader: () => ({ crumb: 'Line breaks' }),
   component: LineBreaksPage,
-  pendingComponent: () => <PageMessage>Loading...</PageMessage>,
-  errorComponent: ({ error }) => (
-    <PageMessage>
-      {error instanceof ApiError && error.status === 404
-        ? 'Episode not found.'
-        : 'Could not load episode.'}
-    </PageMessage>
-  ),
 });
-
-function PageMessage({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <PageHeader title="Line breaks" />
-      <p className="mt-4">{children}</p>
-    </>
-  );
-}
 
 function LineBreaksPage() {
   const { id } = Route.useParams();
   const { data: episode } = useSuspenseQuery(episodeQueryOptions(id));
-
-  if (!episode.words) {
-    return <PageMessage>Generate audio first.</PageMessage>;
-  }
 
   return (
     <>
@@ -51,15 +22,17 @@ function LineBreaksPage() {
         title={`${episode.title} - Line breaks`}
         description="Click the word that ends each on-screen line."
       />
-      {/* key resets the editor's state when moving to another episode. */}
-      <LineBreakEditor key={id} words={episode.words} />
+      {episode.words ? (
+        // key resets the editor's state when moving to another episode.
+        <LineBreakEditor key={id} words={episode.words} />
+      ) : (
+        <p className="mt-4">Generate audio first.</p>
+      )}
     </>
   );
 }
 
 function LineBreakEditor({ words }: { words: Word[] }) {
-  console.log(words);
-
   // Lazy: the function runs on the first render only, not on every click.
   const [lineBreaks, setLineBreaks] = useState(
     () => new Set(words.flatMap((word, index) => (word.lineBreak ? [index] : []))),
