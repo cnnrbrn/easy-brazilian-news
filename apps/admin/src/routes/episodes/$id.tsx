@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import type { UpdateEpisodeInput } from '@ebn/contracts';
 import type { ReactNode } from 'react';
 
@@ -134,16 +134,22 @@ function EditEpisodePage() {
               ? 'Audio generated.'
               : 'Generate the voiceover. This locks the script.'}
           </CardDescription>
-          {!episode.hasAudio && (
-            <CardAction>
+          <CardAction>
+            {episode.hasAudio ? (
+              <Button asChild>
+                <Link to="/episodes/$id/line-breaks" params={{ id }}>
+                  Edit line breaks
+                </Link>
+              </Button>
+            ) : (
               <Button
                 disabled={generateMutation.isPending}
                 onClick={() => generateMutation.mutate()}
               >
                 {generateMutation.isPending ? 'Generating...' : 'Generate audio'}
               </Button>
-            </CardAction>
-          )}
+            )}
+          </CardAction>
         </CardHeader>
         {generateMutation.isError && (
           <CardContent>
