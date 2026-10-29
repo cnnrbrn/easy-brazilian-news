@@ -23,7 +23,7 @@ const episode: EpisodeDetail = {
   words: [
     { text: 'Choveu', start: 0, end: 0.5 },
     { text: 'muito', start: 0.5, end: 1 },
-    { text: 'hoje.', start: 1, end: 1.5 },
+    { text: 'hoje.', start: 1, end: 1.5, lineBreak: true },
   ],
   renderedAt: null,
 };
@@ -33,6 +33,20 @@ afterEach(() => {
 });
 
 describe('/episodes/$id/line-breaks', () => {
+  it('starts with the saved line breaks pressed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(Response.json(episode))),
+    );
+    renderRoute('/episodes/1/line-breaks');
+
+    expect(await screen.findByRole('button', { name: 'hoje.' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Choveu' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('toggles a line break when a word is clicked', async () => {
     vi.stubGlobal(
       'fetch',
