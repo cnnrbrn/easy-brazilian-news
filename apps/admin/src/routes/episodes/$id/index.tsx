@@ -1,9 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import type { UpdateEpisodeInput } from '@ebn/contracts';
-import type { ReactNode } from 'react';
 
-import { ApiError } from '@/api/api-error';
 import {
   deleteEpisode,
   episodeQueryOptions,
@@ -24,48 +22,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-export const Route = createFileRoute('/episodes/$id')({
-  // URL params are strings; convert once so the loader and component get a number.
-  params: {
-    parse: ({ id }) => ({ id: Number(id) }),
-    stringify: ({ id }) => ({ id: String(id) }),
-  },
-  // Fills the query cache for the component; returns only the breadcrumb.
-  loader: async ({ context, params }) => {
-    const episode = await context.queryClient.query({
-      ...episodeQueryOptions(params.id),
-      staleTime: 'static',
-    });
-    return { crumb: episode.title };
-  },
+// The episode is loaded by the parent, $id/route.tsx.
+export const Route = createFileRoute('/episodes/$id/')({
   component: EditEpisodePage,
-  pendingComponent: () => <PageMessage>Loading...</PageMessage>,
-  errorComponent: ({ error }) => (
-    <PageMessage>
-      {error instanceof ApiError && error.status === 404
-        ? 'Episode not found.'
-        : 'Could not load episode.'}
-    </PageMessage>
-  ),
 });
-
-function Header() {
-  return (
-    <PageHeader
-      title="Edit episode"
-      description="The script locks once audio has been generated."
-    />
-  );
-}
-
-function PageMessage({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <Header />
-      <p className="mt-4">{children}</p>
-    </>
-  );
-}
 
 function EditEpisodePage() {
   const { id } = Route.useParams();
@@ -115,7 +75,10 @@ function EditEpisodePage() {
 
   return (
     <>
-      <Header />
+      <PageHeader
+        title="Edit episode"
+        description="The script locks once audio has been generated."
+      />
       <EpisodeForm
         defaultValues={{ date: episode.date, title: episode.title, script: episode.script }}
         scriptLocked={episode.hasAudio}
