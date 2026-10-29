@@ -2,6 +2,7 @@ import type {
   CreateEpisodeInput,
   EpisodeDetail,
   EpisodeListItem,
+  LineBreaksInput,
   UpdateEpisodeInput,
 } from '@ebn/contracts';
 import { queryOptions } from '@tanstack/react-query';
@@ -63,6 +64,18 @@ export async function updateEpisode(id: number, input: UpdateEpisodeInput): Prom
 
 export async function generateAudio(id: number): Promise<EpisodeDetail> {
   const res = await fetch(`/api/admin/episodes/${id}/audio`, { method: 'POST' });
+
+  if (!res.ok) throw await toApiError(res);
+
+  return res.json() as Promise<EpisodeDetail>;
+}
+
+export async function saveLineBreaks(id: number, input: LineBreaksInput): Promise<EpisodeDetail> {
+  const res = await fetch(`/api/admin/episodes/${id}/line-breaks`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
 
   if (!res.ok) throw await toApiError(res);
 
