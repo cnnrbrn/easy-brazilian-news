@@ -21,3 +21,4 @@ build/
 *.tsbuildinfo
 
 coverage/
+.vscode/
