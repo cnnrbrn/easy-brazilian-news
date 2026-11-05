@@ -1,0 +1,38 @@
+name: Renderer
+
+on:
+  pull_request:
+    paths:
+      - 'apps/renderer/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/renderer.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/renderer/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/renderer.yml'
+
+# A new push to the same branch cancels the run still going for the old commit.
+concurrency:
+  group: renderer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker compose build renderer
+
+      - name: Format
+        run: docker compose run --rm renderer ruff format --check .
+
+      - name: Lint
+        run: docker compose run --rm renderer ruff check .
+
+      - name: Test
+        run: docker compose run --rm renderer

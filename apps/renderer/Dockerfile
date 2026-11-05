@@ -1,0 +1,14 @@
+FROM python:3.14.10-slim
+
+# Without fribidi, Pillow can't place separate combining accents correctly.
+RUN apt-get update && apt-get install -y --no-install-recommends libfribidi0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+CMD ["pytest"]
