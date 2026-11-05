@@ -1,0 +1,46 @@
+name: Renderer
+
+on:
+  pull_request:
+    paths:
+      - 'apps/renderer/**'
+      - '.github/workflows/renderer.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/renderer/**'
+      - '.github/workflows/renderer.yml'
+
+# A new push to the same branch cancels the run still going for the old commit.
+concurrency:
+  group: renderer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: apps/renderer
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: apps/renderer/.python-version
+          cache: pip
+          cache-dependency-path: apps/renderer/requirements.txt
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Format
+        run: ruff format --check .
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Test
+        run: pytest
