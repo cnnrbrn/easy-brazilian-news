@@ -5,4 +5,6 @@ VIDEO_HEIGHT = 1080
 BACKGROUND_COLOR = (28, 27, 31)
 TEXT_COLOR = (211, 208, 204)
 FONT_SIZE = 100
+LINE_SPACING = 1.5
+TEXT_MARGIN = 100
 FONT_PATH = Path(__file__).resolve().parent.parent / "assets" / "Inter-SemiBold.ttf"
