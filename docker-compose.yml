@@ -19,5 +19,10 @@ services:
       timeout: 5s
       retries: 5
 
+  renderer:
+    build: apps/renderer
+    # Runs on demand with `docker compose run`, not with `docker compose up`.
+    profiles: [renderer]
+
 volumes:
   postgres-data:
