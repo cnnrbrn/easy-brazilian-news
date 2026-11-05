@@ -1,5 +1,6 @@
 temp.md
 recap.md
+CLAUDE.md
 reference/
 
 node_modules/
@@ -20,3 +21,4 @@ build/
 *.tsbuildinfo
 
 coverage/
+.vscode/

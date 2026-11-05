@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import type { Word } from '@ebn/contracts';
-import { useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 
 import { episodeQueryOptions, saveLineBreaks } from '@/api/episodes';
 import { PageHeader } from '@/components/page-header';
@@ -49,6 +49,29 @@ function breaksAreDifferent(current: Set<number>, saved: Set<number>) {
   return false;
 }
 
+const WordButton = memo(function WordButton({
+  text,
+  index,
+  isPressed,
+  onToggle,
+}: {
+  text: string;
+  index: number;
+  isPressed: boolean;
+  onToggle: (index: number) => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isPressed}
+      onClick={() => onToggle(index)}
+      className="rounded px-0.5 hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+    >
+      {text}
+    </button>
+  );
+});
+
 function LineBreakEditor({ id, words }: { id: number; words: Word[] }) {
   const queryClient = useQueryClient();
 
@@ -67,7 +90,7 @@ function LineBreakEditor({ id, words }: { id: number; words: Word[] }) {
     },
   });
 
-  function toggle(index: number) {
+  const toggle = useCallback((index: number) => {
     // Copy, never mutate: React compares by reference, so the same Set would skip the re-render.
     setLineBreaks((current) => {
       const next = new Set(current);
@@ -75,7 +98,7 @@ function LineBreakEditor({ id, words }: { id: number; words: Word[] }) {
       else next.add(index);
       return next;
     });
-  }
+  }, []);
 
   return (
     <>
@@ -98,15 +121,13 @@ function LineBreakEditor({ id, words }: { id: number; words: Word[] }) {
       <div className="mt-6 flex flex-wrap gap-x-1 gap-y-2 leading-relaxed">
         {/* Index keys are safe: the words are fixed once audio exists, so the list never reorders. */}
         {words.map((word, index) => (
-          <button
+          <WordButton
             key={index}
-            type="button"
-            aria-pressed={lineBreaks.has(index)}
-            onClick={() => toggle(index)}
-            className="rounded px-0.5 hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-          >
-            {word.text}
-          </button>
+            text={word.text}
+            index={index}
+            isPressed={lineBreaks.has(index)}
+            onToggle={toggle}
+          />
         ))}
       </div>
     </>
