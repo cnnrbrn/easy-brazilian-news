@@ -38,10 +38,20 @@ const savedEpisode: EpisodeDetail = {
   ],
 };
 
-// GET answers `episode`; PUT answers `savedEpisode`, or an error when `saveStatus` is not 200.
-function stubFetch({ saveStatus = 200 } = {}) {
+// 10 words of 30 characters, so one block is too long but two blocks of 5 are not.
+const longEpisode: EpisodeDetail = {
+  ...episode,
+  words: Array.from({ length: 10 }, (_, index) => ({
+    text: `word${index}`.padEnd(30, 'x'),
+    start: index,
+    end: index + 1,
+  })),
+};
+
+// GET answers `loadedEpisode`; PUT answers `savedEpisode`, or an error when `saveStatus` is not 200.
+function stubFetch({ saveStatus = 200, loadedEpisode = episode } = {}) {
   const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
-    if (init?.method !== 'PUT') return Promise.resolve(Response.json(episode));
+    if (init?.method !== 'PUT') return Promise.resolve(Response.json(loadedEpisode));
 
     if (saveStatus !== 200) {
       return Promise.resolve(
@@ -100,6 +110,19 @@ describe('/episodes/$id/line-breaks', () => {
     // Toggling back to the saved state hides it, which a stored flag would not.
     await user.click(word);
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+  });
+
+  it('warns about a long block until a line break splits it', async () => {
+    stubFetch({ loadedEpisode: longEpisode });
+    renderRoute('/episodes/1/line-breaks');
+    const user = userEvent.setup();
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Blocks too long for the screen: 1',
+    );
+
+    await user.click(screen.getByRole('button', { name: /^word4/ }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('saves the line breaks', async () => {

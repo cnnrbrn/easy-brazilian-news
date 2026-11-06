@@ -1,5 +1,5 @@
 import { saveLineBreaks, episodeQueryOptions } from '@/api/episodes';
-import { savedBreaks, breaksAreDifferent } from '@/lib/line-breaks';
+import { savedBreaks, breaksAreDifferent, countLongBlocks } from '@/lib/line-breaks';
 import type { Word } from '@ebn/contracts';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,7 @@ export default function LineBreakEditor({ id, words }: { id: number; words: Word
   // Derived on every render, not stored, so it can never disagree with the breaks.
   const saved = savedBreaks(words);
   const hasChanges = breaksAreDifferent(lineBreaks, saved);
+  const longBlocks = countLongBlocks(words, lineBreaks);
 
   const saveMutation = useMutation({
     mutationFn: () => saveLineBreaks(id, { lineBreaks: Array.from(lineBreaks) }),
@@ -67,6 +68,11 @@ export default function LineBreakEditor({ id, words }: { id: number; words: Word
             </Button>
             <span className="text-sm text-muted-foreground">Unsaved changes</span>
           </>
+        )}
+        {longBlocks > 0 && (
+          <span role="status" className="text-sm text-destructive">
+            Blocks too long for the screen: {longBlocks}. Add more line breaks.
+          </span>
         )}
       </div>
       {saveMutation.isError && (
