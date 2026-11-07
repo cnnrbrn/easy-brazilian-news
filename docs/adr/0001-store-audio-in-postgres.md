@@ -13,7 +13,7 @@ bucket policy, signed URLs, etc.
 
 ## Decision
 
-Store it in `episodes.audio_data` as `bytea`, returned inline in the render-bundle response.
+Store it in `episodes.audio_data` as `bytea`, returned inline in the renderer's `GET /api/render/episodes/:id` response.
 
 ## Consequences
 

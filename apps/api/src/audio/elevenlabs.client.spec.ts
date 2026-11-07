@@ -7,6 +7,7 @@ const env = loadEnv({
   DATABASE_URL: 'postgresql://ebn:ebn@localhost:5432/ebn',
   ELEVENLABS_API_KEY: 'test-key',
   ELEVENLABS_VOICE_ID: 'voice-1',
+  RENDER_TOKEN: 'test-render-token-that-is-32-chars',
 });
 
 const alignment = {
