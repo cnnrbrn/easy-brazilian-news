@@ -8,6 +8,7 @@ from PIL import ImageFont
 from renderer import settings
 from renderer.frame import frame_at, load_font
 from renderer.text_blocks import TextBlock, Word, split_into_text_blocks
+from renderer.timeline import block_at, word_at
 
 
 def render(words: list[Word], audio_bytes: bytes) -> bytes:
@@ -38,8 +39,20 @@ def audio_duration(audio_path: Path) -> float:
 def generate_frames(
     blocks: list[TextBlock], duration: float, font: ImageFont.FreeTypeFont
 ) -> Iterator[bytes]:
+    frame = None
+    shown = None
+
     for index in range(round(duration * settings.FPS)):
-        yield frame_at(blocks, index / settings.FPS, font).tobytes()
+        time = index / settings.FPS
+        block = block_at(blocks, time)
+        on_screen = (block, word_at(block, time) if block else None)
+
+        # The picture only changes with the block or the spoken word, so most frames are repeats.
+        if frame is None or on_screen != shown:
+            frame = frame_at(blocks, time, font).tobytes()
+            shown = on_screen
+
+        yield frame
 
 
 def encode(frames: Iterator[bytes], audio_path: Path, video_path: Path) -> None:

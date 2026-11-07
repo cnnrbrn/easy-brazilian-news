@@ -4,8 +4,9 @@ import subprocess
 import pytest
 
 from renderer import settings
-from renderer.text_blocks import Word
-from renderer.video import render
+from renderer.frame import frame_at, load_font
+from renderer.text_blocks import Word, split_into_text_blocks
+from renderer.video import generate_frames, render
 
 
 def make_audio(seconds: float) -> bytes:
@@ -26,6 +27,21 @@ def probe(video_path) -> dict:
         str(video_path),
     ]  # fmt: skip
     return json.loads(subprocess.run(command, capture_output=True, check=True).stdout)
+
+
+def test_reused_frames_match_drawing_every_frame(monkeypatch):
+    monkeypatch.setattr(settings, "FPS", 10)
+    font = load_font()
+    words = [
+        Word("Bom", 0.2, 0.5),
+        Word("dia", 0.5, 1.0, line_break=True),
+        Word("Brasil", 1.0, 1.5),
+    ]
+    blocks = split_into_text_blocks(words)
+
+    frames = list(generate_frames(blocks, 2, font))
+
+    assert frames == [frame_at(blocks, index / 10, font).tobytes() for index in range(20)]
 
 
 @pytest.mark.slow
