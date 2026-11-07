@@ -13,7 +13,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "render": "mkdir -p renders && docker compose run --rm --build --user $(id -u):$(id -g) renderer python -m renderer"
   },
   "devDependencies": {
     "prettier": "^3.9.9",

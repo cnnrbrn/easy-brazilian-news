@@ -23,6 +23,15 @@ services:
     build: apps/renderer
     # Runs on demand with `docker compose run`, not with `docker compose up`.
     profiles: [renderer]
+    env_file:
+      - path: apps/renderer/.env
+        # CI only runs the tests, which need no API.
+        required: false
+    # Lets the container reach the API running on this machine.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - ./renders:/app/renders
 
 volumes:
   postgres-data:
