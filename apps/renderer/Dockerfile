@@ -1,7 +1,8 @@
 FROM python:3.14.10-slim
 
 # Without fribidi, Pillow can't place separate combining accents correctly.
-RUN apt-get update && apt-get install -y --no-install-recommends libfribidi0 \
+# ffmpeg encodes the frames and audio into the MP4.
+RUN apt-get update && apt-get install -y --no-install-recommends libfribidi0 ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
