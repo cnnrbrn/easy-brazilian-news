@@ -2,6 +2,9 @@ from pathlib import Path
 
 VIDEO_WIDTH = 1920
 VIDEO_HEIGHT = 1080
+FPS = 30
+# ffmpeg quality, 0 is lossless and 51 is worst. 23 is ffmpeg's default.
+VIDEO_QUALITY = 23
 BACKGROUND_COLOR = (28, 27, 31)
 TEXT_COLOR = (211, 208, 204)
 # Placeholder: the old Spanish site's colour, until this site has its own.

@@ -1,6 +1,9 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# Slow tests encode a real video. Run them with `pytest -m slow`.
+addopts = "-m 'not slow'"
+markers = ["slow: encodes a real video with ffmpeg"]
 
 [tool.ruff]
 line-length = 100
