@@ -6,6 +6,7 @@ const valid = {
   DATABASE_URL: 'postgresql://ebn:ebn@localhost:5432/ebn',
   ELEVENLABS_API_KEY: 'test-key',
   ELEVENLABS_VOICE_ID: 'test-voice',
+  RENDER_TOKEN: 'test-render-token-that-is-32-chars',
 };
 
 describe('loadEnv', () => {
@@ -36,6 +37,10 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ ...valid, ELEVENLABS_API_KEY: undefined })).toThrow(
       /ELEVENLABS_API_KEY/,
     );
+  });
+
+  it('throws when the render token is too short to be safe', () => {
+    expect(() => loadEnv({ ...valid, RENDER_TOKEN: 'short' })).toThrow(/RENDER_TOKEN/);
   });
 
   it('throws on an unknown NODE_ENV', () => {

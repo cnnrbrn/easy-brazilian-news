@@ -14,6 +14,8 @@ const envSchema = z.object({
   ELEVENLABS_API_KEY: z.string().min(1),
   ELEVENLABS_VOICE_ID: z.string().min(1),
   ELEVENLABS_MODEL_ID: z.string().min(1).default('eleven_multilingual_v2'),
+  // A short token is easy to guess, so refuse to start with one.
+  RENDER_TOKEN: z.string().min(32),
 });
 
 export type Env = z.infer<typeof envSchema>;

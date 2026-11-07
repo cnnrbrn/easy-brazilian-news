@@ -25,6 +25,7 @@ beforeAll(async () => {
         DATABASE_URL: testDatabaseUrl(),
         ELEVENLABS_API_KEY: 'test-key',
         ELEVENLABS_VOICE_ID: 'test-voice',
+        RENDER_TOKEN: 'test-render-token-that-is-32-chars',
       }),
     )
     .compile();
