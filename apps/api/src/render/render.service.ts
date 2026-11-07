@@ -20,4 +20,15 @@ export class RenderService {
     // JSON can't hold raw bytes, so the audio travels as base64.
     return { words: row.words, audioBase64: row.audioData.toString('base64') };
   }
+
+  async markDone(id: number): Promise<void> {
+    const now = new Date();
+    const [row] = await this.db
+      .update(episodes)
+      .set({ renderStatus: 'done', renderedAt: now, updatedAt: now })
+      .where(eq(episodes.id, id))
+      .returning({ id: episodes.id });
+
+    if (!row) throw new NotFoundException(`Episode ${id} not found`);
+  }
 }

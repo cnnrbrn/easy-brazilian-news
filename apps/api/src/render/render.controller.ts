@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 
 import { RenderTokenGuard } from './render-token.guard';
 import { RenderService } from './render.service';
@@ -12,5 +12,12 @@ export class RenderController {
   @Get(':id')
   findEpisode(@Param('id', ParseIntPipe) id: number) {
     return this.render.findEpisode(id);
+  }
+
+  // Called by the script once the MP4 is written.
+  @Post(':id/done')
+  @HttpCode(204)
+  markDone(@Param('id', ParseIntPipe) id: number) {
+    return this.render.markDone(id);
   }
 }

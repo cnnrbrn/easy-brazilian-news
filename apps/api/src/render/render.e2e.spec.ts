@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -97,5 +98,29 @@ describe('GET /api/render/episodes/:id', () => {
       .get(`/api/render/episodes/${id}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(409);
+  });
+});
+
+describe('POST /api/render/episodes/:id/done', () => {
+  it('marks the episode as rendered', async () => {
+    const { id } = await insertEpisode({ words, audioData: audio });
+
+    await request(app.getHttpServer())
+      .post(`/api/render/episodes/${id}/done`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(204);
+
+    const [row] = await db
+      .select({ renderStatus: episodes.renderStatus, renderedAt: episodes.renderedAt })
+      .from(episodes)
+      .where(eq(episodes.id, id));
+    expect(row?.renderStatus).toBe('done');
+    expect(row?.renderedAt).toBeInstanceOf(Date);
+  });
+
+  it('refuses a request without the token', async () => {
+    const { id } = await insertEpisode({ words, audioData: audio });
+
+    await request(app.getHttpServer()).post(`/api/render/episodes/${id}/done`).expect(401);
   });
 });
