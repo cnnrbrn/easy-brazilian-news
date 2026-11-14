@@ -65,7 +65,7 @@ The public site is designed around what they produce:
 - Word timings come from the generated audio, so the transcript can highlight word by word.
 - The video is 1920x1080 with the transcript drawn into it, and is hosted on YouTube.
 - Episodes come from the API, and the words shown on each video screen are set by hand in the admin.
-- Pages must render on the server so Google can index the transcripts.
+- Pages render on the server, with TanStack Start, so Google can index the transcripts and the first load shows real content, not a skeleton.
 - Glosses and context translations come from outside services, so each is cached, and a failure says exactly what failed.
 
 Accessibility: WCAG 2.2 AA.
