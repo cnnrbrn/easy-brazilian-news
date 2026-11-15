@@ -85,6 +85,17 @@ Send the tester this link to start: https://wireframe.easybraziliannews.com/epis
 - "What did you expect to find that wasn't there?"
 - "Would you make a free account for the PDF and more translations? Why?"
 
+## Found before testing
+
+Our own review of the prototype, fixed before any tester saw it, so their time goes on problems we can't see ourselves.
+
+| #   | Where   | What was wrong                                                       | Change                                                                 |
+| --- | ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1   | Desktop | An empty column beside the video                                     | The summary and story links moved into it                              |
+| 2   | Desktop | The explanation panel was blank until a word was clicked             | It says "Click a word, or select a phrase, to see what it means here." |
+| 3   | Desktop | A Close button on a panel that covers nothing                        | Removed on desktop; kept on the phone and tablet bottom sheet          |
+| 4   | Phone   | "Download PDF" and "Free with an account" crowded beside the heading | On phones, a full-width button under the instruction line              |
+
 ## Findings
 
 One row per problem. "Testers" counts how many hit it, such as 3/5. Severity: high blocks the
