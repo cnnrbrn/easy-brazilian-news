@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* The grey-box palette of the Paper wireframes. */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-ink: #252424;
+  --color-muted: #727070;
+  --color-faint: #9a9898;
+  --color-line: #d9d9d9;
+  --color-line-soft: #e3e3e3;
+  --color-box: #d9d9d9;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-ink antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Story links in the summary glide to their heading. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
