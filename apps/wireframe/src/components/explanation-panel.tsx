@@ -7,7 +7,9 @@ import { primaryButton, secondaryButton, sectionLabel, smallButton } from './sty
 type ExplanationPanelProps = {
   explanation: Explanation;
   onPlayFromHere: () => void;
-  onClose: () => void;
+  // Only the phone and tablet sheet has Close: it covers the transcript. On desktop the panel
+  // covers nothing, and the next click replaces it.
+  onClose?: () => void;
 };
 
 // The same content in the desktop side panel and the phone and tablet bottom sheet.
@@ -19,9 +21,11 @@ export function ExplanationPanel({ explanation, onPlayFromHere, onClose }: Expla
   const header = (
     <div className="flex items-center justify-between">
       <p className={sectionLabel}>EXPLANATION</p>
-      <button type="button" onClick={onClose} className={smallButton}>
-        Close
-      </button>
+      {onClose !== undefined && (
+        <button type="button" onClick={onClose} className={smallButton}>
+          Close
+        </button>
+      )}
     </div>
   );
 
