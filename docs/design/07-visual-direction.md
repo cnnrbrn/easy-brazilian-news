@@ -1,0 +1,94 @@
+# Visual direction
+
+Date: 2026-11-15
+
+Five directions, with three versions of the last one, were compared side by side before drawing
+the style tile. Each shows the same episode title, transcript line with the spoken word
+highlighted and a gloss, and video frame, in light and dark themes.
+
+## Constraints
+
+- The video renderer draws the transcript into a 1920x1080 frame with Inter SemiBold on a dark
+  background, (28,27,31), with text in (211,208,204) (`apps/renderer/renderer/settings.py`). Its
+  highlight colour was a placeholder from Real Spanish Stories.
+- The highlight has to read on the video and on the site in both themes.
+- The transcript uses Inter, to match the video.
+- Every sample shows ã, õ, ç and ê, since some fonts handle Portuguese accents badly.
+- WCAG 2.2 AA contrast (`01-brief.md`).
+- Tone: grown-up, like news, not cartoony (`01-brief.md`).
+
+## Rejected directions
+
+1. **Signage.** Ink, white and a yellow marker, Newsreader headings. Clear and strong, but nothing
+   about it says Brazil. Its marker was kept.
+   ![Direction 1, Signage](images/direction-1-signage.png)
+2. **Broadsheet.** Warm paper, green links, a pale green tint behind the word. The tint is too
+   soft to follow at speaking speed.
+   ![Direction 2, Broadsheet](images/direction-2-broadsheet.png)
+3. **Broadcast.** All sans, cool greys, a square sky-blue block. Loud, and feels like a tech
+   product rather than news.
+   ![Direction 3, Broadcast](images/direction-3-broadcast.png)
+4. **Quiet reader.** Warm white, the word turns orange with an underline. A weaker signal than a
+   fill.
+   ![Direction 4, Quiet reader](images/direction-4-quiet-reader.png)
+5. **Bandeira, Archivo headings.** The flag's colours, toned down. Sans headings with these
+   colours lean towards a sports channel.
+   ![Direction 5, Bandeira with Archivo](images/direction-5-bandeira-archivo.png)
+6. **Bandeira, Newsreader headings (5b).** Good, but in the video the word only changes colour.
+   ![Direction 5b, Bandeira with Newsreader](images/direction-5b-bandeira-newsreader.png)
+
+## Chosen: Bandeira with a marker in the video (5c)
+
+![Direction 5c, chosen](images/direction-5c-bandeira-chosen.png)
+
+The flag's four colours, toned down: navy does most of the work, yellow is only for the spoken
+word, green only for links and rules. Newsreader headings, Inter for everything else.
+
+| Token       | Light   | Dark    | Contrast (light / dark) |
+| ----------- | ------- | ------- | ----------------------- |
+| Background  | #FFFFFF | #0B1530 |                         |
+| Text        | #10214A | #E8ECF5 | 15.7 / 15.2             |
+| Muted       | #5A6378 | #9AA4BC | 6.0 / 7.2               |
+| Green       | #00703C | #4ED18A | 6.2 / 9.3               |
+| Marker      | #FFD23F | #FFD23F | text on it 10.9 / 12.5  |
+| Marker edge | #9A7300 | -       | 4.35 on white           |
+| Error       | #C62828 | #FF9E8F | 5.6 / 9.1               |
+
+The style tile and the design tokens are in Paper, on the Style Guide page.
+
+The video moves to the dark theme's navy and text colour, so the video and the dark page look
+like one surface.
+
+## Two checks that changed the design
+
+**The video highlight disappeared in greyscale.** Greyscale shows what colour-blind viewers
+(about 1 in 12 men) can rely on: brightness, not hue. Every direction changed only the word's
+colour in the video. Against the other words, the yellow is 1.06:1 in brightness, so the
+spoken word disappears. A marker behind the word, with dark text, stands out by its shape (WCAG
+1.4.1, use of colour). This needs a change in the renderer.
+
+![The video word in colour and greyscale, before and after the marker](images/video-highlight-greyscale-check.png)
+
+**Error text that passed AA but was hard to read.** Error messages in dark mode, such as "The
+translation didn't load. Try again.", used #EF5350: 5.2:1 on the navy, a pass, but strong red on
+saturated blue flickers at the edges. A lighter coral, #FF9E8F, is 9.1:1 and reads calmly.
+
+![Error text on navy, red against coral](images/dark-error-red-vs-coral.png)
+
+## The marker in detail
+
+- **An edge on white.** No yellow reaches 3:1 against white and still looks yellow, so the fill
+  is 1.44:1 on the light page. In the light theme the marker gets a 2px bottom edge in
+  #9A7300 (4.35:1), which carries the 3:1 the marker needs as a signal (WCAG 1.4.11). Dark
+  mode and the video don't need it: the marker is 12.5:1 on navy.
+- **Space around the box in the video.** The renderer places every word itself, so a box drawn
+  behind a word never moves the text; it only uses part of the space between words. A space in
+  Inter SemiBold at 100px is 25px, so the box gets 8px on each side, leaving 17px to the next
+  word, and a 10px corner radius. Every box is the same height, from the font's ascent and
+  descent, so it doesn't jump between short words like "a" and tall ones like "São".
+- The images above come from the comparison board, made before these two decisions. They also
+  align video lines to the left; the real video centres each line.
+
+## Next
+
+The renderer change: the navy background, the text colour and the marker box.
