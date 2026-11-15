@@ -1,0 +1,4 @@
+# Crawling is allowed on purpose: Google has to fetch a page to see its noindex tag.
+# Blocking it here would let linked pages show up in results without a description.
+User-agent: *
+Allow: /

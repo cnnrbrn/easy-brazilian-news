@@ -1,0 +1,202 @@
+import { useEffect, useRef, useState } from 'react';
+
+import { EmailBlock } from '../components/email-block';
+import { ExplanationPanel } from '../components/explanation-panel';
+import { PdfLink } from '../components/pdf-link';
+import { container, textLink } from '../components/styles';
+import { Transcript } from '../components/transcript';
+import { VideoBox } from '../components/video-box';
+import type { Episode } from '../data/episodes';
+import { useExplanation } from '../hooks/use-explanation';
+import { useFakePlayer } from '../hooks/use-fake-player';
+import { classNames, formatDate, minutesLabel } from '../lib/format';
+import { wordIndexAt } from '../lib/word-timing';
+import { Link } from '../router';
+
+const DESKTOP_QUERY = '(min-width: 1024px)';
+const SHEET_ID = 'explanation-sheet';
+
+// On phone and tablet the sheet covers the bottom of the screen. Scroll so the chosen word
+// stays visible above it.
+function scrollWordAboveSheet(wordIndex: number) {
+  if (window.matchMedia(DESKTOP_QUERY).matches) return;
+
+  const word = document.querySelector(`[data-word-index="${wordIndex}"]`);
+  const sheet = document.getElementById(SHEET_ID);
+  if (word === null || sheet === null) return;
+
+  const wordBottom = word.getBoundingClientRect().bottom;
+  const sheetTop = sheet.getBoundingClientRect().top;
+  if (wordBottom > sheetTop - 16) {
+    window.scrollBy({ top: wordBottom - sheetTop + 48, behavior: 'smooth' });
+  }
+}
+
+export function EpisodePage({ episode }: { episode: Episode }) {
+  const player = useFakePlayer(episode.durationMs);
+  const activeIndex = player.hasStarted ? wordIndexAt(episode.words, player.currentMs) : -1;
+  const { explanation, select, close } = useExplanation(
+    episode.words,
+    episode.sentenceTranslations,
+  );
+  const selection = explanation?.range ?? null;
+
+  useEffect(() => {
+    if (selection !== null) scrollWordAboveSheet(selection.start);
+  }, [selection]);
+
+  // Desktop shows the small player in the side column only once the big one is off screen.
+  const bigVideoRef = useRef<HTMLDivElement>(null);
+  const [isBigVideoVisible, setIsBigVideoVisible] = useState(true);
+
+  useEffect(() => {
+    const bigVideo = bigVideoRef.current;
+    if (bigVideo === null) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry !== undefined) setIsBigVideoVisible(entry.isIntersecting);
+    });
+    observer.observe(bigVideo);
+    return () => observer.disconnect();
+  }, []);
+
+  function playFromSelection() {
+    if (selection === null) return;
+    const firstWord = episode.words[selection.start];
+    if (firstWord !== undefined) player.playFrom(firstWord.startMs);
+  }
+
+  return (
+    <>
+      {/* One parent for the video and the transcript, so the pinned video stays pinned
+          all the way down the transcript. */}
+      <main className={classNames(explanation !== null && 'max-lg:pb-[55vh]')}>
+        <div className={container}>
+          <nav className="flex items-center gap-2 pt-4 text-sm/4.5 lg:pt-6">
+            <Link to="/" className={`font-medium ${textLink}`}>
+              Home
+            </Link>
+            <span className="text-muted">›</span>
+            <span className="text-muted">{formatDate(episode.date)}</span>
+          </nav>
+          <div className="flex flex-col gap-2.5 pt-4 pb-5 lg:mr-94 lg:gap-3 lg:pt-6 lg:pb-6">
+            <h1 className="text-[24px]/[1.2] font-bold md:text-[30px]/[1.2] lg:text-[36px]/[1.2]">
+              {episode.title}
+            </h1>
+            <p className="text-sm/4.5 text-muted md:text-[15px]/4.5">
+              {formatDate(episode.date)} · {minutesLabel(episode.durationMs)} · Read by an AI voice
+            </p>
+          </div>
+        </div>
+
+        {/* Pinned to the top on a phone once playing, so the transcript scrolls under it. */}
+        <div className={classNames(player.hasStarted && 'max-md:sticky max-md:top-0 max-md:z-10')}>
+          <div className="mx-auto max-w-300 md:px-10">
+            <div ref={bigVideoRef} className="lg:mr-94">
+              <VideoBox
+                player={player}
+                words={episode.words}
+                activeIndex={activeIndex}
+                className="md:rounded-lg"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className={container}>
+          <section className="flex flex-col gap-3 pt-8 pb-10 lg:mr-94 lg:pb-14">
+            <h2 className="text-[22px]/7 font-bold lg:text-2xl/7.5">Summary</h2>
+            <p className="text-base/5 lg:text-[17px]/5.5">{episode.summary}</p>
+            {/* Plain anchors: the browser scrolls to the heading and respects its scroll margin. */}
+            <ol className="flex flex-col gap-2 pt-1">
+              {episode.stories.map((story, number) => (
+                <li key={story.id}>
+                  <a href={`#${story.id}`} className={`text-base/5 font-medium ${textLink}`}>
+                    {number + 1}. {story.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <section className="border-t border-line">
+          <div
+            className={`${container} pt-10 pb-14 lg:grid lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:gap-12 lg:pt-14 lg:pb-18`}
+          >
+            <div className="flex flex-col gap-8 lg:gap-10">
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="text-[22px]/7 font-bold lg:text-2xl/7.5">Transcript</h2>
+                  <PdfLink />
+                </div>
+                <p className="text-[15px]/4.5 text-muted">
+                  Select a word or phrase to see its translation and an explanation.
+                </p>
+                {!episode.hasOwnTranscript && (
+                  <p className="text-[13px]/4 text-faint">
+                    Prototype: every episode shows the same transcript.
+                  </p>
+                )}
+              </div>
+              <Transcript
+                stories={episode.stories}
+                activeIndex={activeIndex}
+                hasStarted={player.hasStarted}
+                selection={selection}
+                glossStatus={explanation?.glossStatus ?? null}
+                glossText={explanation?.translation.gloss ?? ''}
+                onSelect={select}
+              />
+            </div>
+
+            {/* Desktop: while playing, the video joins the panel here once the big one has
+                scrolled away. */}
+            <aside className="hidden lg:block">
+              <div className="sticky top-6 flex flex-col gap-4">
+                {player.hasStarted && !isBigVideoVisible && (
+                  <VideoBox
+                    player={player}
+                    words={episode.words}
+                    activeIndex={activeIndex}
+                    size="small"
+                    className="rounded-lg"
+                  />
+                )}
+                {explanation !== null && (
+                  <div className="rounded-lg border border-line p-6">
+                    <ExplanationPanel
+                      explanation={explanation}
+                      onPlayFromHere={playFromSelection}
+                      onClose={close}
+                    />
+                  </div>
+                )}
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <EmailBlock />
+
+      {/* Phone and tablet: a bottom sheet, not a modal, so the transcript can still be tapped. */}
+      {explanation !== null && (
+        <section
+          id={SHEET_ID}
+          aria-label="Explanation"
+          className="fixed inset-x-0 bottom-0 z-20 max-h-[50vh] overflow-y-auto rounded-t-2xl bg-white px-5 pt-3 pb-8 shadow-[0_-4px_24px_#00000026] md:px-10 lg:hidden"
+        >
+          <div className="mb-3 flex justify-center">
+            <div className="h-1 w-10 rounded-xs bg-line" />
+          </div>
+          <ExplanationPanel
+            explanation={explanation}
+            onPlayFromHere={playFromSelection}
+            onClose={close}
+          />
+        </section>
+      )}
+    </>
+  );
+}
