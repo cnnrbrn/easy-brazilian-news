@@ -55,7 +55,8 @@ Migrations are committed. Generate them locally, review the SQL, commit it.
 ```
 apps/api        Nest API - admin endpoints, render bundle, health
 apps/admin      Admin SPA - Vite + React + TanStack Router + Tailwind
-apps/wireframe  Throwaway clickable prototype of the public site, for testing with learners
+apps/wireframe  Throwaway clickable prototype of the public site, for testing with learners,
+                live at wireframe.easybraziliannews.com
 docs/adr        Architecture decision records
 ```
 
