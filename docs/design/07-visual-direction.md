@@ -41,12 +41,14 @@ highlighted and a gloss, and video frame, in light and dark themes.
 
 ![Direction 5c, chosen](images/direction-5c-bandeira-chosen.png)
 
-The flag's four colours, toned down: navy does most of the work, yellow is only for the spoken
-word, green only for links and rules. Newsreader headings, Inter for everything else.
+The flag's four colours, toned down: navy does most of the work, yellow only for the spoken
+word and the logo's band, green only for links and rules (covers aside). Newsreader headings,
+Inter for reading, and Barlow Condensed Bold in capitals for the wordmark and cover titles.
 
 | Token       | Light   | Dark    | Contrast (light / dark) |
 | ----------- | ------- | ------- | ----------------------- |
 | Background  | #FFFFFF | #0B1530 |                         |
+| Surface     | #F4F6FA | #101C3D | muted on it 5.6 / 6.7   |
 | Text        | #10214A | #E8ECF5 | 15.7 / 15.2             |
 | Muted       | #5A6378 | #9AA4BC | 6.0 / 7.2               |
 | Green       | #00703C | #4ED18A | 6.2 / 9.3               |
@@ -56,8 +58,41 @@ word, green only for links and rules. Newsreader headings, Inter for everything 
 
 The style tile and the design tokens are in Paper, on the Style Guide page.
 
+The surface is a slight navy tint, or one step lighter than the background in dark mode, for the
+email block and footer, so the end of the page reads as its own area. The header stays on the
+background, so the covers are the only strong colour.
+
 The video moves to the dark theme's navy and text colour, so the video and the dark page look
 like one surface.
+
+### Cover colours
+
+Episode covers sit on one of five colour fields, the same in both themes, with navy ink.
+
+| Token       | Colour                | Navy ink on it |
+| ----------- | --------------------- | -------------- |
+| Cover jade  | #3DBE9A               | 6.8            |
+| Cover blue  | #5B9EEB               | 5.6            |
+| Cover sand  | #E8D5AE               | 10.9           |
+| Cover coral | #F2967A               | 7.0            |
+| Cover pink  | #F4A7C4               | 8.4            |
+| Cover edge  | navy at 20% (#10214A) | -              |
+
+![The five cover colours and the edge, from the style tile](images/cover-colours.png)
+
+- **Colour is variety, never a category.** The drawing and title tell covers apart, so colour
+  can't mean "politics" or "weather".
+- **Jade replaced a warmer green.** With red-green colour blindness, the first green (#4CB876)
+  and coral turned nearly the same khaki. Jade and pink turn grey, so they stay apart from coral
+  and sand. Jade is also far enough from the link green that the two don't look related.
+- **Pink and coral never sit side by side.** Both are warm, so the rotation keeps them apart.
+- **An edge on white.** Sand is 1.44:1 on the white page, so in the light theme covers get a
+  1px border in navy at 20%. It mixes with each cover's colour into a darker rim. The line
+  colour #E1E5EE was tried first and was invisible at 1.26:1.
+
+![Before and after the swap, with red-green colour blindness simulated](images/cover-colours-colour-blind-check.png)
+
+![Home in light and dark, 15 Nov 2026](images/home-light-and-dark.png)
 
 ## Two checks that changed the design
 
@@ -86,8 +121,8 @@ saturated blue flickers at the edges. A lighter coral, #FF9E8F, is 9.1:1 and rea
   Inter SemiBold at 100px is 25px, so the box gets 8px on each side, leaving 17px to the next
   word, and a 10px corner radius. Every box is the same height, from the font's ascent and
   descent, so it doesn't jump between short words like "a" and tall ones like "São".
-- The images above come from the comparison board, made before these two decisions. They also
-  align video lines to the left; the real video centres each line.
+- The direction images above come from the comparison board, made before these two decisions.
+  They also align video lines to the left; the real video centres each line.
 
 ## Next
 
