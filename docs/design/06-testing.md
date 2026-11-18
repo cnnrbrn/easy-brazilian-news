@@ -2,7 +2,7 @@
 
 Date: 2026-11-14
 
-A usability test of the clickable prototype at https://wireframe.easybraziliannews.com, before
+A usability test of the clickable prototype at https://wireframe-v1.easybraziliannews.com, before
 any visual design. The tasks follow the flows in `05-flows.md`.
 
 ## What we want to learn
@@ -43,7 +43,7 @@ Say at the start:
 
 ## Tasks
 
-Send the tester this link to start: https://wireframe.easybraziliannews.com/episodes/2026-11-12
+Send the tester this link to start: https://wireframe-v1.easybraziliannews.com/episodes/2026-11-12
 
 1. **Follow along.** "You found this video on YouTube and clicked the link in its description.
    Play it and follow along for a bit."
@@ -137,5 +137,7 @@ Each change and the findings behind it, with the tested version first and the ch
 ![The transcript heading: the PDF link, then the outlined button](images/testing-pdf-button.png)
 
 The tested and changed screens are in Paper, on the Wireframe page; the changed ones are in the "After testing" row.
+
+Both prototypes are live: the tested version at https://wireframe-v1.easybraziliannews.com, and the changed version at https://wireframe.easybraziliannews.com.
 
 Open question for `apps/web`: a player bar controls a video that has scrolled off screen. Check that against YouTube's developer policies before building it.
