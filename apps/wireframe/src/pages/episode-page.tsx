@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EmailBlock } from '../components/email-block';
 import { ExplanationPanel } from '../components/explanation-panel';
 import { PdfLink } from '../components/pdf-link';
+import { PlayerBar } from '../components/player-bar';
 import { container, sectionLabel, textLink } from '../components/styles';
 import { Transcript } from '../components/transcript';
 import { VideoBox } from '../components/video-box';
@@ -60,7 +61,7 @@ export function EpisodePage({ episode }: { episode: Episode }) {
     if (selection !== null) scrollWordAboveSheet(selection.start);
   }, [selection]);
 
-  // Desktop shows the small player in the side column only once the big one is off screen.
+  // The player bar, and the small player on desktop, show only once the video is off screen.
   const bigVideoRef = useRef<HTMLDivElement>(null);
   const [isBigVideoVisible, setIsBigVideoVisible] = useState(true);
 
@@ -81,7 +82,11 @@ export function EpisodePage({ episode }: { episode: Episode }) {
     if (firstWord !== undefined) player.playFrom(firstWord.startMs);
   }
 
-  const isSmallVideoShown = player.hasStarted && !isBigVideoVisible;
+  function showVideo() {
+    bigVideoRef.current?.scrollIntoView({ block: 'center' });
+  }
+
+  const isVideoScrolledAway = player.hasStarted && !isBigVideoVisible;
 
   return (
     <>
@@ -98,8 +103,6 @@ export function EpisodePage({ episode }: { episode: Episode }) {
 
         {/* Desktop: a right column from the title down, like the Real Spanish Stories story page. */}
         <div className="mx-auto max-w-300 md:px-10 lg:grid lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:gap-12">
-          {/* One parent for the video and the transcript, so the pinned video stays pinned
-              all the way down the transcript. */}
           <div className={classNames('min-w-0', explanation !== null && 'max-lg:pb-[55vh]')}>
             <div className="flex flex-col gap-2.5 px-5 pt-4 pb-5 md:px-0 lg:gap-3 lg:pt-6 lg:pb-6">
               <h1 className="text-[24px]/[1.2] font-bold md:text-[30px]/[1.2] lg:text-[36px]/[1.2]">
@@ -111,18 +114,13 @@ export function EpisodePage({ episode }: { episode: Episode }) {
               </p>
             </div>
 
-            {/* Pinned to the top on a phone once playing, so the transcript scrolls under it. */}
-            <div
-              className={classNames(player.hasStarted && 'max-md:sticky max-md:top-0 max-md:z-10')}
-            >
-              <div ref={bigVideoRef}>
-                <VideoBox
-                  player={player}
-                  words={episode.words}
-                  activeIndex={activeIndex}
-                  className="md:rounded-lg"
-                />
-              </div>
+            <div ref={bigVideoRef}>
+              <VideoBox
+                player={player}
+                words={episode.words}
+                activeIndex={activeIndex}
+                className="md:rounded-lg"
+              />
             </div>
 
             <section className="flex flex-col gap-3 px-5 pt-8 pb-10 md:px-0 lg:hidden">
@@ -168,7 +166,7 @@ export function EpisodePage({ episode }: { episode: Episode }) {
               column still fits on screen. */}
           <aside className="hidden pt-6 lg:block">
             <div className="sticky top-6 flex flex-col gap-4">
-              {isSmallVideoShown ? (
+              {isVideoScrolledAway ? (
                 <VideoBox
                   player={player}
                   words={episode.words}
@@ -201,6 +199,16 @@ export function EpisodePage({ episode }: { episode: Episode }) {
       </main>
 
       <EmailBlock />
+
+      {/* Phone and tablet: the video isn't pinned, since the transcript already shows the
+          spoken word. The bar keeps the controls in reach. */}
+      {isVideoScrolledAway && (
+        <PlayerBar
+          player={player}
+          onShowVideo={showVideo}
+          className="fixed inset-x-0 top-0 z-10 border-b border-line md:px-7 lg:hidden"
+        />
+      )}
 
       {/* Phone and tablet: a bottom sheet, not a modal, so the transcript can still be tapped. */}
       {explanation !== null && (

@@ -39,10 +39,10 @@ export const Transcript = memo(function Transcript({
     <div ref={containerRef} className="flex flex-col gap-8 lg:gap-10">
       {stories.map((story) => (
         <section key={story.id} aria-labelledby={story.id} className="flex flex-col gap-3">
-          {/* On a phone the pinned video covers the top of the screen, so leave room for it. */}
+          {/* Below desktop the player bar covers the top of the screen, so leave room for it. */}
           <h3
             id={story.id}
-            className="scroll-mt-6 text-lg/5.5 font-semibold max-md:scroll-mt-[calc(56.25vw+1.5rem)] md:text-xl/6"
+            className="scroll-mt-6 text-lg/5.5 font-semibold max-lg:scroll-mt-20 md:text-xl/6"
           >
             {story.title}
           </h3>

@@ -62,3 +62,20 @@ export function CheckIcon({ className = 'stroke-ink' }: { className?: string }) 
     </svg>
   );
 }
+
+export function ChevronUpIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className="shrink-0 fill-none stroke-ink"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 10l4-4 4 4" />
+    </svg>
+  );
+}
