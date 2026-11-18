@@ -83,7 +83,7 @@ Send the tester this link to start: https://wireframe.easybraziliannews.com/epis
 - "What was the hardest part?"
 - "What do you use now to practise listening to Portuguese? How does this compare?"
 - "What did you expect to find that wasn't there?"
-- "Would you make a free account for the PDF and more translations? Why?"
+- "Would you make a free account for the PDF and more translations?"
 
 ## Found before testing
 
@@ -93,18 +93,49 @@ Our own review of the prototype, fixed before any tester saw it, so their time g
 | --- | ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | 1   | Desktop | An empty column beside the video                                     | The summary and story links moved into it                              |
 | 2   | Desktop | The explanation panel was blank until a word was clicked             | It says "Click a word, or select a phrase, to see what it means here." |
-| 3   | Desktop | A Close button on a panel that covers nothing                        | Removed on desktop; kept on the phone and tablet bottom sheet          |
+| 3   | Desktop | A Close button on a panel that hides nothing                         | Removed on desktop; kept on the phone and tablet bottom sheet          |
 | 4   | Phone   | "Download PDF" and "Free with an account" crowded beside the heading | On phones, a full-width button under the instruction line              |
 
 ## Findings
 
-One row per problem. "Testers" counts how many hit it, such as 3/5. Severity: high blocks the
+One row per problem. "Testers" counts how many hit it, such as 1/3. Severity: high blocks the
 task, medium slows it down, low is a small annoyance.
 
-| #   | Task | What happened | Testers | Severity | Change |
-| --- | ---- | ------------- | ------- | -------- | ------ |
-|     |      |               |         |          |        |
+Tested 2026-11-15 to 2026-11-17 with 3 testers. Changes 1-5 are drawn in Paper, on the "After testing" artboards. The prototype doesn't have them yet.
+
+| #   | Task  | What happened                                                                              | Testers | Severity | Change                                                                                                                  |
+| --- | ----- | ------------------------------------------------------------------------------------------ | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | 3, 4  | Phone: with the video pinned and the bottom sheet open, very little transcript was left    | 1/3     | High     | The video isn't pinned: it scrolls away, and a slim player bar (pause, time, speed, show video) pins at the top         |
+| 2   | 1     | Phone: wanted a way to unpin the video once pinned                                         | 1/3     | Medium   | The same change as finding 1: nothing to unpin                                                                          |
+| 3   | 4     | Phone: the browser's own copy and translate menus got in the way when selecting            | 1/3     | High     | No dragging: tap a word, then a later word in the same sentence to make a phrase; `translate="no"` on the transcript    |
+| 4   | 1     | Desktop: the small video beside the transcript repeats what the transcript already shows   | 1/3     | Medium   | The player bar from finding 1, in the right column instead of the small video                                           |
+| 5   | 7     | Desktop: the "Download PDF" link wasn't obvious                                            | 2/3     | Medium   | An outlined button with the download icon, as on phones                                                                 |
+| 6   | All   | The "Get an email when a new episode is out" block on every page took up space for nothing | 1/3     | Low      | Proposed: keep it on Home; on the episode page, show it only to people who aren't subscribed                            |
+| 7   | 2     | Didn't know the Portuguese for "turtles", so couldn't find the story                       | 1/3     | Low      | The task tested their Portuguese, not the design. When testing the live site: name the story in Portuguese or by number |
+| 8   | 1     | It felt odd with no audio                                                                  | 2/3     | Low      | A limit of the prototype. The live site plays the real video                                                            |
+| 9   | After | Asked to save the words and phrases they look up, and practise them with spaced repetition | 2/3     | -        | None now. Already planned after the MVP; this is evidence for it                                                        |
+| 10  | After | Asked for search by topic                                                                  | 1/3     | -        | None now. Little use at two episodes a week; topic tags once there are a few dozen episodes                             |
 
 ## What changed because of the test
 
-Filled in after the sessions: each change, which finding caused it, and a before and after.
+Each change and the findings behind it, with the tested version first and the changed one second.
+
+**The video isn't pinned on phones (findings 1, 2).** The transcript already highlights the spoken word, so the video doesn't need to stay on screen. It also can't shrink: YouTube's embedded player must be at least 200×200 px, and the phone video is about 220 px tall. A player bar pins instead, leaving about 60% more transcript above the sheet.
+
+![Phone with a phrase selected while playing: the pinned video, then the player bar](images/testing-phone-video-not-pinned.png)
+
+**A phrase is two taps (finding 3).** One tap still translates a word; a tap on a later word in the same sentence makes the phrase. The sheet says "Part of a phrase? Tap its last word."
+
+![Phone after the first tap, with the sheet asking for the phrase's last word](images/testing-phrase-two-taps.png)
+
+**A player bar on desktop (finding 4).** The same bar in the right column, so the explanation panel moves up. The small video was also 184 px tall, under YouTube's minimum.
+
+![The desktop right column while playing: the small video, then the player bar](images/testing-desktop-player-bar.png)
+
+**An outlined PDF button on desktop (finding 5).**
+
+![The transcript heading: the PDF link, then the outlined button](images/testing-pdf-button.png)
+
+The tested and changed screens are in Paper, on the Wireframe page; the changed ones are in the "After testing" row.
+
+Open question for `apps/web`: a player bar controls a video that has scrolled off screen. Check that against YouTube's developer policies before building it.
