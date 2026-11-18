@@ -124,6 +124,41 @@ saturated blue flickers at the edges. A lighter coral, #FF9E8F, is 9.1:1 and rea
 - The direction images above come from the comparison board, made before these two decisions.
   They also align video lines to the left; the real video centres each line.
 
+## Logo
+
+A caption bubble crossed by the flag's curved band, drawn as the yellow marker. Chosen from five
+concepts, each tried on white and on navy.
+
+![The five logo concepts, each on white and on navy](images/logo-concepts.png)
+
+- **Flag tile.** Too close to the flag itself. At 16px the bubble's tail is lost and it reads
+  only as the flag.
+- **Diamond bubble.** Reads as a diamond before a speech bubble.
+- **Globe bubble.** Reads as a globe or a ball.
+- **ã on the marker.** No clear meaning, and at 16px the tilde merges into the a.
+
+**Checked at real size.** Each mark was rendered by Chromium at 16 and 32px, then enlarged so
+each square is one screen pixel. The caption bubble still reads as a speech bubble at 16px.
+
+![The five marks at 16 and 32px, on white and on navy, enlarged to show single pixels](images/logo-real-size-check.png)
+
+**A light ring on navy.** Navy on navy is 1.15:1, so on dark backgrounds the bubble gets a
+#E8ECF5 ring (15.2:1). The ring is thinner from 64px up, so it stays 1.5 to 4px wide at every
+size. The favicon is one SVG that switches to the ringed mark when the browser is in dark mode,
+so it shows on dark tab bars. Yellow appears only in the band, 10.9:1 on navy.
+
+![The mark on white, on navy, as the YouTube picture, and as the favicon at 32 and 16px](images/logo-marks.png)
+
+**The wordmark.** Barlow Condensed Bold in capitals. It started in Newsreader, but once the
+covers landed it looked like one more heading. Barlow ties the logo to the cover titles and the
+YouTube thumbnails. Three families, one job each: Newsreader for headings, Inter for reading,
+Barlow for the brand and covers.
+
+![The logo with the wordmark, on white and on navy](images/logo-wordmark.png)
+
+In the video, the logo appears only on the end frame, never in a corner while the transcript
+plays. The marks, lockups and end frame are on the Logo artboard in Paper's Style Guide page.
+
 ## Next
 
 The renderer change: the navy background, the text colour and the marker box.
