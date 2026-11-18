@@ -33,6 +33,13 @@ function scrollWordAboveSheet(wordIndex: number) {
   }
 }
 
+// The title of the story being read, shown under the desktop player bar.
+function storyTitleAt(episode: Episode, wordIndex: number): string {
+  const storyId = episode.words[wordIndex]?.storyId;
+  const story = episode.stories.find((candidate) => candidate.id === storyId);
+  return story?.title ?? '';
+}
+
 // Plain anchors: the browser scrolls to the heading and respects its scroll margin.
 function StoryLinks({ episode }: { episode: Episode }) {
   return (
@@ -61,7 +68,7 @@ export function EpisodePage({ episode }: { episode: Episode }) {
     if (selection !== null) scrollWordAboveSheet(selection.start);
   }, [selection]);
 
-  // The player bar, and the small player on desktop, show only once the video is off screen.
+  // The player bar shows only once the video is off screen.
   const bigVideoRef = useRef<HTMLDivElement>(null);
   const [isBigVideoVisible, setIsBigVideoVisible] = useState(true);
 
@@ -166,18 +173,19 @@ export function EpisodePage({ episode }: { episode: Episode }) {
             </section>
           </div>
 
-          {/* The small video takes the summary's place once the big one scrolls away, so the
-              column still fits on screen. */}
+          {/* The player bar takes the summary's place once the video scrolls away, so the
+              explanation panel moves up. */}
           <aside className="hidden pt-6 lg:block">
             <div className="sticky top-6 flex flex-col gap-4">
               {isVideoScrolledAway ? (
-                <VideoBox
-                  player={player}
-                  words={episode.words}
-                  activeIndex={activeIndex}
-                  size="small"
-                  className="rounded-lg"
-                />
+                <div className="flex flex-col gap-2.5">
+                  <PlayerBar
+                    player={player}
+                    onShowVideo={showVideo}
+                    className="rounded-lg border border-line"
+                  />
+                  <p className="text-sm/4.5 text-muted">{storyTitleAt(episode, activeIndex)}</p>
+                </div>
               ) : (
                 <section className="flex flex-col gap-3 rounded-lg border border-line p-6">
                   <h2 className={sectionLabel}>SUMMARY</h2>

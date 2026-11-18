@@ -9,13 +9,12 @@ type VideoBoxProps = {
   player: FakePlayer;
   words: readonly Word[];
   activeIndex: number;
-  size?: 'large' | 'small';
   className?: string;
 };
 
 // Stands in for the YouTube video: a grey box showing the sentence being read, with the
 // spoken word highlighted, as the rendered video does.
-export function VideoBox({ player, words, activeIndex, size = 'large', className }: VideoBoxProps) {
+export function VideoBox({ player, words, activeIndex, className }: VideoBoxProps) {
   const activeWord = words[activeIndex];
   const sentenceWords = activeWord
     ? words.filter((word) => word.sentenceIndex === activeWord.sentenceIndex)
@@ -32,10 +31,7 @@ export function VideoBox({ player, words, activeIndex, size = 'large', className
         <>
           <p
             onClick={player.toggle}
-            className={classNames(
-              'pb-10 text-center font-medium',
-              size === 'small' ? 'px-4 text-sm/5' : 'px-6 text-lg/7 md:text-2xl/9',
-            )}
+            className="px-6 pb-10 text-center text-lg/7 font-medium md:text-2xl/9"
           >
             {sentenceWords.map((word) => (
               <Fragment key={word.index}>
@@ -65,12 +61,9 @@ export function VideoBox({ player, words, activeIndex, size = 'large', className
             type="button"
             onClick={player.toggle}
             aria-label="Play"
-            className={classNames(
-              'flex items-center justify-center rounded-full bg-white',
-              size === 'small' ? 'size-12' : 'size-14 lg:size-18',
-            )}
+            className="flex size-14 items-center justify-center rounded-full bg-white lg:size-18"
           >
-            <PlayIcon size={size === 'small' ? 18 : 24} />
+            <PlayIcon size={24} />
           </button>
           <span className="absolute right-3 bottom-3 rounded-sm bg-white px-1.5 text-xs/5 font-medium tabular-nums">
             {formatTime(player.durationMs)}
