@@ -137,7 +137,10 @@ export function EpisodePage({ episode }: { episode: Episode }) {
                     <PdfLink variant="link" />
                   </div>
                 </div>
-                <p className="text-[15px]/4.5 text-muted">
+                <p className="text-[15px]/4.5 text-muted lg:hidden">
+                  Tap a word, or the first and last word of a phrase.
+                </p>
+                <p className="text-[15px]/4.5 text-muted max-lg:hidden">
                   Select a word or phrase to see its translation and an explanation.
                 </p>
                 {!episode.hasOwnTranscript && (
@@ -152,6 +155,7 @@ export function EpisodePage({ episode }: { episode: Episode }) {
               </div>
               <Transcript
                 stories={episode.stories}
+                words={episode.words}
                 activeIndex={activeIndex}
                 hasStarted={player.hasStarted}
                 selection={selection}

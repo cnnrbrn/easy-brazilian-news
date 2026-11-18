@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Word } from '../data/episodes';
 import { findTranslation, type Translation } from '../data/translations';
-import type { WordRange } from '../lib/selection';
+import { hasLaterWordInSentence, type WordRange } from '../lib/selection';
 import { spendTranslationTap } from '../state/store';
 import { FAKE_SERVER_DELAY_MS } from './use-timers';
 
@@ -13,6 +13,8 @@ export type Explanation = {
   range: WordRange;
   selectedText: string;
   translation: Translation;
+  // A single word that a tap on a later word could still turn into a phrase.
+  canStartPhrase: boolean;
   glossStatus: LoadStatus;
   contextStatus: LoadStatus;
 };
@@ -41,6 +43,7 @@ export function useExplanation(words: readonly Word[], sentenceTranslations: rea
         range,
         selectedText,
         translation: findTranslation(selectedWords, sentenceTranslations),
+        canStartPhrase: range.start === range.end && hasLaterWordInSentence(range.start, words),
         glossStatus: glossAllowed ? 'loading' : 'blocked',
         contextStatus: contextAllowed ? 'loading' : 'blocked',
       });

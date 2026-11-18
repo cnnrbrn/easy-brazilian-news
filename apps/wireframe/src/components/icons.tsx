@@ -79,3 +79,22 @@ export function ChevronUpIcon() {
     </svg>
   );
 }
+
+export function ArrowToLineIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className="shrink-0 fill-none stroke-ink"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2 8h9" />
+      <path d="m8 5 3 3-3 3" />
+      <path d="M14 3v10" />
+    </svg>
+  );
+}

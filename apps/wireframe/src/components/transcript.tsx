@@ -8,6 +8,7 @@ import type { WordRange } from '../lib/selection';
 
 type TranscriptProps = {
   stories: readonly Story[];
+  words: readonly Word[];
   activeIndex: number;
   hasStarted: boolean;
   selection: WordRange | null;
@@ -25,6 +26,7 @@ function isInRange(index: number, range: WordRange | null): boolean {
 // stable reference for that reason.
 export const Transcript = memo(function Transcript({
   stories,
+  words,
   activeIndex,
   hasStarted,
   selection,
@@ -33,10 +35,11 @@ export const Transcript = memo(function Transcript({
   onSelect,
 }: TranscriptProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  usePhraseSelection(containerRef, onSelect);
+  usePhraseSelection(containerRef, words, selection, onSelect);
 
   return (
-    <div ref={containerRef} className="flex flex-col gap-8 lg:gap-10">
+    // translate="no": the browser's offer to translate the page would replace the Portuguese.
+    <div ref={containerRef} translate="no" className="flex flex-col gap-8 lg:gap-10">
       {stories.map((story) => (
         <section key={story.id} aria-labelledby={story.id} className="flex flex-col gap-3">
           {/* Below desktop the player bar covers the top of the screen, so leave room for it. */}
@@ -114,8 +117,8 @@ function TranscriptWord({
         )}
       >
         {/* The gloss goes before the text, so a selection starting at the word leaves it
-            out. The text node itself is never replaced, so a touch selection's handles
-            survive the gloss appearing. */}
+            out. The text node itself is never replaced, so a mouse selection survives the
+            gloss appearing. */}
         {showsGloss && <Gloss isLoading={gloss.glossStatus === 'loading'} text={gloss.glossText} />}
         {word.text}
       </span>
