@@ -161,4 +161,5 @@ plays. The marks, lockups and end frame are on the Logo artboard in Paper's Styl
 
 ## Next
 
-The renderer change: the navy background, the text colour and the marker box.
+The renderer change: the navy background, the text colour, the marker box and the logo on the
+end frame.
