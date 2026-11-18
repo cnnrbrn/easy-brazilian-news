@@ -141,7 +141,7 @@ export function EpisodePage({ episode }: { episode: Episode }) {
                 <div className="flex items-center justify-between gap-4">
                   <h2 className="text-[22px]/7 font-bold lg:text-2xl/7.5">Transcript</h2>
                   <div className="max-md:hidden">
-                    <PdfLink variant="link" />
+                    <PdfLink variant="beside-heading" />
                   </div>
                 </div>
                 <p className="text-[15px]/4.5 text-muted lg:hidden">
@@ -157,7 +157,7 @@ export function EpisodePage({ episode }: { episode: Episode }) {
                 )}
                 {/* Phone: a full-width button below the text, so it doesn't crowd the heading. */}
                 <div className="pt-2 md:hidden">
-                  <PdfLink variant="button" />
+                  <PdfLink variant="full-width" />
                 </div>
               </div>
               <Transcript
