@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/cnnrbrn/easy-brazilian-news/actions/workflows/ci.yml/badge.svg)](https://github.com/cnnrbrn/easy-brazilian-news/actions/workflows/ci.yml)
 
-Short Brazilian news episodes for English speakers learning Portuguese. And episode is a YouTube video with a
+Short Brazilian news episodes for English speakers learning Portuguese. An episode is a YouTube video with a
 word-timed transcript that follows along as it plays.
 
 ## Local setup
@@ -58,6 +58,7 @@ apps/admin      Admin SPA - Vite + React + TanStack Router + Tailwind
 apps/wireframe  Throwaway clickable prototype of the public site, for testing with learners,
                 live at wireframe.easybraziliannews.com
 docs/adr        Architecture decision records
+docs/design     Design of the public site: brief, research, flows, testing, visual direction
 ```
 
 Postgres is published on **5433**, not 5432, because 5432 is usually already taken.
