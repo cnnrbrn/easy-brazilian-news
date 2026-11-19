@@ -12,4 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# Same place relative to the code as in the repo, two folders up from /app.
+COPY --from=tokens tokens.json /packages/tokens/tokens.json
+
 CMD ["pytest"]
