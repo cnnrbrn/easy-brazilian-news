@@ -1,7 +1,7 @@
 import type { Explanation } from '../hooks/use-explanation';
 import { DAILY_LIMITS } from '../lib/limits';
 import { openLogin, useAppState } from '../state/store';
-import { PlayIcon } from './icons';
+import { ArrowToLineIcon, PlayIcon } from './icons';
 import { primaryButton, secondaryButton, sectionLabel, smallButton } from './styles';
 
 type ExplanationPanelProps = {
@@ -16,7 +16,7 @@ type ExplanationPanelProps = {
 // The selected text and "Play from here" show at once; only the translations wait.
 export function ExplanationPanel({ explanation, onPlayFromHere, onClose }: ExplanationPanelProps) {
   const isLoggedIn = useAppState((current) => current.userEmail !== null);
-  const { glossStatus, contextStatus, translation, selectedText } = explanation;
+  const { glossStatus, contextStatus, translation, selectedText, canStartPhrase } = explanation;
 
   const header = (
     <div className="flex items-center justify-between">
@@ -53,6 +53,14 @@ export function ExplanationPanel({ explanation, onPlayFromHere, onClose }: Expla
         <div className="h-3.5 w-[60%] animate-pulse rounded-sm bg-line-soft" />
       ) : (
         <p className="text-base/5 text-muted">{translation.gloss}</p>
+      )}
+
+      {canStartPhrase && (
+        <p className="flex items-center gap-2.5 rounded-md bg-line-soft/60 px-3 py-2.5 text-sm/4.5">
+          <ArrowToLineIcon />
+          <span className="lg:hidden">Part of a phrase? Tap its last word.</span>
+          <span className="max-lg:hidden">Part of a phrase? Click its last word.</span>
+        </p>
       )}
 
       <button type="button" onClick={onPlayFromHere} className={`${secondaryButton} gap-2`}>
