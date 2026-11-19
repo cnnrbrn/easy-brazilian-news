@@ -1,0 +1,7 @@
+{
+  "name": "@ebn/tokens",
+  "private": true,
+  "exports": {
+    "./tokens.json": "./tokens.json"
+  }
+}
