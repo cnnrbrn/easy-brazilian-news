@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - 'apps/renderer/**'
+      - 'packages/tokens/**'
       - 'docker-compose.yml'
       - '.github/workflows/renderer.yml'
   push:
     branches: [main]
     paths:
       - 'apps/renderer/**'
+      - 'packages/tokens/**'
       - 'docker-compose.yml'
       - '.github/workflows/renderer.yml'
 

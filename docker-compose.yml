@@ -20,7 +20,11 @@ services:
       retries: 5
 
   renderer:
-    build: apps/renderer
+    build:
+      context: apps/renderer
+      # The design tokens live outside the renderer's folder; the Dockerfile copies them in.
+      additional_contexts:
+        tokens: packages/tokens
     # Runs on demand with `docker compose run`, not with `docker compose up`.
     profiles: [renderer]
     env_file:
