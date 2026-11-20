@@ -68,6 +68,53 @@ def draw_block_frame(
     return image
 
 
+def draw_end_frame() -> Image.Image:
+    image = blank_frame()
+    draw = ImageDraw.Draw(image)
+    logo = Image.open(settings.LOGO_PATH)
+    wordmark_font = ImageFont.truetype(settings.WORDMARK_FONT_PATH, settings.WORDMARK_SIZE)
+    address_font = ImageFont.truetype(settings.SITE_ADDRESS_FONT_PATH, settings.SITE_ADDRESS_SIZE)
+
+    # A centred column, as in Paper: logo, gap, wordmark line, gap, address line.
+    address_line_height = settings.SITE_ADDRESS_LINE_HEIGHT
+    column_height = (
+        logo.height
+        + settings.END_FRAME_GAP
+        + settings.WORDMARK_SIZE
+        + settings.END_FRAME_GAP
+        + address_line_height
+    )
+    top = (settings.VIDEO_HEIGHT - column_height) // 2
+    centre_x = settings.VIDEO_WIDTH // 2
+
+    image.paste(logo, (centre_x - logo.width // 2, top), logo)
+
+    wordmark_middle = top + logo.height + settings.END_FRAME_GAP + settings.WORDMARK_SIZE // 2
+    draw.text(
+        (centre_x, wordmark_middle),
+        "EASY BRAZILIAN NEWS",
+        font=wordmark_font,
+        fill=settings.TEXT_COLOR,
+        anchor="mm",
+    )
+
+    address_middle = (
+        wordmark_middle
+        + settings.WORDMARK_SIZE // 2
+        + settings.END_FRAME_GAP
+        + address_line_height // 2
+    )
+    draw.text(
+        (centre_x, address_middle),
+        settings.SITE_ADDRESS,
+        font=address_font,
+        fill=settings.SITE_ADDRESS_COLOR,
+        anchor="mm",
+    )
+
+    return image
+
+
 def frame_at(blocks: list[TextBlock], time: float, font: ImageFont.FreeTypeFont) -> Image.Image:
     block = block_at(blocks, time)
     if block is None:

@@ -56,4 +56,6 @@ def test_renders_an_mp4_with_video_and_audio(tmp_path):
     assert video["codec_name"] == "h264"
     assert (video["width"], video["height"]) == (settings.VIDEO_WIDTH, settings.VIDEO_HEIGHT)
     assert audio["codec_name"] == "aac"
-    assert float(info["format"]["duration"]) == pytest.approx(2, abs=0.1)
+    # The narration, then the end frame.
+    expected = 2 + settings.END_FRAME_SECONDS
+    assert float(info["format"]["duration"]) == pytest.approx(expected, abs=0.1)
