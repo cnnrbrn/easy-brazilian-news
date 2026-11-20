@@ -25,3 +25,16 @@ FONT_SIZE = 100
 LINE_SPACING = 1.5
 TEXT_MARGIN = 100
 FONT_PATH = Path(__file__).resolve().parent.parent / "assets" / "Inter-SemiBold.ttf"
+
+# The end frame: logo, wordmark and site address, sizes from Paper's end frame at full size.
+# 5 seconds, since YouTube's end screen (subscribe, next video) needs at least 5.
+END_FRAME_SECONDS = 5
+LOGO_PATH = FONT_PATH.with_name("logo-mark.png")
+WORDMARK_FONT_PATH = FONT_PATH.with_name("BarlowCondensed-Bold.ttf")
+WORDMARK_SIZE = 128
+SITE_ADDRESS_FONT_PATH = FONT_PATH.with_name("Inter-Regular.ttf")
+SITE_ADDRESS_SIZE = 44
+SITE_ADDRESS_LINE_HEIGHT = 60
+SITE_ADDRESS = "easybraziliannews.com"
+SITE_ADDRESS_COLOR = color_token(TOKENS, "dark-muted")
+END_FRAME_GAP = 40

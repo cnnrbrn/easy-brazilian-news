@@ -1,12 +1,13 @@
 import subprocess
 import tempfile
 from collections.abc import Iterator
+from itertools import chain
 from pathlib import Path
 
 from PIL import ImageFont
 
 from renderer import settings
-from renderer.frame import frame_at, load_font
+from renderer.frame import draw_end_frame, frame_at, load_font
 from renderer.text_blocks import TextBlock, Word, split_into_text_blocks
 from renderer.timeline import block_at, word_at
 
@@ -18,7 +19,8 @@ def render(words: list[Word], audio_bytes: bytes) -> bytes:
         audio_path.write_bytes(audio_bytes)
 
         blocks = split_into_text_blocks(words)
-        frames = generate_frames(blocks, audio_duration(audio_path), load_font())
+        transcript_frames = generate_frames(blocks, audio_duration(audio_path), load_font())
+        frames = chain(transcript_frames, end_frames())
         encode(frames, audio_path, video_path)
 
         return video_path.read_bytes()
@@ -55,6 +57,12 @@ def generate_frames(
         yield frame
 
 
+def end_frames() -> Iterator[bytes]:
+    frame = draw_end_frame().tobytes()
+    for _ in range(settings.END_FRAME_SECONDS * settings.FPS):
+        yield frame
+
+
 def encode(frames: Iterator[bytes], audio_path: Path, video_path: Path) -> None:
     command = [
         "ffmpeg",
@@ -71,6 +79,8 @@ def encode(frames: Iterator[bytes], audio_path: Path, video_path: Path) -> None:
         # The colour format browsers and YouTube expect.
         "-pix_fmt", "yuv420p",
         "-c:a", "aac",
+        # Silence after the narration, so the end frame isn't cut off when the audio ends.
+        "-af", "apad",
         "-shortest",
         str(video_path),
     ]  # fmt: skip
