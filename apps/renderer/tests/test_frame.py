@@ -4,7 +4,7 @@ import pytest
 from PIL import ImageChops
 
 from renderer import settings
-from renderer.frame import blank_frame, draw_text_frame, frame_at, load_font
+from renderer.frame import blank_frame, draw_text_frame, frame_at, load_font, marker_box
 from renderer.layout import PlacedWord, layout_text_block
 from renderer.text_blocks import TextBlock, Word
 
@@ -47,10 +47,27 @@ def test_frame_is_blank_before_the_first_word():
     assert ImageChops.difference(frame_at(blocks, 0.2, font), blank_frame()).getbbox() is None
 
 
-def test_only_the_spoken_word_is_highlighted():
+def test_only_the_spoken_word_gets_the_marker():
     image = frame_at(blocks, 1.5, font)
     bom, dia = layout_text_block(blocks[0].words, font)
 
-    assert settings.HIGHLIGHT_COLOR in colors_of_word(image, dia)
-    assert settings.HIGHLIGHT_COLOR not in colors_of_word(image, bom)
+    assert settings.MARKER_COLOR in colors_of_word(image, dia)
+    assert settings.ON_MARKER_COLOR in colors_of_word(image, dia)
+    assert settings.MARKER_COLOR not in colors_of_word(image, bom)
     assert settings.TEXT_COLOR in colors_of_word(image, bom)
+
+
+def test_marker_is_the_same_height_for_short_and_tall_words():
+    short_word = PlacedWord(word=Word("a", 0, 1), x=0, y=0)
+    tall_word = PlacedWord(word=Word("São", 0, 1), x=0, y=0)
+    _, short_top, _, short_bottom = marker_box(short_word, font)
+    _, tall_top, _, tall_bottom = marker_box(tall_word, font)
+
+    assert (short_top, short_bottom) == (tall_top, tall_bottom)
+
+
+def test_marker_stops_before_the_next_word():
+    bom, dia = layout_text_block(blocks[0].words, font)
+    _, _, marker_right, _ = marker_box(bom, font)
+
+    assert marker_right < dia.x

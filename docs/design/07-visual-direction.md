@@ -121,6 +121,9 @@ saturated blue flickers at the edges. A lighter coral, #FF9E8F, is 9.1:1 and rea
   Inter SemiBold at 100px is 25px, so the box gets 8px on each side, leaving 17px to the next
   word, and a 10px corner radius. Every box is the same height, from the font's ascent and
   descent, so it doesn't jump between short words like "a" and tall ones like "São".
+- **Punctuation inside the box.** The box covers the word as written, "semanas," included.
+  Punctuation starts 3-8 px after the letter, so a box stopping at the letter runs under it or
+  hugs one side.
 - The direction images above come from the comparison board, made before these two decisions.
   They also align video lines to the left; the real video centres each line.
 

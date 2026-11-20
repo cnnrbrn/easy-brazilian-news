@@ -15,8 +15,12 @@ FPS = 30
 VIDEO_QUALITY = 23
 BACKGROUND_COLOR = color_token(TOKENS, "video-bg")
 TEXT_COLOR = color_token(TOKENS, "video-text")
-# Placeholder: the old Spanish site's colour, until this site has its own.
-HIGHLIGHT_COLOR = (250, 75, 48)
+# The spoken word gets a box behind it, so it shows without colour vision (WCAG 1.4.1).
+MARKER_COLOR = color_token(TOKENS, "marker")
+ON_MARKER_COLOR = color_token(TOKENS, "dark-on-marker")
+# A space in Inter SemiBold at 100px is 25px; 8px each side leaves 17px to the next word.
+MARKER_PADDING = 8
+MARKER_RADIUS = 10
 FONT_SIZE = 100
 LINE_SPACING = 1.5
 TEXT_MARGIN = 100
