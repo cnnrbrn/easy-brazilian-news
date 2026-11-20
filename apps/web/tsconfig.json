@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Vite bundles and resolves imports; tsc only typechecks.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    // On in the base config. TanStack Start's docs warn it can pull server code into the browser bundle.
+    "verbatimModuleSyntax": false,
+    "types": ["vite/client", "@testing-library/jest-dom/vitest"],
+    "paths": { "@/*": ["./src/*"] },
+    "incremental": false
+  },
+  "include": ["src", "vite.config.ts", "vitest.config.ts"]
+}
