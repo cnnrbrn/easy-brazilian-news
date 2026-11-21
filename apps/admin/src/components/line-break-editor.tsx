@@ -2,6 +2,7 @@ import { saveLineBreaks, episodeQueryOptions } from '@/api/episodes';
 import { savedBreaks, breaksAreDifferent, countLongBlocks } from '@/lib/line-breaks';
 import type { Word } from '@ebn/contracts';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
+import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import { memo, useState, useCallback } from 'react';
 
@@ -9,11 +10,13 @@ const WordButton = memo(function WordButton({
   text,
   index,
   isPressed,
+  isTitle,
   onToggle,
 }: {
   text: string;
   index: number;
   isPressed: boolean;
+  isTitle: boolean;
   onToggle: (index: number) => void;
 }) {
   return (
@@ -21,7 +24,10 @@ const WordButton = memo(function WordButton({
       type="button"
       aria-pressed={isPressed}
       onClick={() => onToggle(index)}
-      className="rounded px-0.5 hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+      className={cn(
+        'rounded px-0.5 hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground',
+        isTitle && 'font-semibold',
+      )}
     >
       {text}
     </button>
@@ -88,6 +94,7 @@ export default function LineBreakEditor({ id, words }: { id: number; words: Word
             text={word.text}
             index={index}
             isPressed={lineBreaks.has(index)}
+            isTitle={word.title === true}
             onToggle={toggle}
           />
         ))}

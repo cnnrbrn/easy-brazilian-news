@@ -46,7 +46,7 @@ export function EpisodeForm({
   const titleErrors = fieldErrors(error, 'title');
   const scriptErrors = fieldErrors(error, 'script');
   const scriptDescribedBy = [
-    scriptLocked && 'script-lock',
+    scriptLocked ? 'script-lock' : 'script-hint',
     scriptErrors.length > 0 && 'script-error',
   ]
     .filter(Boolean)
@@ -110,9 +110,14 @@ export function EpisodeForm({
                 aria-invalid={scriptErrors.length > 0 || undefined}
                 aria-describedby={scriptDescribedBy || undefined}
               />
-              {scriptLocked && (
+              {scriptLocked ? (
                 <FieldDescription id="script-lock">
                   Locked because audio has been generated from this script.
+                </FieldDescription>
+              ) : (
+                <FieldDescription id="script-hint">
+                  Put each story&apos;s title on its own line, starting with <code># </code>. For
+                  example: <code># Terremoto na Colômbia</code>
                 </FieldDescription>
               )}
               <FieldError id="script-error" errors={scriptErrors} />
