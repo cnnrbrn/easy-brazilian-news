@@ -16,6 +16,20 @@ const envSchema = z.object({
   ELEVENLABS_MODEL_ID: z.string().min(1).default('eleven_multilingual_v2'),
   // A short token is easy to guess, so refuse to start with one.
   RENDER_TOKEN: z.string().min(32),
+  // Signs session cookies. Same rule as RENDER_TOKEN.
+  BETTER_AUTH_SECRET: z.string().min(32),
+  // Where the API is reached from the browser; auth links and cookies are built from it.
+  BETTER_AUTH_URL: z.string().url(),
+  // Comma-separated front ends allowed to call auth, e.g. the admin app.
+  TRUSTED_ORIGINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0),
+    ),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './config/config.module';
 import { DrizzleModule } from './db/drizzle.module';
 import { EpisodesModule } from './episodes/episodes.module';
@@ -8,7 +9,7 @@ import { HealthService } from './health/health.service';
 import { RenderModule } from './render/render.module';
 
 @Module({
-  imports: [ConfigModule, DrizzleModule, EpisodesModule, RenderModule],
+  imports: [ConfigModule, DrizzleModule, AuthModule, EpisodesModule, RenderModule],
   controllers: [HealthController],
   providers: [HealthService],
 })
