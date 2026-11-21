@@ -15,7 +15,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 
-export const Route = createFileRoute('/episodes/')({
+export const Route = createFileRoute('/_authed/episodes/')({
   // 'static' returns cached data without refetching; replaces the deprecated ensureQueryData.
   loader: ({ context }) =>
     context.queryClient.query({ ...episodesQueryOptions, staleTime: 'static' }),

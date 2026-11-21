@@ -2,13 +2,39 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { render } from '@testing-library/react';
 
+import { sessionQueryOptions, type Session } from '@/lib/auth-client';
+
 import { createAppRouter } from '../router';
 
+const adminSession: Session = {
+  user: {
+    id: 'user-1',
+    name: '',
+    email: 'admin@example.com',
+    emailVerified: true,
+    image: null,
+    createdAt: new Date('2026-11-21T09:00:00Z'),
+    updatedAt: new Date('2026-11-21T09:00:00Z'),
+  },
+  session: {
+    id: 'session-1',
+    userId: 'user-1',
+    token: 'test-token',
+    expiresAt: new Date('2026-11-28T09:00:00Z'),
+    createdAt: new Date('2026-11-21T09:00:00Z'),
+    updatedAt: new Date('2026-11-21T09:00:00Z'),
+    ipAddress: null,
+    userAgent: null,
+  },
+};
+
 // Renders the whole app at `path`, as a user arriving at that URL would see it.
-export function renderRoute(path: string) {
+// Signed in by default, by seeding the cached session, so page tests needn't stub the auth API.
+export function renderRoute(path: string, { signedIn = true }: { signedIn?: boolean } = {}) {
   // A fresh client per test so no cached data leaks between them; no retries
   // so an error shows at once.
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient.setQueryData(sessionQueryOptions.queryKey, signedIn ? adminSession : null);
   const history = createMemoryHistory({ initialEntries: [path] });
 
   render(
