@@ -8,6 +8,14 @@
 @import '@fontsource/newsreader/600.css';
 @import '@fontsource/barlow-condensed/700.css';
 
+/* dark: follows the `dark` class on <html>, set by the reader, not the device setting alone. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Native scrollbars and form controls turn dark too. */
+.dark {
+  color-scheme: dark;
+}
+
 /* The content column, as in Paper: 20px sides on phones, 40px from tablet, 1120px wide at most. */
 @utility page-width {
   @apply mx-auto max-w-page px-5 md:px-10;
