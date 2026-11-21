@@ -58,6 +58,12 @@ describe('loadEnv', () => {
     expect(env.TRUSTED_ORIGINS).toEqual(['http://localhost:5173', 'https://admin.example.com']);
   });
 
+  it('lower-cases admin emails, since sign-in lower-cases the user email', () => {
+    const env = loadEnv({ ...valid, ADMIN_EMAILS: 'Connor@Example.com' });
+
+    expect(env.ADMIN_EMAILS).toEqual(['connor@example.com']);
+  });
+
   it('throws on an unknown NODE_ENV', () => {
     expect(() => loadEnv({ ...valid, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
   });
