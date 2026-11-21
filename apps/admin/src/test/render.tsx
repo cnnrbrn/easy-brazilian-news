@@ -3,6 +3,7 @@ import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { render } from '@testing-library/react';
 
 import { sessionQueryOptions, type Session } from '@/lib/auth-client';
+import { sendToLoginOn401 } from '@/lib/send-to-login-on-401';
 
 import { createAppRouter } from '../router';
 
@@ -36,10 +37,13 @@ export function renderRoute(path: string, { signedIn = true }: { signedIn?: bool
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   queryClient.setQueryData(sessionQueryOptions.queryKey, signedIn ? adminSession : null);
   const history = createMemoryHistory({ initialEntries: [path] });
+  const router = createAppRouter(queryClient, history);
+  // Same as main.tsx, so tests run what the app runs.
+  sendToLoginOn401(queryClient, router);
 
   render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={createAppRouter(queryClient, history)} />
+      <RouterProvider router={router} />
     </QueryClientProvider>,
   );
 
