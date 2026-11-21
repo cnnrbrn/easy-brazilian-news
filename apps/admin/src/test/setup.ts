@@ -10,6 +10,13 @@ afterEach(() => {
 // jsdom doesn't implement it; the router calls it on navigation.
 window.scrollTo = () => {};
 
+// jsdom doesn't implement it; Radix tooltips measure with it when a click hovers a sidebar button.
+window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 // jsdom doesn't implement it; the sidebar calls it. Never matching gives tests the desktop layout.
 window.matchMedia = (query) => ({
   matches: false,

@@ -1,5 +1,6 @@
-import { Link, useMatchRoute } from '@tanstack/react-router';
-import { ListVideo, Newspaper } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useMatchRoute, useNavigate } from '@tanstack/react-router';
+import { ListVideo, LogOut, Newspaper } from 'lucide-react';
 
 import { ThemeToggle } from '@/components/theme-toggle';
 import {
@@ -14,9 +15,20 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar';
+import { authClient } from '@/lib/auth-client';
 
 export function AppSidebar() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const matchRoute = useMatchRoute();
+
+  async function logOut() {
+    await authClient.signOut();
+    // Drops the cached session and every episode, so nothing is left for the next person.
+    queryClient.clear();
+    await navigate({ to: '/login' });
+  }
+
   // Fuzzy, so it stays active on /episodes/new and /episodes/$id.
   const isEpisodes = Boolean(matchRoute({ to: '/episodes', fuzzy: true }));
 
@@ -60,6 +72,12 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <ThemeToggle />
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={() => void logOut()} tooltip="Log out">
+              <LogOut />
+              <span>Log out</span>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
