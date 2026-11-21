@@ -14,6 +14,7 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "tokens": "node packages/tokens/build-theme.mjs",
     "render": "mkdir -p renders && docker compose run --rm --build --user $(id -u):$(id -g) renderer python -m renderer"
   },
   "devDependencies": {
