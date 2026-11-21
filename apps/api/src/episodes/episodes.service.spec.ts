@@ -165,6 +165,16 @@ describe('EpisodesService', () => {
       expect(episode.words?.[2]).toEqual({ ...words![2], lineBreak: true });
     });
 
+    it('keeps the title flags', async () => {
+      // The fixture's first word is "Olá.", so this makes it a title.
+      const { id } = await service.create({ ...input, script: '# Olá.' });
+      await service.generateAudio(id);
+
+      const episode = await service.setLineBreaks(id, { lineBreaks: [2] });
+
+      expect(episode.words?.[0]?.title).toBe(true);
+    });
+
     it('409s before audio exists', async () => {
       const { id } = await service.create(input);
 
