@@ -5,7 +5,7 @@ import { createEpisode, episodesQueryOptions } from '@/api/episodes';
 import { EpisodeForm } from '@/components/episode-form';
 import { PageHeader } from '@/components/page-header';
 
-export const Route = createFileRoute('/episodes/new')({
+export const Route = createFileRoute('/_authed/episodes/new')({
   loader: () => ({ crumb: 'New episode' }),
   component: NewEpisodePage,
 });

@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/page-header';
 import LineBreakEditor from '@/components/line-break-editor';
 
 // The episode is loaded by the parent, $id/route.tsx.
-export const Route = createFileRoute('/episodes/$id/line-breaks')({
+export const Route = createFileRoute('/_authed/episodes/$id/line-breaks')({
   loader: () => ({ crumb: 'Line breaks' }),
   component: LineBreaksPage,
 });

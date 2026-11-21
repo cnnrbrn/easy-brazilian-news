@@ -5,7 +5,7 @@ import { episodeQueryOptions } from '@/api/episodes';
 
 // Parent of the edit and line breaks pages, so both get the episode title crumb.
 // No component: the router renders an <Outlet /> for the child page.
-export const Route = createFileRoute('/episodes/$id')({
+export const Route = createFileRoute('/_authed/episodes/$id')({
   // URL params are strings; convert once so every child gets a number.
   params: {
     parse: ({ id }) => ({ id: Number(id) }),

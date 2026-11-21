@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/card';
 
 // The episode is loaded by the parent, $id/route.tsx.
-export const Route = createFileRoute('/episodes/$id/')({
+export const Route = createFileRoute('/_authed/episodes/$id/')({
   component: EditEpisodePage,
 });
 

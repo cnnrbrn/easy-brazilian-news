@@ -9,80 +9,97 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as EpisodesRouteRouteImport } from './routes/episodes/route'
-import { Route as EpisodesIndexRouteImport } from './routes/episodes/index'
-import { Route as EpisodesIdRouteRouteImport } from './routes/episodes/$id/route'
-import { Route as EpisodesNewRouteImport } from './routes/episodes/new'
-import { Route as EpisodesIdIndexRouteImport } from './routes/episodes/$id/index'
-import { Route as EpisodesIdLineBreaksRouteImport } from './routes/episodes/$id/line-breaks'
+import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedEpisodesRouteRouteImport } from './routes/_authed/episodes/route'
+import { Route as AuthedEpisodesIndexRouteImport } from './routes/_authed/episodes/index'
+import { Route as AuthedEpisodesIdRouteRouteImport } from './routes/_authed/episodes/$id/route'
+import { Route as AuthedEpisodesNewRouteImport } from './routes/_authed/episodes/new'
+import { Route as AuthedEpisodesIdIndexRouteImport } from './routes/_authed/episodes/$id/index'
+import { Route as AuthedEpisodesIdLineBreaksRouteImport } from './routes/_authed/episodes/$id/line-breaks'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthedRoute = AuthedRouteImport.update({
+  id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EpisodesRouteRoute = EpisodesRouteRouteImport.update({
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedIndexRoute = AuthedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedEpisodesRouteRoute = AuthedEpisodesRouteRouteImport.update({
   id: '/episodes',
   path: '/episodes',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthedRoute,
 } as any)
-const EpisodesIndexRoute = EpisodesIndexRouteImport.update({
+const AuthedEpisodesIndexRoute = AuthedEpisodesIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => EpisodesRouteRoute,
+  getParentRoute: () => AuthedEpisodesRouteRoute,
 } as any)
-const EpisodesIdRouteRoute = EpisodesIdRouteRouteImport.update({
+const AuthedEpisodesIdRouteRoute = AuthedEpisodesIdRouteRouteImport.update({
   id: '/$id',
   path: '/$id',
-  getParentRoute: () => EpisodesRouteRoute,
+  getParentRoute: () => AuthedEpisodesRouteRoute,
 } as any)
-const EpisodesNewRoute = EpisodesNewRouteImport.update({
+const AuthedEpisodesNewRoute = AuthedEpisodesNewRouteImport.update({
   id: '/new',
   path: '/new',
-  getParentRoute: () => EpisodesRouteRoute,
+  getParentRoute: () => AuthedEpisodesRouteRoute,
 } as any)
-const EpisodesIdIndexRoute = EpisodesIdIndexRouteImport.update({
+const AuthedEpisodesIdIndexRoute = AuthedEpisodesIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => EpisodesIdRouteRoute,
+  getParentRoute: () => AuthedEpisodesIdRouteRoute,
 } as any)
-const EpisodesIdLineBreaksRoute = EpisodesIdLineBreaksRouteImport.update({
-  id: '/line-breaks',
-  path: '/line-breaks',
-  getParentRoute: () => EpisodesIdRouteRoute,
-} as any)
+const AuthedEpisodesIdLineBreaksRoute =
+  AuthedEpisodesIdLineBreaksRouteImport.update({
+    id: '/line-breaks',
+    path: '/line-breaks',
+    getParentRoute: () => AuthedEpisodesIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/episodes': typeof EpisodesRouteRouteWithChildren
-  '/episodes/$id': typeof EpisodesIdRouteRouteWithChildren
-  '/episodes/new': typeof EpisodesNewRoute
-  '/episodes/': typeof EpisodesIndexRoute
-  '/episodes/$id/line-breaks': typeof EpisodesIdLineBreaksRoute
-  '/episodes/$id/': typeof EpisodesIdIndexRoute
+  '/': typeof AuthedIndexRoute
+  '/login': typeof LoginRoute
+  '/episodes': typeof AuthedEpisodesRouteRouteWithChildren
+  '/episodes/$id': typeof AuthedEpisodesIdRouteRouteWithChildren
+  '/episodes/new': typeof AuthedEpisodesNewRoute
+  '/episodes/': typeof AuthedEpisodesIndexRoute
+  '/episodes/$id/line-breaks': typeof AuthedEpisodesIdLineBreaksRoute
+  '/episodes/$id/': typeof AuthedEpisodesIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/episodes/new': typeof EpisodesNewRoute
-  '/episodes': typeof EpisodesIndexRoute
-  '/episodes/$id/line-breaks': typeof EpisodesIdLineBreaksRoute
-  '/episodes/$id': typeof EpisodesIdIndexRoute
+  '/login': typeof LoginRoute
+  '/': typeof AuthedIndexRoute
+  '/episodes/new': typeof AuthedEpisodesNewRoute
+  '/episodes': typeof AuthedEpisodesIndexRoute
+  '/episodes/$id/line-breaks': typeof AuthedEpisodesIdLineBreaksRoute
+  '/episodes/$id': typeof AuthedEpisodesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/episodes': typeof EpisodesRouteRouteWithChildren
-  '/episodes/$id': typeof EpisodesIdRouteRouteWithChildren
-  '/episodes/new': typeof EpisodesNewRoute
-  '/episodes/': typeof EpisodesIndexRoute
-  '/episodes/$id/line-breaks': typeof EpisodesIdLineBreaksRoute
-  '/episodes/$id/': typeof EpisodesIdIndexRoute
+  '/_authed': typeof AuthedRouteWithChildren
+  '/login': typeof LoginRoute
+  '/_authed/episodes': typeof AuthedEpisodesRouteRouteWithChildren
+  '/_authed/': typeof AuthedIndexRoute
+  '/_authed/episodes/$id': typeof AuthedEpisodesIdRouteRouteWithChildren
+  '/_authed/episodes/new': typeof AuthedEpisodesNewRoute
+  '/_authed/episodes/': typeof AuthedEpisodesIndexRoute
+  '/_authed/episodes/$id/line-breaks': typeof AuthedEpisodesIdLineBreaksRoute
+  '/_authed/episodes/$id/': typeof AuthedEpisodesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/login'
     | '/episodes'
     | '/episodes/$id'
     | '/episodes/new'
@@ -91,6 +108,7 @@ export interface FileRouteTypes {
     | '/episodes/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/login'
     | '/'
     | '/episodes/new'
     | '/episodes'
@@ -98,107 +116,136 @@ export interface FileRouteTypes {
     | '/episodes/$id'
   id:
     | '__root__'
-    | '/'
-    | '/episodes'
-    | '/episodes/$id'
-    | '/episodes/new'
-    | '/episodes/'
-    | '/episodes/$id/line-breaks'
-    | '/episodes/$id/'
+    | '/_authed'
+    | '/login'
+    | '/_authed/episodes'
+    | '/_authed/'
+    | '/_authed/episodes/$id'
+    | '/_authed/episodes/new'
+    | '/_authed/episodes/'
+    | '/_authed/episodes/$id/line-breaks'
+    | '/_authed/episodes/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  EpisodesRouteRoute: typeof EpisodesRouteRouteWithChildren
+  AuthedRoute: typeof AuthedRouteWithChildren
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_authed': {
+      id: '/_authed'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed/': {
+      id: '/_authed/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthedIndexRouteImport
+      parentRoute: typeof AuthedRoute
     }
-    '/episodes': {
-      id: '/episodes'
+    '/_authed/episodes': {
+      id: '/_authed/episodes'
       path: '/episodes'
       fullPath: '/episodes'
-      preLoaderRoute: typeof EpisodesRouteRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthedEpisodesRouteRouteImport
+      parentRoute: typeof AuthedRoute
     }
-    '/episodes/': {
-      id: '/episodes/'
+    '/_authed/episodes/': {
+      id: '/_authed/episodes/'
       path: '/'
       fullPath: '/episodes/'
-      preLoaderRoute: typeof EpisodesIndexRouteImport
-      parentRoute: typeof EpisodesRouteRoute
+      preLoaderRoute: typeof AuthedEpisodesIndexRouteImport
+      parentRoute: typeof AuthedEpisodesRouteRoute
     }
-    '/episodes/$id': {
-      id: '/episodes/$id'
+    '/_authed/episodes/$id': {
+      id: '/_authed/episodes/$id'
       path: '/$id'
       fullPath: '/episodes/$id'
-      preLoaderRoute: typeof EpisodesIdRouteRouteImport
-      parentRoute: typeof EpisodesRouteRoute
+      preLoaderRoute: typeof AuthedEpisodesIdRouteRouteImport
+      parentRoute: typeof AuthedEpisodesRouteRoute
     }
-    '/episodes/new': {
-      id: '/episodes/new'
+    '/_authed/episodes/new': {
+      id: '/_authed/episodes/new'
       path: '/new'
       fullPath: '/episodes/new'
-      preLoaderRoute: typeof EpisodesNewRouteImport
-      parentRoute: typeof EpisodesRouteRoute
+      preLoaderRoute: typeof AuthedEpisodesNewRouteImport
+      parentRoute: typeof AuthedEpisodesRouteRoute
     }
-    '/episodes/$id/': {
-      id: '/episodes/$id/'
+    '/_authed/episodes/$id/': {
+      id: '/_authed/episodes/$id/'
       path: '/'
       fullPath: '/episodes/$id/'
-      preLoaderRoute: typeof EpisodesIdIndexRouteImport
-      parentRoute: typeof EpisodesIdRouteRoute
+      preLoaderRoute: typeof AuthedEpisodesIdIndexRouteImport
+      parentRoute: typeof AuthedEpisodesIdRouteRoute
     }
-    '/episodes/$id/line-breaks': {
-      id: '/episodes/$id/line-breaks'
+    '/_authed/episodes/$id/line-breaks': {
+      id: '/_authed/episodes/$id/line-breaks'
       path: '/line-breaks'
       fullPath: '/episodes/$id/line-breaks'
-      preLoaderRoute: typeof EpisodesIdLineBreaksRouteImport
-      parentRoute: typeof EpisodesIdRouteRoute
+      preLoaderRoute: typeof AuthedEpisodesIdLineBreaksRouteImport
+      parentRoute: typeof AuthedEpisodesIdRouteRoute
     }
   }
 }
 
-interface EpisodesIdRouteRouteChildren {
-  EpisodesIdLineBreaksRoute: typeof EpisodesIdLineBreaksRoute
-  EpisodesIdIndexRoute: typeof EpisodesIdIndexRoute
+interface AuthedEpisodesIdRouteRouteChildren {
+  AuthedEpisodesIdLineBreaksRoute: typeof AuthedEpisodesIdLineBreaksRoute
+  AuthedEpisodesIdIndexRoute: typeof AuthedEpisodesIdIndexRoute
 }
 
-const EpisodesIdRouteRouteChildren: EpisodesIdRouteRouteChildren = {
-  EpisodesIdLineBreaksRoute: EpisodesIdLineBreaksRoute,
-  EpisodesIdIndexRoute: EpisodesIdIndexRoute,
+const AuthedEpisodesIdRouteRouteChildren: AuthedEpisodesIdRouteRouteChildren = {
+  AuthedEpisodesIdLineBreaksRoute: AuthedEpisodesIdLineBreaksRoute,
+  AuthedEpisodesIdIndexRoute: AuthedEpisodesIdIndexRoute,
 }
 
-const EpisodesIdRouteRouteWithChildren = EpisodesIdRouteRoute._addFileChildren(
-  EpisodesIdRouteRouteChildren,
-)
+const AuthedEpisodesIdRouteRouteWithChildren =
+  AuthedEpisodesIdRouteRoute._addFileChildren(
+    AuthedEpisodesIdRouteRouteChildren,
+  )
 
-interface EpisodesRouteRouteChildren {
-  EpisodesIdRouteRoute: typeof EpisodesIdRouteRouteWithChildren
-  EpisodesNewRoute: typeof EpisodesNewRoute
-  EpisodesIndexRoute: typeof EpisodesIndexRoute
+interface AuthedEpisodesRouteRouteChildren {
+  AuthedEpisodesIdRouteRoute: typeof AuthedEpisodesIdRouteRouteWithChildren
+  AuthedEpisodesNewRoute: typeof AuthedEpisodesNewRoute
+  AuthedEpisodesIndexRoute: typeof AuthedEpisodesIndexRoute
 }
 
-const EpisodesRouteRouteChildren: EpisodesRouteRouteChildren = {
-  EpisodesIdRouteRoute: EpisodesIdRouteRouteWithChildren,
-  EpisodesNewRoute: EpisodesNewRoute,
-  EpisodesIndexRoute: EpisodesIndexRoute,
+const AuthedEpisodesRouteRouteChildren: AuthedEpisodesRouteRouteChildren = {
+  AuthedEpisodesIdRouteRoute: AuthedEpisodesIdRouteRouteWithChildren,
+  AuthedEpisodesNewRoute: AuthedEpisodesNewRoute,
+  AuthedEpisodesIndexRoute: AuthedEpisodesIndexRoute,
 }
 
-const EpisodesRouteRouteWithChildren = EpisodesRouteRoute._addFileChildren(
-  EpisodesRouteRouteChildren,
-)
+const AuthedEpisodesRouteRouteWithChildren =
+  AuthedEpisodesRouteRoute._addFileChildren(AuthedEpisodesRouteRouteChildren)
+
+interface AuthedRouteChildren {
+  AuthedEpisodesRouteRoute: typeof AuthedEpisodesRouteRouteWithChildren
+  AuthedIndexRoute: typeof AuthedIndexRoute
+}
+
+const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedEpisodesRouteRoute: AuthedEpisodesRouteRouteWithChildren,
+  AuthedIndexRoute: AuthedIndexRoute,
+}
+
+const AuthedRouteWithChildren =
+  AuthedRoute._addFileChildren(AuthedRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  EpisodesRouteRoute: EpisodesRouteRouteWithChildren,
+  AuthedRoute: AuthedRouteWithChildren,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
