@@ -2,4 +2,5 @@
 pnpm-lock.yaml
 apps/admin/src/routeTree.gen.ts
 apps/web/src/routeTree.gen.ts
+apps/web/src/styles/theme.css
 apps/api/drizzle/
