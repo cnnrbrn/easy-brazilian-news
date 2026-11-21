@@ -1,15 +1,25 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../app.module';
 import { ENV } from '../config/config.module';
 import { loadEnv } from '../config/env';
 import { configureApp } from '../configure-app';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
-import { episodes } from '../db/schema';
+import { episodes, users, verifications } from '../db/schema';
+import { EMAIL_SENDER, type EmailSender } from '../email/email-sender';
 import { testDatabaseUrl } from '../test/db';
+
+// Keeps the last code per address, so a test can read it like the user reads their email.
+const sentCodes = new Map<string, string>();
+const fakeEmailSender: EmailSender = {
+  async sendSignInCode(email, code) {
+    sentCodes.set(email, code);
+  },
+};
 
 let app: NestExpressApplication;
 
@@ -27,6 +37,8 @@ beforeAll(async () => {
         BETTER_AUTH_URL: 'http://localhost:3000',
       }),
     )
+    .overrideProvider(EMAIL_SENDER)
+    .useValue(fakeEmailSender)
     .compile();
 
   // Same setup as main.ts, so the order of auth and body parsing is what gets tested.
@@ -56,5 +68,62 @@ describe('auth setup', () => {
       .expect(201);
 
     expect(response.body).toMatchObject({ title: 'Ação no Congresso' });
+  });
+});
+
+describe('sign in with an email code', () => {
+  const email = 'learner@example.com';
+
+  beforeEach(async () => {
+    const db = app.get<Database>(DRIZZLE);
+    await db.delete(users);
+    await db.delete(verifications);
+    sentCodes.clear();
+  });
+
+  async function sendCode(): Promise<string> {
+    await request(app.getHttpServer())
+      .post('/api/auth/email-otp/send-verification-otp')
+      .send({ email, type: 'sign-in' })
+      .expect(200);
+
+    const code = sentCodes.get(email);
+    if (code === undefined) throw new Error('No code was sent');
+    return code;
+  }
+
+  it('signs in with the emailed code, creating the user and a session cookie', async () => {
+    const code = await sendCode();
+
+    const response = await request(app.getHttpServer())
+      .post('/api/auth/sign-in/email-otp')
+      .send({ email, otp: code })
+      .expect(200);
+
+    expect(String(response.headers['set-cookie'])).toContain('better-auth.session_token=');
+    const db = app.get<Database>(DRIZZLE);
+    const created = await db.select().from(users).where(eq(users.email, email));
+    expect(created).toHaveLength(1);
+  });
+
+  it('stores the code hashed, so a leaked database holds no working codes', async () => {
+    const code = await sendCode();
+
+    const db = app.get<Database>(DRIZZLE);
+    const [stored] = await db.select().from(verifications);
+    expect(stored?.value).toBeDefined();
+    expect(stored?.value).not.toContain(code);
+  });
+
+  it('rejects a wrong code and sets no session cookie', async () => {
+    const code = await sendCode();
+    const wrongCode = code === '000000' ? '111111' : '000000';
+
+    const response = await request(app.getHttpServer())
+      .post('/api/auth/sign-in/email-otp')
+      .send({ email, otp: wrongCode });
+
+    expect(response.status).toBe(400);
+    expect(response.headers['set-cookie']).toBeUndefined();
   });
 });
