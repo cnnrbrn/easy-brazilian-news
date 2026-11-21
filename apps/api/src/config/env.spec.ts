@@ -7,6 +7,8 @@ const valid = {
   ELEVENLABS_API_KEY: 'test-key',
   ELEVENLABS_VOICE_ID: 'test-voice',
   RENDER_TOKEN: 'test-render-token-that-is-32-chars',
+  BETTER_AUTH_SECRET: 'test-auth-secret-that-is-32-chars',
+  BETTER_AUTH_URL: 'http://localhost:3000',
 };
 
 describe('loadEnv', () => {
@@ -41,6 +43,19 @@ describe('loadEnv', () => {
 
   it('throws when the render token is too short to be safe', () => {
     expect(() => loadEnv({ ...valid, RENDER_TOKEN: 'short' })).toThrow(/RENDER_TOKEN/);
+  });
+
+  it('throws when the auth secret is too short to be safe', () => {
+    expect(() => loadEnv({ ...valid, BETTER_AUTH_SECRET: 'short' })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it('splits trusted origins on commas and drops blanks', () => {
+    const env = loadEnv({
+      ...valid,
+      TRUSTED_ORIGINS: 'http://localhost:5173, https://admin.example.com,',
+    });
+
+    expect(env.TRUSTED_ORIGINS).toEqual(['http://localhost:5173', 'https://admin.example.com']);
   });
 
   it('throws on an unknown NODE_ENV', () => {

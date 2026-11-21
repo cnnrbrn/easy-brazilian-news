@@ -63,3 +63,5 @@ export const episodes = pgTable(
 
 export type EpisodeRow = typeof episodes.$inferSelect;
 export type NewEpisodeRow = typeof episodes.$inferInsert;
+
+export * from './auth-schema';

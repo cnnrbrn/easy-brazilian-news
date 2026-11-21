@@ -8,6 +8,8 @@ const env = loadEnv({
   ELEVENLABS_API_KEY: 'test-key',
   ELEVENLABS_VOICE_ID: 'voice-1',
   RENDER_TOKEN: 'test-render-token-that-is-32-chars',
+  BETTER_AUTH_SECRET: 'test-auth-secret-that-is-32-chars',
+  BETTER_AUTH_URL: 'http://localhost:3000',
 });
 
 const alignment = {
