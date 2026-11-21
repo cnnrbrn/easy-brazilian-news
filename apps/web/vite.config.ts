@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
@@ -9,5 +10,5 @@ export default defineConfig({
   // Resolves the `@/` alias from tsconfig.json's `paths`.
   resolve: { tsconfigPaths: true },
   // Start's plugin must run before React's. Nitro, last, builds a Node server for the VPS.
-  plugins: [tanstackStart(), viteReact(), nitro()],
+  plugins: [tailwindcss(), tanstackStart(), viteReact(), nitro()],
 });
