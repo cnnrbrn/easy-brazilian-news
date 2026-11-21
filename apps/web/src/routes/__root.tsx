@@ -7,6 +7,14 @@ import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
 import appCss from '../styles/app.css?url';
 
+// Runs in <head> before the page draws, so it never flashes the wrong theme. A saved choice
+// wins, then the device setting. Same storage key as the admin.
+const themeScript = `try {
+  const saved = localStorage.getItem('theme');
+  const isDark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.classList.toggle('dark', isDark);
+} catch {}`;
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -14,7 +22,14 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: 'Easy Brazilian News' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      // The .ico is for browsers without SVG favicons; the SVG adds a ring on dark tab bars.
+      { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+      { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/manifest.webmanifest' },
+    ],
   }),
   // The page around every route, rendered on the server. A shell, not `component`, so the
   // <html> document is still there when a route errors or isn't found.
@@ -23,9 +38,11 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The script adds `dark` before React hydrates, so the class differs from the server's on purpose.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       {/* A column the height of the screen, so the footer stays at the bottom of short pages. */}
       <body className="flex min-h-dvh flex-col bg-bg font-body text-text">
