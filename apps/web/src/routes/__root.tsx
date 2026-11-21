@@ -3,6 +3,8 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import type { ReactNode } from 'react';
 
 // ?url gives the built file's address, so the CSS loads as a <link> in the server-rendered HTML.
+import { SiteFooter } from '../components/site-footer';
+import { SiteHeader } from '../components/site-header';
 import appCss from '../styles/app.css?url';
 
 export const Route = createRootRoute({
@@ -25,8 +27,11 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="bg-bg font-body text-text">
-        {children}
+      {/* A column the height of the screen, so the footer stays at the bottom of short pages. */}
+      <body className="flex min-h-dvh flex-col bg-bg font-body text-text">
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
         {/* Renders nothing in production builds. */}
         <TanStackRouterDevtools position="bottom-right" />
         <Scripts />

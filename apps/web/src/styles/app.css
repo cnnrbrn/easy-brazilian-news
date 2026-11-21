@@ -7,3 +7,8 @@
 @import '@fontsource/inter/600.css';
 @import '@fontsource/newsreader/600.css';
 @import '@fontsource/barlow-condensed/700.css';
+
+/* The content column, as in Paper: 20px sides on phones, 40px from tablet, 1120px wide at most. */
+@utility page-width {
+  @apply mx-auto max-w-page px-5 md:px-10;
+}
