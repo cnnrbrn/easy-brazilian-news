@@ -17,8 +17,9 @@
     "render": "mkdir -p renders && docker compose run --rm --build --user $(id -u):$(id -g) renderer python -m renderer"
   },
   "devDependencies": {
+    "@typescript/native": "npm:typescript@^7.0.2",
     "prettier": "^3.9.9",
     "turbo": "^2.5.0",
-    "typescript": "^5.7.0"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
