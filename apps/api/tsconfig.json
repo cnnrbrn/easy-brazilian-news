@@ -9,6 +9,9 @@
     // The base config sets noEmit for typecheck-only packages; this one has to
     // actually build. `tsc --noEmit` on the command line still overrides it.
     "noEmit": false,
+    // An app, not a library: nothing imports its .d.ts files, and Better Auth's
+    // inferred types can't be written into one.
+    "declaration": false,
     // `tsc --noEmit` (typecheck) and `nest build` would otherwise share one
     // .tsbuildinfo, and a typecheck run convinces the next build there is
     // nothing to emit.
