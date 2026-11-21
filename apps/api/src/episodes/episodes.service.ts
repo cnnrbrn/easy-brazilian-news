@@ -10,6 +10,7 @@ import type { CreateEpisodeInput, LineBreaksInput, UpdateEpisodeInput } from '@e
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { ElevenLabsClient } from '../audio/elevenlabs.client';
+import { prepareScript } from '../audio/prepare-script';
 import { toWords } from '../audio/word-timings';
 import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -98,7 +99,8 @@ export class EpisodesService {
 
     if (current.hasAudio) throw new ConflictException('Episode already has audio');
 
-    const speech = await this.elevenLabs.textToSpeech(current.script).catch((error) => {
+    const { text, titles } = prepareScript(current.script);
+    const speech = await this.elevenLabs.textToSpeech(text).catch((error) => {
       throw new BadGatewayException('ElevenLabs request failed', { cause: error });
     });
 
@@ -108,7 +110,7 @@ export class EpisodesService {
       .set({
         audioData: speech.audio,
         audioDurationSecs: speech.alignment.character_end_times_seconds.at(-1) ?? 0,
-        words: toWords(speech.alignment),
+        words: toWords(speech.alignment, titles),
         updatedAt: new Date(),
       })
       .where(and(eq(episodes.id, id), isNull(episodes.audioData)))
@@ -132,10 +134,11 @@ export class EpisodesService {
 
     const breaks = new Set(lineBreaks);
     // Rebuilt from scratch so old flags are cleared.
-    const updated = words.map(({ text, start, end }, index) => ({
+    const updated = words.map(({ text, start, end, title }, index) => ({
       text,
       start,
       end,
+      ...(title && { title }),
       ...(breaks.has(index) && { lineBreak: true as const }),
     }));
 

@@ -29,6 +29,20 @@ describe('toWords', () => {
     expect(result.map((w) => w.text)).toEqual(['Oi', 'tudo']);
   });
 
+  it('flags the words that start inside a title', () => {
+    const characters = [...'Terremoto hoje\nTremeu tudo.'];
+    const times = characters.map((_, i) => i);
+    const result = toWords(
+      {
+        characters,
+        character_start_times_seconds: times,
+        character_end_times_seconds: times.map((t) => t + 1),
+      },
+      [{ start: 0, end: 14 }],
+    );
+    expect(result.filter((w) => w.title).map((w) => w.text)).toEqual(['Terremoto', 'hoje']);
+  });
+
   it('keeps numbers as typed', () => {
     expect(words.map((w) => w.text)).toContain('50');
   });

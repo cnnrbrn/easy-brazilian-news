@@ -3,13 +3,15 @@ import { z } from 'zod';
 /**
  * A single word of the transcript, with the timings that came back from
  * ElevenLabs. `lineBreak` marks where the rendered video splits one on-screen
- * text block from the next.
+ * text block from the next. `title` marks the words of a story title, written
+ * as a "# " line in the script.
  */
 export type Word = {
   text: string;
   start: number;
   end: number;
   lineBreak?: true;
+  title?: true;
 };
 
 // Strict: reject pipeline-owned fields (slug, words, status) instead of ignoring them.
