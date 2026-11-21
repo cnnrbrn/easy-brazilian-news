@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router';
 
-export function Logo() {
+// onClick lets the menu close itself when the logo takes the reader home.
+export function Logo({ onClick }: { onClick?: () => void }) {
   return (
-    <Link to="/" className="flex items-center gap-[10px] md:gap-3">
+    <Link to="/" onClick={onClick} className="flex items-center gap-[10px] md:gap-3">
       <svg viewBox="0 0 32 32" aria-hidden="true" className="size-7 shrink-0 md:size-8">
         <path
           d="M8 4 H24 A5 5 0 0 1 29 9 V18 A5 5 0 0 1 24 23 H14 L6.5 28.5 L8.5 23 H8 A5 5 0 0 1 3 18 V9 A5 5 0 0 1 8 4 Z"
