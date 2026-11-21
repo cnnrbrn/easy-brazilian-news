@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../app.module';
+import { AdminGuard } from '../auth/admin.guard';
 import { ENV } from '../config/config.module';
 import { loadEnv } from '../config/env';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -30,6 +31,9 @@ beforeAll(async () => {
         BETTER_AUTH_URL: 'http://localhost:3000',
       }),
     )
+    // These tests cover the episode routes, not who may call them: auth.e2e.spec.ts tests the guard.
+    .overrideGuard(AdminGuard)
+    .useValue({ canActivate: () => true })
     .compile();
 
   app = moduleRef.createNestApplication();

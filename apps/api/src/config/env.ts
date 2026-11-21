@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+const commaSeparatedList = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0),
+  );
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
@@ -21,15 +31,11 @@ const envSchema = z.object({
   // Where the API is reached from the browser; auth links and cookies are built from it.
   BETTER_AUTH_URL: z.string().url(),
   // Comma-separated front ends allowed to call auth, e.g. the admin app.
-  TRUSTED_ORIGINS: z
-    .string()
-    .default('')
-    .transform((value) =>
-      value
-        .split(',')
-        .map((origin) => origin.trim())
-        .filter((origin) => origin.length > 0),
-    ),
+  TRUSTED_ORIGINS: commaSeparatedList,
+  // Comma-separated. Empty means nobody is admin, never everybody. See ADR 0004.
+  ADMIN_EMAILS: commaSeparatedList.transform((emails) =>
+    emails.map((email) => email.toLowerCase()),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;

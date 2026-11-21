@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import {
   createEpisodeSchema,
@@ -19,10 +20,12 @@ import {
   type UpdateEpisodeInput,
 } from '@ebn/contracts';
 
+import { AdminGuard } from '../auth/admin.guard';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { EpisodesService } from './episodes.service';
 
 @Controller('api/admin/episodes')
+@UseGuards(AdminGuard)
 export class EpisodesController {
   constructor(private readonly episodes: EpisodesService) {}
 

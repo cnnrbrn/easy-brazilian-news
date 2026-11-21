@@ -35,6 +35,8 @@ beforeAll(async () => {
         RENDER_TOKEN: 'test-render-token-that-is-32-chars',
         BETTER_AUTH_SECRET: 'test-auth-secret-that-is-32-chars',
         BETTER_AUTH_URL: 'http://localhost:3000',
+        // Mixed case on purpose: sign-in lower-cases emails, and the guard must still match.
+        ADMIN_EMAILS: 'Admin@Example.com',
       }),
     )
     .overrideProvider(EMAIL_SENDER)
@@ -51,6 +53,28 @@ afterAll(async () => {
   await app.close();
 });
 
+async function sendCode(email: string): Promise<string> {
+  await request(app.getHttpServer())
+    .post('/api/auth/email-otp/send-verification-otp')
+    .send({ email, type: 'sign-in' })
+    .expect(200);
+
+  const code = sentCodes.get(email);
+  if (code === undefined) throw new Error('No code was sent');
+  return code;
+}
+
+/** Returns the session cookies, ready to send back with `.set('Cookie', ...)`. */
+async function signInAs(email: string): Promise<string[]> {
+  const code = await sendCode(email);
+  const response = await request(app.getHttpServer())
+    .post('/api/auth/sign-in/email-otp')
+    .send({ email, otp: code })
+    .expect(200);
+
+  return response.get('Set-Cookie') ?? [];
+}
+
 describe('auth setup', () => {
   it('serves Better Auth under /api/auth', async () => {
     const response = await request(app.getHttpServer()).get('/api/auth/ok').expect(200);
@@ -61,9 +85,11 @@ describe('auth setup', () => {
   it('still parses JSON bodies for the other routes', async () => {
     const db = app.get<Database>(DRIZZLE);
     await db.delete(episodes);
+    const cookies = await signInAs('admin@example.com');
 
     const response = await request(app.getHttpServer())
       .post('/api/admin/episodes')
+      .set('Cookie', cookies)
       .send({ date: '2026-09-18', title: 'Ação no Congresso', script: 'Olá.' })
       .expect(201);
 
@@ -81,19 +107,8 @@ describe('sign in with an email code', () => {
     sentCodes.clear();
   });
 
-  async function sendCode(): Promise<string> {
-    await request(app.getHttpServer())
-      .post('/api/auth/email-otp/send-verification-otp')
-      .send({ email, type: 'sign-in' })
-      .expect(200);
-
-    const code = sentCodes.get(email);
-    if (code === undefined) throw new Error('No code was sent');
-    return code;
-  }
-
   it('signs in with the emailed code, creating the user and a session cookie', async () => {
-    const code = await sendCode();
+    const code = await sendCode(email);
 
     const response = await request(app.getHttpServer())
       .post('/api/auth/sign-in/email-otp')
@@ -107,7 +122,7 @@ describe('sign in with an email code', () => {
   });
 
   it('stores the code hashed, so a leaked database holds no working codes', async () => {
-    const code = await sendCode();
+    const code = await sendCode(email);
 
     const db = app.get<Database>(DRIZZLE);
     const [stored] = await db.select().from(verifications);
@@ -116,7 +131,7 @@ describe('sign in with an email code', () => {
   });
 
   it('rejects a wrong code and sets no session cookie', async () => {
-    const code = await sendCode();
+    const code = await sendCode(email);
     const wrongCode = code === '000000' ? '111111' : '000000';
 
     const response = await request(app.getHttpServer())
@@ -125,5 +140,35 @@ describe('sign in with an email code', () => {
 
     expect(response.status).toBe(400);
     expect(response.headers['set-cookie']).toBeUndefined();
+  });
+});
+
+describe('admin guard', () => {
+  beforeEach(async () => {
+    const db = app.get<Database>(DRIZZLE);
+    await db.delete(users);
+    sentCodes.clear();
+  });
+
+  it('401s without a session', async () => {
+    await request(app.getHttpServer()).get('/api/admin/episodes').expect(401);
+  });
+
+  it('403s for a signed-in learner', async () => {
+    const cookies = await signInAs('learner@example.com');
+
+    await request(app.getHttpServer())
+      .get('/api/admin/episodes')
+      .set('Cookie', cookies)
+      .expect(403);
+  });
+
+  it('lets in an email on the allowlist', async () => {
+    const cookies = await signInAs('admin@example.com');
+
+    await request(app.getHttpServer())
+      .get('/api/admin/episodes')
+      .set('Cookie', cookies)
+      .expect(200);
   });
 });
