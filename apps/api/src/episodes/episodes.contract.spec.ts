@@ -1,4 +1,4 @@
-import type { EpisodeDetail, EpisodeListItem } from '@ebn/contracts';
+import type { EpisodeDetail, EpisodeListItem, PublicEpisode } from '@ebn/contracts';
 import { describe, expectTypeOf, it } from 'vitest';
 
 import type { EpisodesService } from './episodes.service';
@@ -22,5 +22,10 @@ describe('episodes contract', () => {
   it('detail rows match EpisodeDetail', () => {
     type Row = Awaited<ReturnType<EpisodesService['findOne']>>;
     expectTypeOf<Json<Row>>().toEqualTypeOf<Flat<EpisodeDetail>>();
+  });
+
+  it('public rows match PublicEpisode', () => {
+    type Row = Awaited<ReturnType<EpisodesService['listPublished']>>[number];
+    expectTypeOf<Json<Row>>().toEqualTypeOf<PublicEpisode>();
   });
 });

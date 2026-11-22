@@ -40,6 +40,15 @@ const detailColumns = {
   renderedAt: episodes.renderedAt,
 };
 
+const publicColumns = {
+  date: episodes.date,
+  title: episodes.title,
+  slug: episodes.slug,
+  summary: episodes.summary,
+  youtubeUrl: episodes.youtubeUrl,
+  audioDurationSecs: episodes.audioDurationSecs,
+};
+
 @Injectable()
 export class EpisodesService {
   constructor(
@@ -60,6 +69,15 @@ export class EpisodesService {
 
   list() {
     return this.db.select(listColumns).from(episodes).orderBy(desc(episodes.date));
+  }
+
+  // Served by the episodes_status_date_idx index.
+  listPublished() {
+    return this.db
+      .select(publicColumns)
+      .from(episodes)
+      .where(eq(episodes.status, 'published'))
+      .orderBy(desc(episodes.date));
   }
 
   async findOne(id: number) {
