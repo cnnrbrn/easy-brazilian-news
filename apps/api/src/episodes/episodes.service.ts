@@ -80,6 +80,14 @@ export class EpisodesService {
       }
     }
 
+    if (dto.status === 'published' && dto.youtubeUrl === undefined) {
+      const current = await this.findOne(id);
+
+      if (!current.youtubeUrl) {
+        throw new BadRequestException('Add the YouTube URL before publishing');
+      }
+    }
+
     const [row] = await this.withConflicts(() =>
       this.db
         .update(episodes)

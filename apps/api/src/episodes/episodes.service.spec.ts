@@ -95,6 +95,24 @@ describe('EpisodesService', () => {
       );
     });
 
+    it('400s on publishing without a YouTube URL', async () => {
+      const { id } = await service.create(input);
+
+      await expect(service.update(id, { status: 'published' })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('allows publishing with the YouTube URL in the same request', async () => {
+      const { id } = await service.create(input);
+      const youtubeUrl = 'https://www.youtube.com/watch?v=abc';
+
+      await expect(service.update(id, { status: 'published', youtubeUrl })).resolves.toMatchObject({
+        status: 'published',
+        youtubeUrl,
+      });
+    });
+
     it('404s on a missing id', async () => {
       await expect(service.update(999, { title: 'x' })).rejects.toBeInstanceOf(NotFoundException);
     });
