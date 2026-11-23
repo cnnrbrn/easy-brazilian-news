@@ -15,6 +15,7 @@ import { toWords } from '../audio/word-timings';
 import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
+import { storyTitles } from './story-titles';
 
 // Never select the audio bytes; ~5MB per row.
 const listColumns = {
@@ -40,6 +41,15 @@ const detailColumns = {
   renderedAt: episodes.renderedAt,
 };
 
+const publicColumns = {
+  date: episodes.date,
+  title: episodes.title,
+  slug: episodes.slug,
+  summary: episodes.summary,
+  youtubeUrl: episodes.youtubeUrl,
+  audioDurationSecs: episodes.audioDurationSecs,
+};
+
 @Injectable()
 export class EpisodesService {
   constructor(
@@ -60,6 +70,18 @@ export class EpisodesService {
 
   list() {
     return this.db.select(listColumns).from(episodes).orderBy(desc(episodes.date));
+  }
+
+  // Served by the episodes_status_date_idx index.
+  async listPublished() {
+    const rows = await this.db
+      .select({ ...publicColumns, words: episodes.words })
+      .from(episodes)
+      .where(eq(episodes.status, 'published'))
+      .orderBy(desc(episodes.date));
+
+    // Only the titles are sent: the words are the whole transcript.
+    return rows.map(({ words, ...episode }) => ({ ...episode, storyTitles: storyTitles(words) }));
   }
 
   async findOne(id: number) {

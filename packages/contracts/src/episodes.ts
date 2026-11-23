@@ -73,3 +73,15 @@ export type EpisodeDetail = EpisodeListItem & {
   words: Word[] | null;
   renderedAt: string | null;
 };
+
+// What the public site gets: published episodes only, without the script, words or audio.
+export type PublicEpisode = {
+  date: string;
+  title: string;
+  slug: string;
+  summary: string | null;
+  youtubeUrl: string | null;
+  audioDurationSecs: number | null;
+  // Each story's title, in order. The first one goes on the cover.
+  storyTitles: string[];
+};
