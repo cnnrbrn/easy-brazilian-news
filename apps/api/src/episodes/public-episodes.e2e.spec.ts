@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -55,9 +56,16 @@ describe('/api/episodes', () => {
     expect(res.body.map((episode: { slug: string }) => episode.slug)).toEqual(['newer', 'older']);
   });
 
-  it('leaves out the script', async () => {
+  it('sends the story titles instead of the script and words', async () => {
+    await db
+      .update(episodes)
+      .set({ words: [{ text: 'Chuva', start: 0, end: 0.5, title: true }] })
+      .where(eq(episodes.slug, 'newer'));
+
     const res = await request(app.getHttpServer()).get('/api/episodes').expect(200);
 
+    expect(res.body[0].storyTitles).toEqual(['Chuva']);
     expect(res.body[0]).not.toHaveProperty('script');
+    expect(res.body[0]).not.toHaveProperty('words');
   });
 });

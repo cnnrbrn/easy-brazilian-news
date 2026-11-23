@@ -15,6 +15,7 @@ import { toWords } from '../audio/word-timings';
 import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
+import { storyTitles } from './story-titles';
 
 // Never select the audio bytes; ~5MB per row.
 const listColumns = {
@@ -72,12 +73,15 @@ export class EpisodesService {
   }
 
   // Served by the episodes_status_date_idx index.
-  listPublished() {
-    return this.db
-      .select(publicColumns)
+  async listPublished() {
+    const rows = await this.db
+      .select({ ...publicColumns, words: episodes.words })
       .from(episodes)
       .where(eq(episodes.status, 'published'))
       .orderBy(desc(episodes.date));
+
+    // Only the titles are sent: the words are the whole transcript.
+    return rows.map(({ words, ...episode }) => ({ ...episode, storyTitles: storyTitles(words) }));
   }
 
   async findOne(id: number) {

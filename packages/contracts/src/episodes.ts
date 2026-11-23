@@ -82,4 +82,6 @@ export type PublicEpisode = {
   summary: string | null;
   youtubeUrl: string | null;
   audioDurationSecs: number | null;
+  // Each story's title, in order. The first one goes on the cover.
+  storyTitles: string[];
 };
