@@ -1,4 +1,4 @@
-import type { PublicEpisode } from '@ebn/contracts';
+import type { PublicEpisode, PublicEpisodePage } from '@ebn/contracts';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
@@ -11,8 +11,9 @@ const fetchEpisodes = createServerFn({ method: 'GET' }).handler(async () => {
   const res = await fetchFromApi('/api/episodes');
   if (!res.ok) throw new Error(`Episodes request failed with ${res.status}`);
 
-  const episodes: PublicEpisode[] = await res.json();
-  return episodes;
+  // Page 1 is newest first, and Home only needs the first 7.
+  const firstPage: PublicEpisodePage = await res.json();
+  return firstPage.episodes;
 });
 
 export const Route = createFileRoute('/')({
@@ -106,6 +107,12 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
                 </li>
               ))}
             </ul>
+            <Link
+              to="/episodes"
+              className="self-start rounded-md border border-text px-5 py-3 text-[15px]/[18px] font-semibold"
+            >
+              Older episodes
+            </Link>
           </div>
         </section>
       )}

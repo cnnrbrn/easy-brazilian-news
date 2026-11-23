@@ -30,7 +30,7 @@ describe('episodes contract', () => {
   });
 
   it('public rows match PublicEpisode', () => {
-    type Row = Awaited<ReturnType<EpisodesService['listPublished']>>[number];
+    type Row = Awaited<ReturnType<EpisodesService['listPublished']>>['episodes'][number];
     expectTypeOf<Json<Row>>().toEqualTypeOf<PublicEpisode>();
   });
 
