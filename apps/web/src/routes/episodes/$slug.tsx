@@ -1,0 +1,119 @@
+import type { PublicEpisodeDetail } from '@ebn/contracts';
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+
+import { EpisodeVideo } from '../../components/episode-video';
+import { fetchFromApi } from '../../lib/api';
+import { formatDate, formatMinutes } from '../../lib/format';
+import { toStories } from '../../lib/stories';
+
+const fetchEpisode = createServerFn({ method: 'GET' })
+  .validator((slug: string) => slug)
+  .handler(async ({ data: slug }) => {
+    const res = await fetchFromApi(`/api/episodes/${encodeURIComponent(slug)}`);
+    // A draft 404s too, so it shows the same page as a slug that never existed.
+    if (res.status === 404) throw notFound();
+    if (!res.ok) throw new Error(`Episode request failed with ${res.status}`);
+
+    const episode: PublicEpisodeDetail = await res.json();
+    return episode;
+  });
+
+export const Route = createFileRoute('/episodes/$slug')({
+  loader: ({ params }) => fetchEpisode({ data: params.slug }),
+  head: ({ loaderData }) => ({
+    meta: loaderData ? [{ title: `${loaderData.title} | Easy Brazilian News` }] : [],
+  }),
+  component: EpisodeRoute,
+});
+
+function EpisodeRoute() {
+  const episode = Route.useLoaderData();
+  return <EpisodePage episode={episode} />;
+}
+
+export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
+  const stories = toStories(episode.words ?? []);
+
+  return (
+    <main>
+      <nav aria-label="Breadcrumb" className="page-width pt-lg text-sm/sm">
+        <ol className="flex items-center gap-sm">
+          <li>
+            <Link to="/" className="font-medium text-link underline">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden className="text-muted">
+            ›
+          </li>
+          <li aria-current="page" className="text-muted">
+            {formatDate(episode.date)}
+          </li>
+        </ol>
+      </nav>
+
+      <div className="page-width flex flex-col gap-2xl pt-lg pb-3xl lg:flex-row lg:items-start">
+        <div className="flex flex-col gap-lg lg:w-[744px] lg:shrink-0">
+          <div className="flex flex-col gap-3">
+            <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
+              {episode.title}
+            </h1>
+            <p className="text-sm/sm text-muted">
+              {formatDate(episode.date)}
+              {episode.audioDurationSecs !== null &&
+                ` · ${formatMinutes(episode.audioDurationSecs)}`}
+              {' · Read by an AI voice'}
+            </p>
+          </div>
+          <EpisodeVideo episode={episode} />
+        </div>
+
+        {(episode.summary || episode.storyTitles.length > 0) && (
+          <aside className="flex flex-col gap-3 rounded-md border border-t-[3px] border-line border-t-link p-lg lg:w-[328px]">
+            <h2 className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase">
+              Summary
+            </h2>
+            {episode.summary && <p className="text-base/base">{episode.summary}</p>}
+            {episode.storyTitles.length > 0 && (
+              <ol className="flex flex-col gap-sm pt-xs">
+                {episode.storyTitles.map((storyTitle, index) => (
+                  <li key={storyTitle}>
+                    <a href={`#story-${index + 1}`} className="font-medium text-link underline">
+                      {index + 1}. {storyTitle}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </aside>
+        )}
+      </div>
+
+      {stories.length > 0 && (
+        <section className="border-t border-line">
+          <div className="page-width pt-14 pb-18">
+            <div className="flex flex-col gap-10 lg:w-[744px]">
+              <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
+              {stories.map((story, index) => (
+                <div key={index} className="flex flex-col gap-3">
+                  {story.title && (
+                    <h3
+                      id={story.anchor ?? undefined}
+                      className="scroll-mt-lg font-heading text-xl/xl font-semibold"
+                    >
+                      {story.title}
+                    </h3>
+                  )}
+                  <p className="text-lg/transcript max-md:text-base/[30px]" lang="pt-BR">
+                    {story.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}

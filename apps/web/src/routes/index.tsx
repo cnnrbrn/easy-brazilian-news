@@ -1,13 +1,14 @@
 import type { PublicEpisode } from '@ebn/contracts';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
 import { EpisodeCover } from '../components/episode-cover';
+import { fetchFromApi } from '../lib/api';
+import { formatDate, formatMinutes } from '../lib/format';
 
 // Always runs on the server, so the API's address never reaches the browser.
 const fetchEpisodes = createServerFn({ method: 'GET' }).handler(async () => {
-  const apiUrl = process.env.API_URL ?? 'http://localhost:3000';
-  const res = await fetch(`${apiUrl}/api/episodes`);
+  const res = await fetchFromApi('/api/episodes');
   if (!res.ok) throw new Error(`Episodes request failed with ${res.status}`);
 
   const episodes: PublicEpisode[] = await res.json();
@@ -24,26 +25,9 @@ function HomeRoute() {
   return <HomePage episodes={episodes} />;
 }
 
-// '2026-09-15' parses as midnight UTC. Without UTC here, a browser in Brazil would show the 14th.
-const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
-
-function formatDate(date: string) {
-  return dateFormat.format(new Date(date));
-}
-
-// Before the audio exists there are no title words, so the cover falls back to the episode title.
-function coverTitle(episode: PublicEpisode) {
-  return episode.storyTitles[0] ?? episode.title;
-}
-
 export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
   const [latest, ...rest] = episodes;
   const earlier = rest.slice(0, 6);
-
-  // The list is newest first, so the oldest episode is position 0.
-  function positionOf(index: number) {
-    return episodes.length - 1 - index;
-  }
 
   return (
     <main>
@@ -58,14 +42,16 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
 
       {latest && (
         <section className="page-width flex flex-col gap-lg pb-18 lg:flex-row lg:items-center lg:gap-2xl">
-          <div className="lg:w-[672px] lg:shrink-0">
-            <EpisodeCover
-              title={coverTitle(latest)}
-              date={latest.date}
-              position={positionOf(0)}
-              size="large"
-            />
-          </div>
+          {/* Hidden from screen readers: the button below goes to the same page. */}
+          <Link
+            to="/episodes/$slug"
+            params={{ slug: latest.slug }}
+            aria-hidden
+            tabIndex={-1}
+            className="lg:w-[672px] lg:shrink-0"
+          >
+            <EpisodeCover episode={latest} size="large" />
+          </Link>
           <div className="flex flex-col gap-md">
             <p className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase">
               Latest episode
@@ -73,8 +59,7 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
             <h2 className="font-heading text-2xl/2xl font-semibold">{latest.title}</h2>
             <p className="text-sm/sm text-muted">
               {formatDate(latest.date)}
-              {latest.audioDurationSecs !== null &&
-                ` · ${Math.round(latest.audioDurationSecs / 60)} min`}
+              {latest.audioDurationSecs !== null && ` · ${formatMinutes(latest.audioDurationSecs)}`}
               {' · AI voice'}
             </p>
             {latest.storyTitles.length > 0 && (
@@ -87,6 +72,13 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
                 </ul>
               </div>
             )}
+            <Link
+              to="/episodes/$slug"
+              params={{ slug: latest.slug }}
+              className="self-start rounded-md bg-text px-5 py-3 text-[15px]/[18px] font-semibold text-bg"
+            >
+              Read the transcript
+            </Link>
           </div>
         </section>
       )}
@@ -98,18 +90,19 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
             <ul className="grid gap-x-xl gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {earlier.map((episode, index) => (
                 // Phones show 4: six full-width covers made the page too long.
-                <li
-                  key={episode.slug}
-                  className={`flex flex-col gap-3 ${index >= 4 ? 'max-sm:hidden' : ''}`}
-                >
-                  <EpisodeCover
-                    title={coverTitle(episode)}
-                    date={episode.date}
-                    position={positionOf(index + 1)}
-                    size="small"
-                  />
-                  <p className="text-sm/sm text-muted">{formatDate(episode.date)}</p>
-                  <h3 className="font-heading text-lg/base font-semibold">{episode.title}</h3>
+                <li key={episode.slug} className={index >= 4 ? 'max-sm:hidden' : undefined}>
+                  {/* One link per card, so a screen reader hears the title once. */}
+                  <Link
+                    to="/episodes/$slug"
+                    params={{ slug: episode.slug }}
+                    className="group flex flex-col gap-3"
+                  >
+                    <EpisodeCover episode={episode} size="small" />
+                    <p className="text-sm/sm text-muted">{formatDate(episode.date)}</p>
+                    <h3 className="font-heading text-lg/base font-semibold group-hover:underline">
+                      {episode.title}
+                    </h3>
+                  </Link>
                 </li>
               ))}
             </ul>
