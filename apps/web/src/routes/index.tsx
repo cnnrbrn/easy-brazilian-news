@@ -107,6 +107,12 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
                 </li>
               ))}
             </ul>
+            <Link
+              to="/episodes"
+              className="self-start rounded-md border border-text px-5 py-3 text-[15px]/[18px] font-semibold"
+            >
+              Older episodes
+            </Link>
           </div>
         </section>
       )}

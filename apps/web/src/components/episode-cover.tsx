@@ -9,11 +9,11 @@ const coverColours = [
   'bg-cover-sand',
 ];
 
-const tagDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
+export const tagDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
 const dayInMs = 24 * 60 * 60 * 1000;
 
 // From the date, so an episode's cover is the same colour on every page and never changes.
-function coverColour(date: string) {
+export function coverColour(date: string) {
   const day = Math.floor(Date.parse(date) / dayInMs);
   return coverColours[day % coverColours.length];
 }
