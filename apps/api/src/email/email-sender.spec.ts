@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { loadEnv } from '../config/env';
 import { createEmailSender, LogEmailSender } from './email-sender';
+import { ResendEmailSender } from './resend-email-sender';
 
 const valid = {
   DATABASE_URL: 'postgresql://ebn:ebn@localhost:5432/ebn',
@@ -17,9 +18,20 @@ describe('createEmailSender', () => {
     expect(createEmailSender(loadEnv(valid))).toBeInstanceOf(LogEmailSender);
   });
 
-  it('refuses to start in production rather than log codes', () => {
+  it('refuses to start in production without Resend rather than log codes', () => {
     expect(() => createEmailSender(loadEnv({ ...valid, NODE_ENV: 'production' }))).toThrow(
-      /production/,
+      /RESEND_API_KEY/,
     );
+  });
+
+  it('sends through Resend in production', () => {
+    const env = loadEnv({
+      ...valid,
+      NODE_ENV: 'production',
+      RESEND_API_KEY: 're_test',
+      EMAIL_FROM: 'EBN <login@example.com>',
+    });
+
+    expect(createEmailSender(env)).toBeInstanceOf(ResendEmailSender);
   });
 });
