@@ -24,13 +24,16 @@ const episode: EpisodeDetail = {
   renderedAt: null,
 };
 
-// Episode 1 loads as `current`; PATCH succeeds; POST audio answers `audioStatus`;
+// Episode 1 loads as `current`; PATCH succeeds and echoes the change; POST audio answers `audioStatus`;
 // DELETE answers `deleteStatus`; the list loads after the redirect, without the episode once it's deleted.
 function stubFetch(current: EpisodeDetail, { deleteStatus = 204, audioStatus = 201 } = {}) {
   let deleted = false;
 
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
-    if (init?.method === 'PATCH') return Promise.resolve(Response.json(current));
+    // Answers with the episode as it would be after the change.
+    if (init?.method === 'PATCH') {
+      return Promise.resolve(Response.json({ ...current, ...JSON.parse(String(init.body)) }));
+    }
     if (init?.method === 'POST' && url === '/api/admin/episodes/1/audio') {
       if (audioStatus !== 201) {
         return Promise.resolve(
@@ -199,6 +202,25 @@ describe('/episodes/$id', () => {
 
       expect(await screen.findByText('Could not delete the episode.')).toBeInTheDocument();
       expect(history.location.pathname).toBe('/episodes/1');
+    });
+  });
+
+  it('publishes with the YouTube link', async () => {
+    const fetchMock = stubFetch(episode);
+    const user = userEvent.setup();
+    renderRoute('/episodes/1');
+
+    await user.type(
+      await screen.findByLabelText('YouTube URL'),
+      'https://www.youtube.com/watch?v=abc123',
+    );
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+
+    expect(await screen.findByText('Published: the episode is on the site.')).toBeInTheDocument();
+    const patch = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({
+      status: 'published',
+      youtubeUrl: 'https://www.youtube.com/watch?v=abc123',
     });
   });
 });

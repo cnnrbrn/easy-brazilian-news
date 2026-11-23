@@ -12,6 +12,7 @@ import {
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EpisodeForm } from '@/components/episode-form';
 import { PageHeader } from '@/components/page-header';
+import { PublishCard } from '@/components/publish-card';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -51,6 +52,19 @@ function EditEpisodePage() {
       // The response is the updated episode, so no refetch is needed to lock the script.
       queryClient.setQueryData(episodeQueryOptions(id).queryKey, updated);
       // exact: a prefix match would also refetch the episode just written above.
+      await queryClient.invalidateQueries({
+        queryKey: episodesQueryOptions.queryKey,
+        exact: true,
+        refetchType: 'all',
+      });
+    },
+  });
+
+  // Stays on the page, unlike Save changes, so the new status shows straight away.
+  const publishMutation = useMutation({
+    mutationFn: (input: UpdateEpisodeInput) => updateEpisode(id, input),
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(episodeQueryOptions(id).queryKey, updated);
       await queryClient.invalidateQueries({
         queryKey: episodesQueryOptions.queryKey,
         exact: true,
@@ -122,6 +136,13 @@ function EditEpisodePage() {
           </CardContent>
         )}
       </Card>
+
+      <PublishCard
+        episode={episode}
+        onSave={(input) => publishMutation.mutate(input)}
+        error={publishMutation.error}
+        isPending={publishMutation.isPending}
+      />
 
       <Card className="mt-6 ring-destructive/30 [--card-spacing:--spacing(6)]">
         <CardHeader>
