@@ -1,0 +1,49 @@
+# Production, on the VPS. The deploy runs it with the commit to deploy:
+#   IMAGE_TAG=<commit sha> docker compose -f docker-compose.prod.yml up -d
+# Caddy on the box serves the domains and forwards to the ports below. See docs/adr/0006.
+
+# Keeps these containers apart from the other site's on the same box.
+name: ebn
+
+services:
+  api:
+    image: ghcr.io/cnnrbrn/easy-brazilian-news-api:${IMAGE_TAG:?set IMAGE_TAG to a commit sha}
+    restart: unless-stopped
+    # Written by the deploy from GitHub secrets; never committed.
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    # Only Caddy on the box can reach it, not the internet.
+    ports:
+      - '127.0.0.1:3100:3000'
+    # The box is shared, so one app can't use up the other site's memory.
+    mem_limit: 512m
+    healthcheck:
+      # The image has no curl, so Node checks the endpoint.
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/health/live').then((res) => process.exit(res.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  web:
+    image: ghcr.io/cnnrbrn/easy-brazilian-news-web:${IMAGE_TAG:?set IMAGE_TAG to a commit sha}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Server-side calls go straight to the API container, not out through Caddy.
+      API_URL: http://api:3000
+    ports:
+      - '127.0.0.1:3101:3000'
+    mem_limit: 384m
+    depends_on:
+      api:
+        condition: service_healthy
