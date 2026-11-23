@@ -86,6 +86,20 @@ export type PublicEpisode = {
   storyTitles: string[];
 };
 
+// One page of the public list, newest first.
+export type PublicEpisodePage = {
+  episodes: PublicEpisode[];
+  page: number;
+  pageCount: number;
+};
+
+// `?page=2` on the public list. Shared, so the site validates its URL the same way.
+export const publicEpisodesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+});
+
+export type PublicEpisodesQuery = z.infer<typeof publicEpisodesQuerySchema>;
+
 // One published episode, with the words that make up its transcript.
 export type PublicEpisodeDetail = PublicEpisode & {
   words: Word[] | null;

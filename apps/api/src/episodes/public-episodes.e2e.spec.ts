@@ -53,7 +53,11 @@ describe('/api/episodes', () => {
   it('lists only published episodes, newest first, without logging in', async () => {
     const res = await request(app.getHttpServer()).get('/api/episodes').expect(200);
 
-    expect(res.body.map((episode: { slug: string }) => episode.slug)).toEqual(['newer', 'older']);
+    expect(res.body.episodes.map((episode: { slug: string }) => episode.slug)).toEqual([
+      'newer',
+      'older',
+    ]);
+    expect(res.body).toMatchObject({ page: 1, pageCount: 1 });
   });
 
   it('sends the story titles instead of the script and words', async () => {
@@ -64,9 +68,37 @@ describe('/api/episodes', () => {
 
     const res = await request(app.getHttpServer()).get('/api/episodes').expect(200);
 
-    expect(res.body[0].storyTitles).toEqual(['Chuva']);
-    expect(res.body[0]).not.toHaveProperty('script');
-    expect(res.body[0]).not.toHaveProperty('words');
+    expect(res.body.episodes[0].storyTitles).toEqual(['Chuva']);
+    expect(res.body.episodes[0]).not.toHaveProperty('script');
+    expect(res.body.episodes[0]).not.toHaveProperty('words');
+  });
+});
+
+describe('/api/episodes?page=', () => {
+  it('splits the list into pages of 20', async () => {
+    // 21 more, all in 2025, so with the 2 from beforeEach there are 23 published.
+    await db.insert(episodes).values(
+      Array.from({ length: 21 }, (_, index) => ({
+        date: `2025-01-${String(index + 1).padStart(2, '0')}`,
+        title: `Old ${index + 1}`,
+        slug: `old-${index + 1}`,
+        script: 'Olá.',
+        status: 'published',
+      })),
+    );
+
+    const res = await request(app.getHttpServer()).get('/api/episodes?page=2').expect(200);
+
+    expect(res.body).toMatchObject({ page: 2, pageCount: 2 });
+    expect(res.body.episodes.map((episode: { slug: string }) => episode.slug)).toEqual([
+      'old-3',
+      'old-2',
+      'old-1',
+    ]);
+  });
+
+  it('400s on a page below 1', async () => {
+    await request(app.getHttpServer()).get('/api/episodes?page=0').expect(400);
   });
 });
 

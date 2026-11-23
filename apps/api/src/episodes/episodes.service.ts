@@ -41,6 +41,9 @@ const detailColumns = {
   renderedAt: episodes.renderedAt,
 };
 
+// About 10 weeks of episodes at two a week.
+export const PUBLIC_PAGE_SIZE = 20;
+
 const publicColumns = {
   date: episodes.date,
   title: episodes.title,
@@ -73,15 +76,30 @@ export class EpisodesService {
   }
 
   // Served by the episodes_status_date_idx index.
-  async listPublished() {
-    const rows = await this.db
-      .select({ ...publicColumns, words: episodes.words })
-      .from(episodes)
-      .where(eq(episodes.status, 'published'))
-      .orderBy(desc(episodes.date));
+  async listPublished(page: number) {
+    const isPublished = eq(episodes.status, 'published');
 
-    // Only the titles are sent: the words are the whole transcript.
-    return rows.map(({ words, ...episode }) => ({ ...episode, storyTitles: storyTitles(words) }));
+    const [rows, total] = await Promise.all([
+      this.db
+        .select({ ...publicColumns, words: episodes.words })
+        .from(episodes)
+        .where(isPublished)
+        .orderBy(desc(episodes.date))
+        .limit(PUBLIC_PAGE_SIZE)
+        .offset((page - 1) * PUBLIC_PAGE_SIZE),
+      this.db.$count(episodes, isPublished),
+    ]);
+
+    return {
+      // Only the titles are sent: the words are the whole transcript.
+      episodes: rows.map(({ words, ...episode }) => ({
+        ...episode,
+        storyTitles: storyTitles(words),
+      })),
+      page,
+      // At least 1, so an empty site still has a first page.
+      pageCount: Math.max(1, Math.ceil(total / PUBLIC_PAGE_SIZE)),
+    };
   }
 
   // A draft 404s like a missing slug, so nobody can tell it exists.
