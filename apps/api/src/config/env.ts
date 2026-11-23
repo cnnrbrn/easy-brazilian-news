@@ -36,6 +36,10 @@ const envSchema = z.object({
   ADMIN_EMAILS: commaSeparatedList.transform((emails) =>
     emails.map((email) => email.toLowerCase()),
   ),
+  // Only needed in production; locally the codes are logged. See createEmailSender.
+  RESEND_API_KEY: z.string().min(1).optional(),
+  // e.g. "Easy Brazilian News <login@easybraziliannews.com>"
+  EMAIL_FROM: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
