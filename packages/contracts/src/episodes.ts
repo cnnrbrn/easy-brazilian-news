@@ -85,3 +85,8 @@ export type PublicEpisode = {
   // Each story's title, in order. The first one goes on the cover.
   storyTitles: string[];
 };
+
+// One published episode, with the words that make up its transcript.
+export type PublicEpisodeDetail = PublicEpisode & {
+  words: Word[] | null;
+};

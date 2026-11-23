@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 
 import { EpisodesService } from './episodes.service';
 
@@ -10,5 +10,10 @@ export class PublicEpisodesController {
   @Get()
   list() {
     return this.episodes.listPublished();
+  }
+
+  @Get(':slug')
+  findOne(@Param('slug') slug: string) {
+    return this.episodes.findPublished(slug);
   }
 }
