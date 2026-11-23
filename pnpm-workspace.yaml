@@ -1,3 +1,8 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Without these, one copy of better-auth links every optional peer found anywhere in the
+# workspace (TanStack Start, its build tools), and the API's production image ships them.
+autoInstallPeers: false
+dedupePeerDependents: false
