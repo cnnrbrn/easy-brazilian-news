@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+
+// CI runners are slower; the first test in a file also loads the route's code.
+configure({ asyncUtilTimeout: 5000 });
 
 // Vitest has no globals here, so Testing Library can't register this itself.
 afterEach(() => {
