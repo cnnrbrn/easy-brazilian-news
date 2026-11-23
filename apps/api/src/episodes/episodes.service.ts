@@ -84,6 +84,18 @@ export class EpisodesService {
     return rows.map(({ words, ...episode }) => ({ ...episode, storyTitles: storyTitles(words) }));
   }
 
+  // A draft 404s like a missing slug, so nobody can tell it exists.
+  async findPublished(slug: string) {
+    const [row] = await this.db
+      .select({ ...publicColumns, words: episodes.words })
+      .from(episodes)
+      .where(and(eq(episodes.slug, slug), eq(episodes.status, 'published')));
+
+    if (!row) throw new NotFoundException(`Episode ${slug} not found`);
+
+    return { ...row, storyTitles: storyTitles(row.words) };
+  }
+
   async findOne(id: number) {
     const [row] = await this.db.select(detailColumns).from(episodes).where(eq(episodes.id, id));
 

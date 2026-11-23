@@ -69,3 +69,20 @@ describe('/api/episodes', () => {
     expect(res.body[0]).not.toHaveProperty('words');
   });
 });
+
+describe('/api/episodes/:slug', () => {
+  it('returns a published episode with its words', async () => {
+    const words = [{ text: 'Olá.', start: 0, end: 0.5 }];
+    await db.update(episodes).set({ words }).where(eq(episodes.slug, 'newer'));
+
+    const res = await request(app.getHttpServer()).get('/api/episodes/newer').expect(200);
+
+    expect(res.body).toMatchObject({ title: 'Newer', words });
+    expect(res.body).not.toHaveProperty('script');
+  });
+
+  it('404s on a draft, the same as a slug that does not exist', async () => {
+    await request(app.getHttpServer()).get('/api/episodes/draft').expect(404);
+    await request(app.getHttpServer()).get('/api/episodes/nope').expect(404);
+  });
+});
