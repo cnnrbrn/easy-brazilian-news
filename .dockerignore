@@ -1,0 +1,24 @@
+# The API and web images build from the repo root. Keep secrets, local installs and build output
+# out of the build context. The renderer builds from apps/renderer, so this file doesn't apply to it.
+
+.git/
+reference/
+renders/
+docs/
+*.md
+
+**/node_modules/
+**/dist/
+**/build/
+**/.turbo/
+**/.output/
+**/.tanstack/
+**/.wrangler/
+**/coverage/
+**/*.tsbuildinfo
+
+**/.env
+**/.env.*
+!**/.env.example
+
+apps/renderer/
