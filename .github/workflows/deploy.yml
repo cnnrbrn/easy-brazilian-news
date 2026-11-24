@@ -1,0 +1,161 @@
+name: Deploy
+
+# Runs after CI passes on main, so a commit whose tests fail is never deployed.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# One deploy at a time, and never cancel one halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE_PREFIX: ghcr.io/cnnrbrn/easy-brazilian-news
+  # The commit CI tested. Images are tagged with it, so any deploy can be named and rolled back.
+  IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+  APP_DIR: /home/ubuntu/apps/easy-brazilian-news
+  ADMIN_DIR: /var/www/ebn-admin
+
+jobs:
+  build:
+    # CI also runs on pull requests, and a fork's branch can be called main too. Only deploy a push to this repo.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_TAG }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the API
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-api:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build and push the web app
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}-web:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_TAG }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The admin is static files, served by Caddy on the box, so it's built here, not as an image.
+      - name: Build the admin
+        run: |
+          pnpm install --frozen-lockfile --filter @ebn/admin...
+          pnpm --filter @ebn/admin... run build
+
+      - name: Copy the compose file to the box
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: docker-compose.prod.yml
+          target: ${{ env.APP_DIR }}
+
+      - name: Migrate and start the new containers
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          RENDER_TOKEN: ${{ secrets.RENDER_TOKEN }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          GHCR_USERNAME: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: IMAGE_TAG,APP_DIR,DATABASE_URL,ELEVENLABS_API_KEY,RENDER_TOKEN,BETTER_AUTH_SECRET,ADMIN_EMAILS,RESEND_API_KEY,GHCR_USERNAME,GHCR_TOKEN
+          script: |
+            set -e
+            cd "$APP_DIR"
+
+            # Only the deploy user can read the secrets.
+            umask 077
+            # Single quotes, or Compose reads a $ in a password as a variable and drops it.
+            cat > .env.production <<EOF
+            DATABASE_URL='${DATABASE_URL}'
+            ELEVENLABS_API_KEY='${ELEVENLABS_API_KEY}'
+            ELEVENLABS_VOICE_ID='abaIlsBKdPrtlWNar7Ea'
+            RENDER_TOKEN='${RENDER_TOKEN}'
+            BETTER_AUTH_SECRET='${BETTER_AUTH_SECRET}'
+            BETTER_AUTH_URL='https://admin.easybraziliannews.com'
+            TRUSTED_ORIGINS='https://admin.easybraziliannews.com'
+            ADMIN_EMAILS='${ADMIN_EMAILS}'
+            RESEND_API_KEY='${RESEND_API_KEY}'
+            EMAIL_FROM='Easy Brazilian News <login@easybraziliannews.com>'
+            EOF
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
+
+            export IMAGE_TAG
+            compose="docker compose -f docker-compose.prod.yml"
+            $compose pull
+            # Before the new code starts. A failed migration stops the deploy with the old containers still running.
+            $compose run --rm api node dist/migrate.js
+            # --wait fails the deploy if a container doesn't turn healthy.
+            $compose up -d --wait --wait-timeout 120
+
+            curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://127.0.0.1:3100/health/ready
+            curl -fsS -o /dev/null --retry 10 --retry-delay 3 --retry-all-errors http://127.0.0.1:3101/
+
+            # Unused images older than 14 days. Newer ones stay, so recent deploys can be rolled back.
+            docker image prune -af --filter "until=336h"
+
+      # Last, so the admin never runs ahead of the API it calls.
+      - name: Copy the admin to the box
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: apps/admin/dist
+          target: ${{ env.ADMIN_DIR }}
+          # apps/admin/dist/index.html lands as index.html.
+          strip_components: 3
