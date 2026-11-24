@@ -23,6 +23,8 @@ COPY --from=build /out/package.json ./
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /out/dist ./dist
 COPY --from=build /out/drizzle ./drizzle
+# Supabase signs its certificates with its own CA, which Node doesn't trust by default.
+COPY --from=build /out/certs ./certs
 
 # The files are owned by root, so the app can't change its own code.
 USER node
