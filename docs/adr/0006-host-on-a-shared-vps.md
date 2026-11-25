@@ -6,8 +6,8 @@
 ## Context
 
 The site needs somewhere to run the API, the public web app and the admin. Traffic is close to
-zero at launch. A small Lightsail VPS already runs another low-traffic site I run, with Caddy
-installed on the box serving its domains over HTTPS.
+zero at launch. A small Lightsail VPS already runs two other low-traffic sites, with Caddy
+installed on the box serving their domains over HTTPS.
 
 ## Decision
 
@@ -23,14 +23,13 @@ Postgres is on Supabase, not on the box, so the database takes none of the box's
 ## Consequences
 
 - No extra hosting cost, and one box to look after.
-- Caddy handles HTTPS certificates for both sites.
-- Both sites share the box's RAM and CPU: a spike or a crash in one can affect the other.
+- Caddy handles HTTPS certificates for every site.
+- The sites share the box's RAM and CPU: a spike or a crash in one can affect the others.
   Memory limits on the containers reduce this.
-- One box is a single point of failure for both sites.
+- One box is a single point of failure for every site.
 
 ## When this stops being right
 
-When the box runs short of RAM or CPU, or one site needs to be up while the other is down for
-maintenance. The API and web app are plain Docker images configured by environment variables,
+When the box runs short of RAM or CPU. The API and web app are plain Docker images configured by environment variables,
 so they can move to any container host (a bigger box, Cloud Run, Fly, ECS) without code
 changes. Serverless functions such as Lambda would need an adapter around the Nest app.
