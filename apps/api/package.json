@@ -24,6 +24,7 @@
     "pg": "^8.23.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "sanitize-html": "^2.18.2",
     "zod": "^3.24.1"
   },
   "devDependencies": {
@@ -35,6 +36,7 @@
     "@testcontainers/postgresql": "^12.1.0",
     "@types/node": "^22.10.0",
     "@types/pg": "^8.23.1",
+    "@types/sanitize-html": "^2.16.2",
     "@types/supertest": "^7.2.1",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/coverage-v8": "^2.1.9",
