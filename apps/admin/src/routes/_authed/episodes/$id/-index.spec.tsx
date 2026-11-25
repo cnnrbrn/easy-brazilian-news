@@ -18,7 +18,7 @@ const episode: EpisodeDetail = {
   updatedAt: '2026-10-02T09:00:00.000Z',
   script: 'Choveu muito em São Paulo hoje.',
   summary: null,
-  metaDescription: null,
+  metaDescription: 'Rain in São Paulo.',
   audioDurationSecs: null,
   words: null,
   renderedAt: null,
@@ -77,6 +77,7 @@ describe('/episodes/$id', () => {
     expect(await screen.findByLabelText('Title')).toHaveValue('Chuva forte em São Paulo');
     expect(screen.getByLabelText('Date')).toHaveValue('2026-10-02');
     expect(screen.getByLabelText('Script')).toHaveValue('Choveu muito em São Paulo hoje.');
+    expect(screen.getByLabelText('Meta description')).toHaveValue('Rain in São Paulo.');
   });
 
   it('names the episode in the breadcrumbs', async () => {
@@ -110,6 +111,7 @@ describe('/episodes/$id', () => {
           date: '2026-10-02',
           title: 'Chuva forte no Rio',
           script: 'Choveu muito em São Paulo hoje.',
+          metaDescription: 'Rain in São Paulo.',
         }),
       }),
     );

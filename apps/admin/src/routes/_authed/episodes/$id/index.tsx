@@ -94,7 +94,12 @@ function EditEpisodePage() {
         description="The script locks once audio has been generated."
       />
       <EpisodeForm
-        defaultValues={{ date: episode.date, title: episode.title, script: episode.script }}
+        defaultValues={{
+          date: episode.date,
+          title: episode.title,
+          script: episode.script,
+          metaDescription: episode.metaDescription ?? '',
+        }}
         scriptLocked={episode.hasAudio}
         onSubmit={(input) => saveMutation.mutate(input)}
         error={saveMutation.error}

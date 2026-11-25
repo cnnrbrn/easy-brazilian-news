@@ -39,12 +39,14 @@ export function EpisodeForm({
       date: String(form.get('date')),
       title: String(form.get('title')),
       script: String(form.get('script')),
+      metaDescription: String(form.get('metaDescription')),
     });
   }
 
   const dateErrors = fieldErrors(error, 'date');
   const titleErrors = fieldErrors(error, 'title');
   const scriptErrors = fieldErrors(error, 'script');
+  const metaDescriptionErrors = fieldErrors(error, 'metaDescription');
   const scriptDescribedBy = [
     scriptLocked ? 'script-lock' : 'script-hint',
     scriptErrors.length > 0 && 'script-error',
@@ -121,6 +123,27 @@ export function EpisodeForm({
                 </FieldDescription>
               )}
               <FieldError id="script-error" errors={scriptErrors} />
+            </Field>
+
+            <Field data-invalid={metaDescriptionErrors.length > 0 || undefined}>
+              <FieldLabel htmlFor="metaDescription">Meta description</FieldLabel>
+              <Textarea
+                id="metaDescription"
+                name="metaDescription"
+                rows={3}
+                maxLength={160}
+                defaultValue={defaultValues?.metaDescription}
+                aria-invalid={metaDescriptionErrors.length > 0 || undefined}
+                aria-describedby={
+                  metaDescriptionErrors.length > 0
+                    ? 'metaDescription-hint metaDescription-error'
+                    : 'metaDescription-hint'
+                }
+              />
+              <FieldDescription id="metaDescription-hint">
+                In English, for search results. Up to 160 characters.
+              </FieldDescription>
+              <FieldError id="metaDescription-error" errors={metaDescriptionErrors} />
             </Field>
 
             {formError && <FieldError>{formError}</FieldError>}
