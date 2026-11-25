@@ -53,6 +53,11 @@ const publicColumns = {
   audioDurationSecs: episodes.audioDurationSecs,
 };
 
+// An unsent field stays undefined, which Drizzle skips.
+function emptyToNull(value: string | undefined) {
+  return value === '' ? null : value;
+}
+
 @Injectable()
 export class EpisodesService {
   constructor(
@@ -64,7 +69,11 @@ export class EpisodesService {
     const [row] = await this.withConflicts(() =>
       this.db
         .insert(episodes)
-        .values({ ...dto, slug: slugify(dto.title) })
+        .values({
+          ...dto,
+          metaDescription: emptyToNull(dto.metaDescription),
+          slug: slugify(dto.title),
+        })
         .returning(detailColumns),
     );
 
@@ -143,7 +152,11 @@ export class EpisodesService {
     const [row] = await this.withConflicts(() =>
       this.db
         .update(episodes)
-        .set({ ...dto, updatedAt: new Date() })
+        .set({
+          ...dto,
+          metaDescription: emptyToNull(dto.metaDescription),
+          updatedAt: new Date(),
+        })
         .where(eq(episodes.id, id))
         .returning(detailColumns),
     );
