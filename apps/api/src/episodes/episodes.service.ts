@@ -15,6 +15,7 @@ import { toWords } from '../audio/word-timings';
 import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
+import { cleanSummary } from './clean-summary';
 import { storyTitles } from './story-titles';
 
 // Never select the audio bytes; ~5MB per row.
@@ -71,6 +72,7 @@ export class EpisodesService {
         .insert(episodes)
         .values({
           ...dto,
+          summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
           metaDescription: emptyToNull(dto.metaDescription),
           slug: slugify(dto.title),
         })
@@ -154,6 +156,7 @@ export class EpisodesService {
         .update(episodes)
         .set({
           ...dto,
+          summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
           metaDescription: emptyToNull(dto.metaDescription),
           updatedAt: new Date(),
         })
