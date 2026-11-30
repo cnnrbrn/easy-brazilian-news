@@ -1,8 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { pageHead } from '../lib/seo';
+
 // Empty until this page is built; it exists so the header and footer links work.
 export const Route = createFileRoute('/how-it-works')({
-  head: () => ({ meta: [{ title: 'How it works | Easy Brazilian News' }] }),
+  head: () => pageHead({ title: 'How it works | Easy Brazilian News', path: '/how-it-works' }),
   component: HowItWorksPage,
 });
 

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 // ?url gives the built file's address, so the CSS loads as a <link> in the server-rendered HTML.
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
+import { SITE_DESCRIPTION } from '../lib/seo';
 import appCss from '../styles/app.css?url';
 
 // Runs in <head> before the page draws, so it never flashes the wrong theme. A saved choice
@@ -21,6 +22,10 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: 'Easy Brazilian News' },
+      // A page's own description replaces this one: the deepest route's meta wins per name.
+      { name: 'description', content: SITE_DESCRIPTION },
+      { property: 'og:description', content: SITE_DESCRIPTION },
+      { property: 'og:site_name', content: 'Easy Brazilian News' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
