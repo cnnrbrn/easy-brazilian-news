@@ -20,6 +20,9 @@ export const IMAGE_GENERATOR = Symbol('IMAGE_GENERATOR');
 // Candidates per click: enough to pick from, and each one costs money.
 const CANDIDATES = 3;
 
+// The first 8 bytes of every PNG file.
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
 @Injectable()
 export class ThumbnailsService {
   private readonly logger = new Logger('Thumbnails');
@@ -54,5 +57,21 @@ export class ThumbnailsService {
     }
 
     return { thumbnails: pngs.map((png) => png.toString('base64')) };
+  }
+
+  // The candidate the admin picked, sent back as raw PNG bytes.
+  async save(episodeId: number, png: unknown): Promise<void> {
+    // Without the image/png header the body parser leaves the body as an empty object.
+    if (!Buffer.isBuffer(png) || !png.subarray(0, 8).equals(PNG_SIGNATURE)) {
+      throw new BadRequestException('Send the thumbnail as a PNG, with Content-Type: image/png');
+    }
+
+    const [row] = await this.db
+      .update(episodes)
+      .set({ thumbnailImage: png, updatedAt: new Date() })
+      .where(eq(episodes.id, episodeId))
+      .returning({ id: episodes.id });
+
+    if (!row) throw new NotFoundException(`Episode ${episodeId} not found`);
   }
 }

@@ -1,4 +1,13 @@
-import { Body, Controller, HttpCode, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { generateThumbnailsSchema, type GenerateThumbnailsInput } from '@ebn/contracts';
 
 import { AdminGuard } from '../auth/admin.guard';
@@ -18,5 +27,12 @@ export class ThumbnailsController {
     @Body(new ZodValidationPipe(generateThumbnailsSchema)) dto: GenerateThumbnailsInput,
   ) {
     return this.thumbnails.generate(id, dto);
+  }
+
+  // Raw PNG bytes, not JSON: base64 in JSON would be a third bigger and hit the JSON size limit.
+  @Put('episodes/:id/thumbnail')
+  @HttpCode(204)
+  save(@Param('id', ParseIntPipe) id: number, @Body() png: unknown) {
+    return this.thumbnails.save(id, png);
   }
 }
