@@ -22,7 +22,7 @@ function renderWriter(providers: string[], writeResponse?: Response) {
         episodeId={1}
         field="summary"
         label="Summary"
-        confirmReplace={() => true}
+        hasText={() => false}
         onWritten={onWritten}
       />
     </QueryClientProvider>,

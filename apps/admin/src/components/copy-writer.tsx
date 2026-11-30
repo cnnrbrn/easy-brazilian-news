@@ -4,6 +4,16 @@ import { useState } from 'react';
 
 import { ApiError } from '@/api/api-error';
 import { copyProvidersQueryOptions, writeCopy } from '@/api/copy';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
 const PROVIDER_NAMES: Record<CopyProvider, string> = {
@@ -17,21 +27,16 @@ type CopyWriterProps = {
   field: CopyField;
   // The field's visible label, such as "Summary", for the controls' accessible names.
   label: string;
-  // Asked before writing; false stops it, so text the admin wrote isn't replaced by accident.
-  confirmReplace: () => boolean;
+  // When the field has text, the admin confirms before it's replaced.
+  hasText: () => boolean;
   onWritten: (text: string) => void;
 };
 
 // Picks an LLM and writes the field from the saved script. Hidden when no LLM has a key.
-export function CopyWriter({
-  episodeId,
-  field,
-  label,
-  confirmReplace,
-  onWritten,
-}: CopyWriterProps) {
+export function CopyWriter({ episodeId, field, label, hasText, onWritten }: CopyWriterProps) {
   const { data } = useQuery(copyProvidersQueryOptions);
   const [selected, setSelected] = useState<CopyProvider>();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const writeMutation = useMutation({
     mutationFn: (provider: CopyProvider) => writeCopy(episodeId, { field, provider }),
@@ -73,12 +78,34 @@ export function CopyWriter({
           aria-label={`Generate ${label}`}
           disabled={writeMutation.isPending}
           onClick={() => {
-            if (confirmReplace()) writeMutation.mutate(provider);
+            if (hasText()) {
+              setConfirmOpen(true);
+            } else {
+              writeMutation.mutate(provider);
+            }
           }}
         >
           {writeMutation.isPending ? 'Writing...' : 'Generate'}
         </Button>
       </div>
+      {/* Controlled, not a trigger: it only opens when the field has text. */}
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Replace the {label.toLowerCase()}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {PROVIDER_NAMES[provider]} will write a new one in its place. Nothing is saved until
+              you click Save changes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => writeMutation.mutate(provider)}>
+              Replace
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {errorMessage && (
         <p role="alert" className="text-sm text-destructive">
           {errorMessage}

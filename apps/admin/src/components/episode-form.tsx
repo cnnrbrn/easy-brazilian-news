@@ -47,14 +47,13 @@ export function EpisodeForm({
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
 
-  function confirmReplaceSummary() {
+  function summaryHasText() {
     const isEmpty = summaryRef.current?.isEmpty() ?? true;
-    return isEmpty || window.confirm('Replace the summary with a new one?');
+    return !isEmpty;
   }
 
-  function confirmReplaceMetaDescription() {
-    const isEmpty = (metaDescriptionRef.current?.value ?? '') === '';
-    return isEmpty || window.confirm('Replace the meta description with a new one?');
+  function metaDescriptionHasText() {
+    return (metaDescriptionRef.current?.value ?? '') !== '';
   }
 
   // Fills the field only; nothing is saved until Save changes.
@@ -183,7 +182,7 @@ export function EpisodeForm({
                   episodeId={episodeId}
                   field="summary"
                   label="Summary"
-                  confirmReplace={confirmReplaceSummary}
+                  hasText={summaryHasText}
                   onWritten={fillSummary}
                 />
               )}
@@ -214,7 +213,7 @@ export function EpisodeForm({
                   episodeId={episodeId}
                   field="metaDescription"
                   label="Meta description"
-                  confirmReplace={confirmReplaceMetaDescription}
+                  hasText={metaDescriptionHasText}
                   onWritten={fillMetaDescription}
                 />
               )}
