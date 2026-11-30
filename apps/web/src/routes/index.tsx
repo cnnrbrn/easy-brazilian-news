@@ -19,7 +19,11 @@ const fetchEpisodes = createServerFn({ method: 'GET' }).handler(async () => {
 
 export const Route = createFileRoute('/')({
   loader: () => fetchEpisodes(),
-  head: () => ({ links: [canonicalLink('/')] }),
+  head: () => ({
+    // 53 characters; Google cuts titles at about 60.
+    meta: [{ title: 'Easy Brazilian News: slow Portuguese news from Brazil' }],
+    links: [canonicalLink('/')],
+  }),
   component: HomeRoute,
 });
 
