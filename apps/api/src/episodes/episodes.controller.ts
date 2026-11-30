@@ -5,10 +5,12 @@ import {
   Get,
   HttpCode,
   Param,
+  ParseBoolPipe,
   ParseIntPipe,
   Patch,
   Post,
   Put,
+  Query,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
@@ -53,9 +55,14 @@ export class EpisodesController {
     return this.episodes.update(id, dto);
   }
 
+  // ?replace=true replaces existing audio. Without it, existing audio is a 409, so a double click
+  // can't wipe anything.
   @Post(':id/audio')
-  generateAudio(@Param('id', ParseIntPipe) id: number) {
-    return this.episodes.generateAudio(id);
+  generateAudio(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('replace', new ParseBoolPipe({ optional: true })) replace?: boolean,
+  ) {
+    return this.episodes.generateAudio(id, replace);
   }
 
   @Get(':id/audio')

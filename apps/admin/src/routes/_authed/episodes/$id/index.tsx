@@ -33,6 +33,7 @@ export const Route = createFileRoute('/_authed/episodes/$id/')({
 function EditEpisodePage() {
   const { id } = Route.useParams();
   const { data: episode } = useSuspenseQuery(episodeQueryOptions(id));
+  const isPublished = episode.status === 'published';
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -49,7 +50,8 @@ function EditEpisodePage() {
   });
 
   const generateMutation = useMutation({
-    mutationFn: () => generateAudio(id),
+    // true replaces existing audio (Regenerate), false is the first generation.
+    mutationFn: (replace: boolean) => generateAudio(id, replace),
     onSuccess: async (updated) => {
       // The response is the updated episode, so no refetch is needed to lock the script.
       queryClient.setQueryData(episodeQueryOptions(id).queryKey, updated);
@@ -116,21 +118,35 @@ function EditEpisodePage() {
         <CardHeader>
           <CardTitle>Audio</CardTitle>
           <CardDescription>
-            {episode.hasAudio
-              ? 'Audio generated.'
-              : 'Generate the voiceover. This locks the script.'}
+            {!episode.hasAudio && 'Generate the voiceover. This locks the script.'}
+            {episode.hasAudio && !isPublished && 'Audio generated.'}
+            {/* The API refuses too: the YouTube video wouldn't match the transcript any more. */}
+            {episode.hasAudio && isPublished && 'Audio generated. Unpublish to regenerate it.'}
           </CardDescription>
           <CardAction>
             {episode.hasAudio ? (
-              <Button asChild>
-                <Link to="/episodes/$id/line-breaks" params={{ id }}>
-                  Edit line breaks
-                </Link>
-              </Button>
+              <div className="flex gap-2">
+                <ConfirmDialog
+                  trigger={
+                    <Button variant="outline" disabled={isPublished || generateMutation.isPending}>
+                      {generateMutation.isPending ? 'Regenerating...' : 'Regenerate audio'}
+                    </Button>
+                  }
+                  title="Regenerate the audio?"
+                  description="This reads the script again with the current voice settings. It clears the line breaks, and the video will need rendering again."
+                  confirmLabel="Regenerate"
+                  onConfirm={() => generateMutation.mutate(true)}
+                />
+                <Button asChild>
+                  <Link to="/episodes/$id/line-breaks" params={{ id }}>
+                    Edit line breaks
+                  </Link>
+                </Button>
+              </div>
             ) : (
               <Button
                 disabled={generateMutation.isPending}
-                onClick={() => generateMutation.mutate()}
+                onClick={() => generateMutation.mutate(false)}
               >
                 {generateMutation.isPending ? 'Generating...' : 'Generate audio'}
               </Button>

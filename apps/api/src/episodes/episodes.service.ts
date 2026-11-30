@@ -186,27 +186,38 @@ export class EpisodesService {
     return row;
   }
 
-  // Saving audio is what locks the script (see update).
-  async generateAudio(id: number) {
+  // Saving audio is what locks the script (see update). replace reads the same script again,
+  // for example after the voice settings change. It clears the line breaks, which live on the words.
+  async generateAudio(id: number, replace = false) {
     const current = await this.findOne(id);
 
-    if (current.hasAudio) throw new ConflictException('Episode already has audio');
+    if (current.hasAudio && !replace) throw new ConflictException('Episode already has audio');
+    // The video on YouTube would no longer match the transcript on the site.
+    if (replace && current.status === 'published') {
+      throw new ConflictException('Unpublish the episode before replacing its audio');
+    }
 
     const { text, titles } = prepareScript(current.script);
     const speech = await this.elevenLabs.textToSpeech(text).catch((error) => {
       throw new BadGatewayException('ElevenLabs request failed', { cause: error });
     });
 
-    // Only saves if the episode still has no audio. If another request saved first, nothing updates and this 409s.
+    // A first generation only saves if the episode still has no audio. If another request saved
+    // first, nothing updates and this 409s.
+    const onlyIfNoAudio = and(eq(episodes.id, id), isNull(episodes.audioData));
+
     const [row] = await this.db
       .update(episodes)
       .set({
         audioData: speech.audio,
         audioDurationSecs: speech.alignment.character_end_times_seconds.at(-1) ?? 0,
         words: toWords(speech.alignment, titles),
+        // Any video made so far was made from the old audio.
+        renderStatus: 'pending',
+        renderedAt: null,
         updatedAt: new Date(),
       })
-      .where(and(eq(episodes.id, id), isNull(episodes.audioData)))
+      .where(replace ? eq(episodes.id, id) : onlyIfNoAudio)
       .returning(detailColumns);
 
     if (!row) throw new ConflictException('Episode already has audio');
