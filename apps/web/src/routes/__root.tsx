@@ -8,6 +8,9 @@ import { SiteHeader } from '../components/site-header';
 import { SITE_DESCRIPTION } from '../lib/seo';
 import appCss from '../styles/app.css?url';
 
+// From Umami Cloud's website settings (ADR 0009). Not a secret: it's in every page's HTML.
+const UMAMI_WEBSITE_ID = '2fde63f0-b65b-4c1b-9fd3-b842bfbfd195';
+
 // Runs in <head> before the page draws, so it never flashes the wrong theme. A saved choice
 // wins, then the device setting. Same storage key as the admin.
 const themeScript = `try {
@@ -48,6 +51,11 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Production only, so local visits aren't counted. It also counts route changes,
+            since it watches the browser history. */}
+        {import.meta.env.PROD && UMAMI_WEBSITE_ID && (
+          <script defer src="https://cloud.umami.is/script.js" data-website-id={UMAMI_WEBSITE_ID} />
+        )}
       </head>
       {/* A column the height of the screen, so the footer stays at the bottom of short pages. */}
       <body className="flex min-h-dvh flex-col bg-bg font-body text-text">
