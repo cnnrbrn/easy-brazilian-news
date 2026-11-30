@@ -15,6 +15,10 @@ export function configureApp(app: NestExpressApplication): void {
 
   app.getHttpAdapter().getInstance().all('/api/auth/{*path}', toNodeHandler(auth));
 
+  // One proxy in front: Caddy, or the web server calling over Docker's network. Both set
+  // X-Forwarded-For, so req.ip is the visitor's address, which the rate limits count by.
+  app.set('trust proxy', 1);
+
   app.useBodyParser('json');
   app.useBodyParser('urlencoded', { extended: true });
 }

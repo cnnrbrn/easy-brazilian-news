@@ -83,4 +83,22 @@ describe('POST /api/feedback', () => {
 
     expect(sent).toEqual([]);
   });
+
+  it('allows each visitor 5 messages, counted by the forwarded IP address', async () => {
+    function sendFrom(ip: string) {
+      return request(app.getHttpServer())
+        .post('/api/feedback')
+        .set('X-Forwarded-For', ip)
+        .send({ message: 'Oi' });
+    }
+
+    for (let count = 1; count <= 5; count++) {
+      await sendFrom('203.0.113.1').expect(204);
+    }
+    await sendFrom('203.0.113.1').expect(429);
+    // Someone else isn't blocked by the first visitor's limit.
+    await sendFrom('203.0.113.2').expect(204);
+
+    expect(sent).toHaveLength(6);
+  });
 });
