@@ -23,6 +23,8 @@ COPY --from=build /out/package.json ./
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /out/dist ./dist
 COPY --from=build /out/drizzle ./drizzle
+# Example thumbnails, sent to OpenAI as style references.
+COPY --from=build /out/assets ./assets
 # Supabase signs its certificates with its own CA, which Node doesn't trust by default.
 COPY --from=build /out/certs ./certs
 
