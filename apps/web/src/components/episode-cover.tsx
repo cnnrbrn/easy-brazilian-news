@@ -1,21 +1,19 @@
-import type { PublicEpisode } from '@ebn/contracts';
+import { coverColourFor, type CoverColour, type PublicEpisode } from '@ebn/contracts';
 
-// Coral leads, as on the Paper covers.
-const coverColours = [
-  'bg-cover-coral',
-  'bg-cover-blue',
-  'bg-cover-jade',
-  'bg-cover-pink',
-  'bg-cover-sand',
-];
+// Whole class names written out, so Tailwind finds them in the source.
+const coverClassNames: Record<CoverColour, string> = {
+  coral: 'bg-cover-coral',
+  blue: 'bg-cover-blue',
+  jade: 'bg-cover-jade',
+  pink: 'bg-cover-pink',
+  sand: 'bg-cover-sand',
+};
 
 export const tagDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
-const dayInMs = 24 * 60 * 60 * 1000;
 
-// From the date, so an episode's cover is the same colour on every page and never changes.
+// Same colour as the episode's YouTube thumbnail, which the API picks the same way.
 export function coverColour(date: string) {
-  const day = Math.floor(Date.parse(date) / dayInMs);
-  return coverColours[day % coverColours.length];
+  return coverClassNames[coverColourFor(date)];
 }
 
 type EpisodeCoverProps = {

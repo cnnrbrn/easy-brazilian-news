@@ -6,7 +6,11 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import type { GeneratedThumbnails, GenerateThumbnailsInput } from '@ebn/contracts';
+import {
+  coverColourFor,
+  type GeneratedThumbnails,
+  type GenerateThumbnailsInput,
+} from '@ebn/contracts';
 import { eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -35,7 +39,7 @@ export class ThumbnailsService {
   // Saves nothing: the admin picks one and sends it back to be saved.
   async generate(
     episodeId: number,
-    { headline, colour }: GenerateThumbnailsInput,
+    { headline }: GenerateThumbnailsInput,
   ): Promise<GeneratedThumbnails> {
     if (!this.generator) throw new BadRequestException('OpenAI has no API key set');
 
@@ -46,6 +50,8 @@ export class ThumbnailsService {
 
     if (!episode) throw new NotFoundException(`Episode ${episodeId} not found`);
 
+    // From the date, so the thumbnail matches the episode's cover on the site.
+    const colour = coverColourFor(episode.date);
     const prompt = thumbnailPrompt({ title: headline, date: episode.date, colour });
 
     let pngs: Buffer[];
