@@ -1,13 +1,13 @@
+import type { CoverColour } from '@ebn/contracts';
+
 // The site's cover colours (docs/design/07-visual-direction.md). Navy ink passes contrast on all five.
-export const COVER_COLOURS = {
+export const COVER_COLOURS: Record<CoverColour, string> = {
   coral: '#F2967A',
   blue: '#5B9EEB',
   pink: '#F4A7C4',
   jade: '#3DBE9A',
   sand: '#E8D5AE',
-} as const;
-
-export type CoverColour = keyof typeof COVER_COLOURS;
+};
 
 const NAVY = '#10214A';
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
