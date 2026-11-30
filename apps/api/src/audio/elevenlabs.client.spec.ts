@@ -42,7 +42,7 @@ describe('ElevenLabsClient', () => {
     expect(JSON.parse(init?.body as string)).toEqual({
       text: 'Oi',
       model_id: 'eleven_multilingual_v2',
-      voice_settings: { speed: 0.75 },
+      voice_settings: { speed: 0.95, stability: 1, similarity_boost: 0.85, style: 0 },
     });
     expect(speech.audio.toString()).toBe('mp3');
     expect(speech.alignment).toEqual(alignment);

@@ -125,7 +125,7 @@ jobs:
             cat > .env.production <<EOF
             DATABASE_URL='${DATABASE_URL}'
             ELEVENLABS_API_KEY='${ELEVENLABS_API_KEY}'
-            ELEVENLABS_VOICE_ID='abaIlsBKdPrtlWNar7Ea'
+            ELEVENLABS_VOICE_ID='JcJSwKJ3l1HpINgnIA4X'
             RENDER_TOKEN='${RENDER_TOKEN}'
             BETTER_AUTH_SECRET='${BETTER_AUTH_SECRET}'
             BETTER_AUTH_URL='https://admin.easybraziliannews.com'
