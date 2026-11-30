@@ -10,9 +10,9 @@ const ABOUT_THE_SCRIPT =
 const INSTRUCTIONS: Record<CopyField, string> = {
   summary: [
     ABOUT_THE_SCRIPT,
-    'Write a summary of the episode in English, about 60 words, shown next to the video.',
-    'Cover every story, in order, in plain words a learner would follow.',
-    'Use one or two short paragraphs separated by a blank line.',
+    'Write a summary of the episode in English, shown next to the video.',
+    'One short paragraph per story, in order, about 20 words each, separated by blank lines.',
+    'Use plain words a learner would follow.',
     'Plain text only: no headings, lists, Markdown or quotation marks.',
     'Reply with the summary and nothing else.',
   ].join('\n'),
@@ -20,7 +20,8 @@ const INSTRUCTIONS: Record<CopyField, string> = {
     ABOUT_THE_SCRIPT,
     'Write the meta description for the episode page, shown under its title in search results.',
     'English, one sentence, at most 155 characters.',
-    'Name the main stories, and say it is Brazilian news in easy Portuguese.',
+    'Name the main stories, and say it is Brazilian news in slow, easy Portuguese.',
+    'Always use the word "slow": learners search for slow Portuguese news.',
     'Plain text only: no quotation marks or Markdown.',
     'Reply with the meta description and nothing else.',
   ].join('\n'),
