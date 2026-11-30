@@ -1,0 +1,138 @@
+import { useMutation } from '@tanstack/react-query';
+import type { SubmitEvent } from 'react';
+
+import { ApiError } from '@/api/api-error';
+import { generateThumbnails, saveThumbnail } from '@/api/thumbnails';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+
+// The API's limit for a thumbnail upload, which is also YouTube's.
+const MAX_BYTES = 2 * 1024 * 1024;
+
+// Every 4 base64 characters hold 3 bytes; "=" at the end is padding, not data.
+function base64Bytes(base64: string): number {
+  let padding = 0;
+  if (base64.endsWith('==')) padding = 2;
+  else if (base64.endsWith('=')) padding = 1;
+  return (base64.length * 3) / 4 - padding;
+}
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function errorText(error: unknown): string | undefined {
+  if (error instanceof ApiError) return error.message;
+  if (error) return 'Could not reach the server.';
+  return undefined;
+}
+
+type ThumbnailCardProps = {
+  episodeId: number;
+  hasThumbnail: boolean;
+  onSaved: () => void;
+};
+
+// Asks OpenAI for three thumbnails from an English headline, and saves the one the admin picks.
+export function ThumbnailCard({ episodeId, hasThumbnail, onSaved }: ThumbnailCardProps) {
+  const saveMutation = useMutation({
+    mutationFn: ({ base64 }: { index: number; base64: string }) => saveThumbnail(episodeId, base64),
+    onSuccess: onSaved,
+  });
+
+  const generateMutation = useMutation({
+    mutationFn: (headline: string) => generateThumbnails(episodeId, { headline }),
+    // New candidates: the last "Saved" mark belonged to the old ones.
+    onMutate: () => saveMutation.reset(),
+  });
+
+  const candidates = generateMutation.data?.thumbnails ?? [];
+  const savedIndex = saveMutation.isSuccess ? saveMutation.variables.index : undefined;
+  const errorMessage = errorText(generateMutation.error) ?? errorText(saveMutation.error);
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const headline = String(new FormData(event.currentTarget).get('headline')).trim();
+    generateMutation.mutate(headline);
+  }
+
+  return (
+    <Card className="mt-6 [--card-spacing:--spacing(6)]">
+      <CardHeader>
+        <CardTitle>YouTube thumbnail</CardTitle>
+        <CardDescription>
+          {hasThumbnail
+            ? 'Thumbnail saved. Generate again to replace it.'
+            : 'Type the main story in English, then pick one of three.'}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex items-end gap-3">
+          <Field className="flex-1">
+            <FieldLabel htmlFor="headline">Headline</FieldLabel>
+            <Input
+              id="headline"
+              name="headline"
+              required
+              maxLength={40}
+              placeholder="Landslides in Petrópolis"
+              aria-describedby="headline-hint"
+            />
+            <FieldDescription id="headline-hint">
+              The main story in English, 2 to 5 words.
+            </FieldDescription>
+          </Field>
+          <Button type="submit" disabled={generateMutation.isPending}>
+            {generateMutation.isPending ? 'Generating... (about 30s)' : 'Generate'}
+          </Button>
+        </form>
+
+        {errorMessage && (
+          <p role="alert" className="text-sm text-destructive">
+            {errorMessage}
+          </p>
+        )}
+
+        {candidates.length > 0 && (
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {candidates.map((base64, index) => {
+              const bytes = base64Bytes(base64);
+              const tooBig = bytes > MAX_BYTES;
+
+              return (
+                <li key={index} className="flex flex-col gap-2">
+                  <img
+                    src={`data:image/png;base64,${base64}`}
+                    alt={`Thumbnail option ${index + 1}`}
+                    className="aspect-video w-full rounded-md border"
+                  />
+                  <p className={`text-sm ${tooBig ? 'text-destructive' : 'text-muted-foreground'}`}>
+                    {formatSize(bytes)}
+                    {tooBig && ', over the 2 MB limit'}
+                  </p>
+                  {savedIndex === index ? (
+                    <p className="text-sm font-medium">Saved</p>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={tooBig || saveMutation.isPending}
+                      onClick={() => saveMutation.mutate({ index, base64 })}
+                    >
+                      {saveMutation.isPending && saveMutation.variables.index === index
+                        ? 'Saving...'
+                        : 'Use this one'}
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
