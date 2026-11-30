@@ -1,0 +1,5 @@
+# Nothing is blocked: an empty page has to be crawled for Google to see its noindex tag.
+User-agent: *
+Allow: /
+
+Sitemap: https://easybraziliannews.com/sitemap.xml

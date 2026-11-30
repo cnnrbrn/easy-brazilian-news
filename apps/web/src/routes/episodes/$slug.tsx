@@ -5,7 +5,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { EpisodeVideo } from '../../components/episode-video';
 import { fetchFromApi } from '../../lib/api';
 import { formatDate, formatMinutes } from '../../lib/format';
-import { pageHead } from '../../lib/seo';
+import { breadcrumbList, jsonLdTag, newsArticle, pageHead } from '../../lib/seo';
 import { toStories } from '../../lib/stories';
 
 const fetchEpisode = createServerFn({ method: 'GET' })
@@ -25,13 +25,31 @@ export const Route = createFileRoute('/episodes/$slug')({
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
 
-    return pageHead({
+    const path = `/episodes/${params.slug}`;
+    const head = pageHead({
       title: `${loaderData.title} | Easy Brazilian News`,
-      path: `/episodes/${params.slug}`,
+      path,
       shareTitle: loaderData.title,
       description: loaderData.metaDescription,
       type: 'article',
     });
+
+    const article = newsArticle({
+      headline: loaderData.title,
+      path,
+      date: loaderData.date,
+      description: loaderData.metaDescription,
+    });
+    head.meta.push(jsonLdTag(article));
+
+    // The same two steps as the breadcrumb at the top of the page.
+    const breadcrumbs = breadcrumbList([
+      { name: 'Home', path: '/' },
+      { name: formatDate(loaderData.date), path },
+    ]);
+    head.meta.push(jsonLdTag(breadcrumbs));
+
+    return head;
   },
   component: EpisodeRoute,
 });
