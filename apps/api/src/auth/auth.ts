@@ -23,6 +23,9 @@ export function createAuth(db: Database, env: Env, emailSender: EmailSender) {
         async sendVerificationOTP({ email, otp, type }) {
           // Only sign-in is built; there are no passwords to reset.
           if (type !== 'sign-in') return;
+          // Only admins can sign in until learner accounts are built, so nobody else gets a code
+          // or an account. The reply is the same either way, so it doesn't reveal who is an admin.
+          if (!env.ADMIN_EMAILS.includes(email.toLowerCase())) return;
           await emailSender.sendSignInCode(email, otp);
         },
       }),
