@@ -13,6 +13,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EpisodeForm } from '@/components/episode-form';
 import { PageHeader } from '@/components/page-header';
 import { PublishCard } from '@/components/publish-card';
+import { ThumbnailCard } from '@/components/thumbnail-card';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -143,6 +144,15 @@ function EditEpisodePage() {
           </CardContent>
         )}
       </Card>
+
+      <ThumbnailCard
+        episodeId={id}
+        hasThumbnail={episode.hasThumbnail}
+        // Refetches the episode, so the card's description says a thumbnail is saved.
+        onSaved={() =>
+          queryClient.invalidateQueries({ queryKey: episodeQueryOptions(id).queryKey })
+        }
+      />
 
       <PublishCard
         episode={episode}
