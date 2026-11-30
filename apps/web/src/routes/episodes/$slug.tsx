@@ -5,7 +5,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { EpisodeVideo } from '../../components/episode-video';
 import { fetchFromApi } from '../../lib/api';
 import { formatDate, formatMinutes } from '../../lib/format';
-import { jsonLdTag, newsArticle, pageHead } from '../../lib/seo';
+import { breadcrumbList, jsonLdTag, newsArticle, pageHead } from '../../lib/seo';
 import { toStories } from '../../lib/stories';
 
 const fetchEpisode = createServerFn({ method: 'GET' })
@@ -41,6 +41,13 @@ export const Route = createFileRoute('/episodes/$slug')({
       description: loaderData.metaDescription,
     });
     head.meta.push(jsonLdTag(article));
+
+    // The same two steps as the breadcrumb at the top of the page.
+    const breadcrumbs = breadcrumbList([
+      { name: 'Home', path: '/' },
+      { name: formatDate(loaderData.date), path },
+    ]);
+    head.meta.push(jsonLdTag(breadcrumbs));
 
     return head;
   },

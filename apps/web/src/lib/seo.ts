@@ -40,6 +40,22 @@ export function newsArticle({ headline, path, date, description }: NewsArticleOp
   };
 }
 
+type Breadcrumb = { name: string; path: string };
+
+// Mirrors the breadcrumb shown on the page; Google can show it in results instead of the URL.
+export function breadcrumbList(crumbs: Breadcrumb[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: `${SITE_URL}${crumb.path}`,
+    })),
+  };
+}
+
 type PageHeadOptions = {
   title: string;
   path: string;
