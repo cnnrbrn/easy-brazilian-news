@@ -1,0 +1,83 @@
+import {
+  BadGatewayException,
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  coverColourFor,
+  type GeneratedThumbnails,
+  type GenerateThumbnailsInput,
+} from '@ebn/contracts';
+import { eq } from 'drizzle-orm';
+
+import { DRIZZLE, type Database } from '../db/drizzle.module';
+import { episodes } from '../db/schema';
+import type { ImageGenerator } from './image-generator';
+import { thumbnailPrompt } from './thumbnail-prompt';
+
+// Null when OPENAI_API_KEY isn't set.
+export const IMAGE_GENERATOR = Symbol('IMAGE_GENERATOR');
+
+// Candidates per click: enough to pick from, and each one costs money.
+const CANDIDATES = 3;
+
+// The first 8 bytes of every PNG file.
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+@Injectable()
+export class ThumbnailsService {
+  private readonly logger = new Logger('Thumbnails');
+
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    @Inject(IMAGE_GENERATOR) private readonly generator: ImageGenerator | null,
+  ) {}
+
+  // Saves nothing: the admin picks one and sends it back to be saved.
+  async generate(
+    episodeId: number,
+    { headline }: GenerateThumbnailsInput,
+  ): Promise<GeneratedThumbnails> {
+    if (!this.generator) throw new BadRequestException('OpenAI has no API key set');
+
+    const [episode] = await this.db
+      .select({ date: episodes.date })
+      .from(episodes)
+      .where(eq(episodes.id, episodeId));
+
+    if (!episode) throw new NotFoundException(`Episode ${episodeId} not found`);
+
+    // From the date, so the thumbnail matches the episode's cover on the site.
+    const colour = coverColourFor(episode.date);
+    const prompt = thumbnailPrompt({ title: headline, date: episode.date, colour });
+
+    let pngs: Buffer[];
+    try {
+      pngs = await this.generator.generate({ prompt, count: CANDIDATES });
+    } catch (error) {
+      this.logger.error('OpenAI failed to draw the thumbnails', error);
+      throw new BadGatewayException("OpenAI couldn't draw them. Try again.");
+    }
+
+    return { thumbnails: pngs.map((png) => png.toString('base64')) };
+  }
+
+  // The candidate the admin picked, sent back as raw PNG bytes.
+  async save(episodeId: number, png: unknown): Promise<void> {
+    // Without the image/png header the body parser leaves the body as an empty object.
+    if (!Buffer.isBuffer(png) || !png.subarray(0, 8).equals(PNG_SIGNATURE)) {
+      throw new BadRequestException('Send the thumbnail as a PNG, with Content-Type: image/png');
+    }
+
+    const [row] = await this.db
+      .update(episodes)
+      .set({ thumbnailImage: png, updatedAt: new Date() })
+      .where(eq(episodes.id, episodeId))
+      .returning({ id: episodes.id });
+
+    if (!row) throw new NotFoundException(`Episode ${episodeId} not found`);
+  }
+}

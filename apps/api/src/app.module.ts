@@ -9,6 +9,7 @@ import { FeedbackModule } from './feedback/feedback.module';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
 import { RenderModule } from './render/render.module';
+import { ThumbnailsModule } from './thumbnails/thumbnails.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { RenderModule } from './render/render.module';
     RenderModule,
     CopyModule,
     FeedbackModule,
+    ThumbnailsModule,
   ],
   controllers: [HealthController],
   providers: [HealthService],

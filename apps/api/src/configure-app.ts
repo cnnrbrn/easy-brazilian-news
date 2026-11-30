@@ -21,4 +21,6 @@ export function configureApp(app: NestExpressApplication): void {
 
   app.useBodyParser('json');
   app.useBodyParser('urlencoded', { extended: true });
+  // Only the thumbnail upload sends image/png. 2 MB is YouTube's limit for a thumbnail.
+  app.useBodyParser('raw', { type: 'image/png', limit: '2mb' });
 }
