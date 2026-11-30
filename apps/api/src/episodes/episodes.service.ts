@@ -116,7 +116,11 @@ export class EpisodesService {
   // A draft 404s like a missing slug, so nobody can tell it exists.
   async findPublished(slug: string) {
     const [row] = await this.db
-      .select({ ...publicColumns, words: episodes.words })
+      .select({
+        ...publicColumns,
+        metaDescription: episodes.metaDescription,
+        words: episodes.words,
+      })
       .from(episodes)
       .where(and(eq(episodes.slug, slug), eq(episodes.status, 'published')));
 

@@ -102,5 +102,7 @@ export type PublicEpisodesQuery = z.infer<typeof publicEpisodesQuerySchema>;
 
 // One published episode, with the words that make up its transcript.
 export type PublicEpisodeDetail = PublicEpisode & {
+  // For the page's meta description; the list doesn't need it.
+  metaDescription: string | null;
   words: Word[] | null;
 };
