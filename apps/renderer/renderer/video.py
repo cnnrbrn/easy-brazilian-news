@@ -79,8 +79,12 @@ def encode(frames: Iterator[bytes], audio_path: Path, video_path: Path) -> None:
         # The colour format browsers and YouTube expect.
         "-pix_fmt", "yuv420p",
         "-c:a", "aac",
-        # Silence after the narration, so the end frame isn't cut off when the audio ends.
-        "-af", "apad",
+        # loudnorm: YouTube's -14 LUFS. YouTube turns loud videos down but never quiet ones up, and
+        # ElevenLabs' audio comes out around -27. Peaks stay under -1.5 dB so the AAC doesn't clip.
+        # apad: silence after the narration, so the end frame isn't cut off when the audio ends.
+        "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,apad",
+        # loudnorm works at 192 kHz and would output that unless told otherwise.
+        "-ar", "48000",
         "-shortest",
         str(video_path),
     ]  # fmt: skip
