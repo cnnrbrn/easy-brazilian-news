@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type { SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
 import { generateThumbnails, saveThumbnail } from '@/api/thumbnails';
@@ -10,6 +10,9 @@ import { Input } from '@/components/ui/input';
 
 // The API's limit for a thumbnail upload, which is also YouTube's.
 const MAX_BYTES = 2 * 1024 * 1024;
+
+// Same as the API's limit; longer headlines don't fit at thumbnail size.
+const HEADLINE_MAX = 40;
 
 // Every 4 base64 characters hold 3 bytes; "=" at the end is padding, not data.
 function base64Bytes(base64: string): number {
@@ -45,6 +48,8 @@ export function ThumbnailCard({
   savedVersion,
   onSaved,
 }: ThumbnailCardProps) {
+  const [headlineLength, setHeadlineLength] = useState(0);
+
   const saveMutation = useMutation({
     mutationFn: ({ base64 }: { index: number; base64: string }) => saveThumbnail(episodeId, base64),
     onSuccess: onSaved,
@@ -95,12 +100,16 @@ export function ThumbnailCard({
               id="headline"
               name="headline"
               required
-              maxLength={40}
+              maxLength={HEADLINE_MAX}
               placeholder="Landslides in Petrópolis"
+              onChange={(event) => setHeadlineLength(event.target.value.length)}
               aria-describedby="headline-hint"
             />
             <FieldDescription id="headline-hint">
-              The main story in English, 2 to 5 words.
+              The main story in English, 2 to 5 words.{' '}
+              <strong>
+                {headlineLength}/{HEADLINE_MAX}
+              </strong>
             </FieldDescription>
           </Field>
           <Button type="submit" disabled={generateMutation.isPending}>
