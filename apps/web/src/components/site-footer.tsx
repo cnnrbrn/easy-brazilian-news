@@ -1,6 +1,10 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 
 export function SiteFooter() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  // Tells the feedback form which page the visitor was on. Not needed on the form itself.
+  const feedbackLinkQuery = pathname === '/feedback' ? {} : { from: pathname };
+
   return (
     <footer className="border-t border-line bg-surface">
       {/* Links first on phones, the copyright first from tablet up, as in Paper. */}
@@ -9,7 +13,7 @@ export function SiteFooter() {
           <Link to="/how-it-works">How it works</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
-          <Link to="/feedback" className="text-link underline">
+          <Link to="/feedback" search={feedbackLinkQuery} className="text-link underline">
             Send feedback
           </Link>
         </nav>

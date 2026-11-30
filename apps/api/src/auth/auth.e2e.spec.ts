@@ -19,6 +19,7 @@ const fakeEmailSender: EmailSender = {
   async sendSignInCode(email, code) {
     sentCodes.set(email, code);
   },
+  async sendFeedback() {},
 };
 
 let app: NestExpressApplication;

@@ -26,6 +26,30 @@ describe('ResendEmailSender', () => {
     expect(body.text).toContain('123456');
   });
 
+  it('sends feedback to the inbox, with Reply going to the visitor', async () => {
+    const fetchSpy = mockFetch(Response.json({ id: 'email-2' }));
+
+    await sender.sendFeedback('hello@example.com', {
+      message: 'Love it',
+      email: 'ana@example.com',
+      page: '/episodes/chuva',
+    });
+
+    const body = JSON.parse(fetchSpy.mock.calls[0]![1]?.body as string);
+    expect(body).toMatchObject({ to: 'hello@example.com', reply_to: 'ana@example.com' });
+    expect(body.text).toContain('Love it');
+    expect(body.text).toContain('/episodes/chuva');
+  });
+
+  it('sends feedback without a reply address when the visitor gave none', async () => {
+    const fetchSpy = mockFetch(Response.json({ id: 'email-3' }));
+
+    await sender.sendFeedback('hello@example.com', { message: 'Love it', email: '' });
+
+    const body = JSON.parse(fetchSpy.mock.calls[0]![1]?.body as string);
+    expect(body).not.toHaveProperty('reply_to');
+  });
+
   it('throws with the status when Resend rejects the request', async () => {
     mockFetch(new Response('domain not verified', { status: 403 }));
 
