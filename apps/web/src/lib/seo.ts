@@ -32,7 +32,8 @@ export function newsArticle({ headline, path, date, description }: NewsArticleOp
     headline,
     // undefined, not null, so JSON.stringify leaves the key out.
     description: description ?? undefined,
-    datePublished: date,
+    // Google wants a time and timezone. Brasília time, UTC-3 all year since Brazil dropped DST.
+    datePublished: `${date}T00:00:00-03:00`,
     inLanguage: 'pt-BR',
     url: `${SITE_URL}${path}`,
     author: organisation,
