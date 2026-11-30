@@ -1,9 +1,8 @@
-import type { PublicEpisode } from '@ebn/contracts';
+import { type PublicEpisode, youtubeId } from '@ebn/contracts';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 import { formatMinutes } from '../lib/format';
 import { loadYouTubeApi, type YouTubePlayer } from '../lib/youtube-api';
-import { youtubeId } from '../lib/youtube-id';
 import { EpisodeCover } from './episode-cover';
 
 // What the transcript will call: clicking a word jumps the video to it.
@@ -99,16 +98,20 @@ export function EpisodeVideo({ episode, ref, onTimeUpdate }: EpisodeVideoProps) 
     <div className="relative">
       <EpisodeCover episode={episode} size="large" />
       {videoId && (
+        // The whole cover is the button, like a video player. The pill shows it's playable and
+        // gives the button its name, "Play · 6 min".
         <button
           type="button"
           onClick={() => setIsStarted(true)}
-          className="absolute right-4 bottom-4 flex h-11 items-center gap-2.5 rounded-md bg-[#10214A] pr-4.5 pl-3.5 text-[15px]/[18px] font-semibold text-[#FFFFFF] lg:right-10 lg:bottom-9"
+          className="group absolute inset-0 cursor-pointer rounded-md"
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden className="shrink-0">
-            <path d="M6 3.5 L16.5 10 L6 16.5 Z" fill="currentColor" />
-          </svg>
-          Play
-          {episode.audioDurationSecs !== null && ` · ${formatMinutes(episode.audioDurationSecs)}`}
+          <span className="absolute right-4 bottom-4 flex h-11 items-center gap-2.5 rounded-md bg-[#10214A] pr-4.5 pl-3.5 text-[15px]/[18px] font-semibold text-[#FFFFFF] group-hover:bg-[#1B3470] lg:right-10 lg:bottom-9">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden className="shrink-0">
+              <path d="M6 3.5 L16.5 10 L6 16.5 Z" fill="currentColor" />
+            </svg>
+            Play
+            {episode.audioDurationSecs !== null && ` · ${formatMinutes(episode.audioDurationSecs)}`}
+          </span>
         </button>
       )}
     </div>

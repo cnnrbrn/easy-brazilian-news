@@ -18,6 +18,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as EpisodesIndexRouteImport } from './routes/episodes/index'
 import { Route as EpisodesSlugRouteImport } from './routes/episodes/$slug'
+import { Route as YoutubeThumbnailChar123videoIdChar125DotjpgRouteImport } from './routes/youtube-thumbnail/{$videoId}[.]jpg'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,12 @@ const EpisodesSlugRoute = EpisodesSlugRouteImport.update({
   path: '/episodes/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const YoutubeThumbnailChar123videoIdChar125DotjpgRoute =
+  YoutubeThumbnailChar123videoIdChar125DotjpgRouteImport.update({
+    id: '/youtube-thumbnail/{$videoId}.jpg',
+    path: '/youtube-thumbnail/{$videoId}.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/episodes/$slug': typeof EpisodesSlugRoute
+  '/youtube-thumbnail/{$videoId}.jpg': typeof YoutubeThumbnailChar123videoIdChar125DotjpgRoute
   '/episodes/': typeof EpisodesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +93,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/episodes/$slug': typeof EpisodesSlugRoute
+  '/youtube-thumbnail/{$videoId}.jpg': typeof YoutubeThumbnailChar123videoIdChar125DotjpgRoute
   '/episodes': typeof EpisodesIndexRoute
 }
 export interface FileRoutesById {
@@ -97,6 +106,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/episodes/$slug': typeof EpisodesSlugRoute
+  '/youtube-thumbnail/{$videoId}.jpg': typeof YoutubeThumbnailChar123videoIdChar125DotjpgRoute
   '/episodes/': typeof EpisodesIndexRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/episodes/$slug'
+    | '/youtube-thumbnail/{$videoId}.jpg'
     | '/episodes/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/episodes/$slug'
+    | '/youtube-thumbnail/{$videoId}.jpg'
     | '/episodes'
   id:
     | '__root__'
@@ -132,6 +144,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/episodes/$slug'
+    | '/youtube-thumbnail/{$videoId}.jpg'
     | '/episodes/'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +157,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   EpisodesSlugRoute: typeof EpisodesSlugRoute
+  YoutubeThumbnailChar123videoIdChar125DotjpgRoute: typeof YoutubeThumbnailChar123videoIdChar125DotjpgRoute
   EpisodesIndexRoute: typeof EpisodesIndexRoute
 }
 
@@ -212,6 +226,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EpisodesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/youtube-thumbnail/{$videoId}.jpg': {
+      id: '/youtube-thumbnail/{$videoId}.jpg'
+      path: '/youtube-thumbnail/{$videoId}.jpg'
+      fullPath: '/youtube-thumbnail/{$videoId}.jpg'
+      preLoaderRoute: typeof YoutubeThumbnailChar123videoIdChar125DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -224,6 +245,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   EpisodesSlugRoute: EpisodesSlugRoute,
+  YoutubeThumbnailChar123videoIdChar125DotjpgRoute:
+    YoutubeThumbnailChar123videoIdChar125DotjpgRoute,
   EpisodesIndexRoute: EpisodesIndexRoute,
 }
 export const routeTree = rootRouteImport
