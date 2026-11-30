@@ -1,0 +1,31 @@
+import type { CopyField } from '@ebn/contracts';
+
+import type { Prompt } from './text-generator';
+
+const ABOUT_THE_SCRIPT =
+  'The input is the script of one episode of Easy Brazilian News: short news stories from ' +
+  'Brazil, read slowly in Brazilian Portuguese for English speakers learning the language. ' +
+  'Lines starting with "# " are story titles.';
+
+const INSTRUCTIONS: Record<CopyField, string> = {
+  summary: [
+    ABOUT_THE_SCRIPT,
+    'Write a summary of the episode in English, about 60 words, shown next to the video.',
+    'Cover every story, in order, in plain words a learner would follow.',
+    'Use one or two short paragraphs separated by a blank line.',
+    'Plain text only: no headings, lists, Markdown or quotation marks.',
+    'Reply with the summary and nothing else.',
+  ].join('\n'),
+  metaDescription: [
+    ABOUT_THE_SCRIPT,
+    'Write the meta description for the episode page, shown under its title in search results.',
+    'English, one sentence, at most 155 characters.',
+    'Name the main stories, and say it is Brazilian news in easy Portuguese.',
+    'Plain text only: no quotation marks or Markdown.',
+    'Reply with the meta description and nothing else.',
+  ].join('\n'),
+};
+
+export function copyPrompt(field: CopyField, script: string): Prompt {
+  return { instructions: INSTRUCTIONS[field], input: script };
+}
