@@ -178,6 +178,18 @@ describe('EpisodesService', () => {
       expect(textToSpeech).not.toHaveBeenCalled();
     });
 
+    it('replaces audio on a draft, but 409s on a published episode', async () => {
+      const { id } = await service.create(input);
+      await service.generateAudio(id);
+      await service.setLineBreaks(id, { lineBreaks: [0] });
+
+      const replaced = await service.generateAudio(id, true);
+      expect(replaced.words?.[0]?.lineBreak).toBeUndefined();
+
+      await service.update(id, { status: 'published', youtubeUrl: 'https://youtu.be/QltdFvHRTew' });
+      await expect(service.generateAudio(id, true)).rejects.toBeInstanceOf(ConflictException);
+    });
+
     it('502s and saves nothing when ElevenLabs fails', async () => {
       const { id } = await service.create(input);
       textToSpeech.mockRejectedValue(new Error('ElevenLabs returned 401'));
