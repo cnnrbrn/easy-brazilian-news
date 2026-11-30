@@ -33,10 +33,10 @@ export class ElevenLabsClient {
           text,
           model_id: this.env.ELEVENLABS_MODEL_ID,
           // All set here, so changing the voice's defaults in ElevenLabs can't change episodes.
-          // Chosen by ear in ElevenLabs with Eric, the Brazilian narrator voice.
+          // Chosen by ear in ElevenLabs for the voice in ELEVENLABS_VOICE_ID.
           voice_settings: {
-            // Just under normal (1.0): Eric already speaks slowly. ElevenLabs allows 0.7 to 1.2.
-            speed: 0.95,
+            // Under normal (1.0), for learners. Picked by ear. ElevenLabs allows 0.7 to 1.2.
+            speed: 0.9,
             // The same delivery every episode, since learners compare episodes.
             stability: 1,
             similarity_boost: 0.85,
