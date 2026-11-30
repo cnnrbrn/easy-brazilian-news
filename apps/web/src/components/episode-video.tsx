@@ -1,9 +1,8 @@
-import type { PublicEpisode } from '@ebn/contracts';
+import { type PublicEpisode, youtubeId } from '@ebn/contracts';
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 import { formatMinutes } from '../lib/format';
 import { loadYouTubeApi, type YouTubePlayer } from '../lib/youtube-api';
-import { youtubeId } from '../lib/youtube-id';
 import { EpisodeCover } from './episode-cover';
 
 // What the transcript will call: clicking a word jumps the video to it.

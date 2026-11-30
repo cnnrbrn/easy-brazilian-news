@@ -1,7 +1,7 @@
-import { coverColourFor, type CoverColour, type PublicEpisode } from '@ebn/contracts';
+import { coverColourFor, type CoverColour, type PublicEpisode, youtubeId } from '@ebn/contracts';
 import { useState } from 'react';
 
-import { youtubeId, youtubeThumbnailPath } from '../lib/youtube-id';
+import { youtubeThumbnailPath } from '../lib/youtube-thumbnail';
 
 // Whole class names written out, so Tailwind finds them in the source.
 const coverClassNames: Record<CoverColour, string> = {

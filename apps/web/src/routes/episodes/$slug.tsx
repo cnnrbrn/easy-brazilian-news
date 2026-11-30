@@ -1,4 +1,4 @@
-import type { PublicEpisodeDetail } from '@ebn/contracts';
+import { type PublicEpisodeDetail, youtubeId } from '@ebn/contracts';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
@@ -7,7 +7,7 @@ import { fetchFromApi } from '../../lib/api';
 import { formatDate, formatMinutes } from '../../lib/format';
 import { breadcrumbList, jsonLdTag, newsArticle, pageHead, SITE_URL } from '../../lib/seo';
 import { toStories } from '../../lib/stories';
-import { youtubeId, youtubeThumbnailPath } from '../../lib/youtube-id';
+import { youtubeThumbnailPath } from '../../lib/youtube-thumbnail';
 
 const fetchEpisode = createServerFn({ method: 'GET' })
   .validator((slug: string) => slug)

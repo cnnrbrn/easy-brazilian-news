@@ -10,7 +10,7 @@ const episode: PublicEpisode = {
   title: 'Eleições em São Paulo',
   slug: 'eleicoes',
   summary: null,
-  youtubeUrl: 'https://www.youtube.com/watch?v=abc123',
+  youtubeUrl: 'https://www.youtube.com/watch?v=QltdFvHRTew',
   audioDurationSecs: 372,
   storyTitles: ['Eleições em São Paulo'],
 };
@@ -41,7 +41,10 @@ describe('EpisodeVideo', () => {
     await vi.waitFor(() =>
       expect(Player).toHaveBeenCalledWith(
         expect.any(HTMLElement),
-        expect.objectContaining({ videoId: 'abc123', host: 'https://www.youtube-nocookie.com' }),
+        expect.objectContaining({
+          videoId: 'QltdFvHRTew',
+          host: 'https://www.youtube-nocookie.com',
+        }),
       ),
     );
   });

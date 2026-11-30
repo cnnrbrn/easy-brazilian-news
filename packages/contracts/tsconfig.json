@@ -5,7 +5,9 @@
     "rootDir": "./src",
     // Apps import the built output, so this package has to emit.
     "noEmit": false,
-    "incremental": false
+    "incremental": false,
+    // For the URL class in youtubeId. It's built into browsers and Node, where this package runs.
+    "lib": ["ES2023", "DOM"]
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

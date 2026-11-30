@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { youtubeId } from './youtube.js';
+
 /**
  * A single word of the transcript, with the timings that came back from
  * ElevenLabs. `lineBreak` marks where the rendered video splits one on-screen
@@ -33,7 +35,12 @@ export const updateEpisodeSchema = createEpisodeSchema
   .partial()
   .extend({
     status: z.enum(['draft', 'published']).optional(),
-    youtubeUrl: z.string().url().max(255).optional(),
+    // Any URL isn't enough: the site needs a video ID from it to play the episode.
+    youtubeUrl: z
+      .string()
+      .max(255)
+      .refine((url) => youtubeId(url) !== null, 'must be a link to a YouTube video')
+      .optional(),
   })
   // An empty body would build an UPDATE with nothing to set.
   .refine((value) => Object.keys(value).length > 0, {
