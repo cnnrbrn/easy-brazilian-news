@@ -5,17 +5,29 @@ import { ResendEmailSender } from './resend-email-sender';
 
 export const EMAIL_SENDER = Symbol('EMAIL_SENDER');
 
-/** How a sign-in code reaches the user. */
+/** A message from the public feedback form. */
+export type Feedback = {
+  message: string;
+  email?: string;
+  page?: string;
+};
+
+/** How a sign-in code reaches the user, and feedback reaches the site's inbox. */
 export interface EmailSender {
   sendSignInCode(email: string, code: string): Promise<void>;
+  sendFeedback(to: string, feedback: Feedback): Promise<void>;
 }
 
-/** Prints the code instead of emailing it, so local sign-in works without an email account. */
+/** Prints emails instead of sending them, so local sign-in and feedback work without an email account. */
 export class LogEmailSender implements EmailSender {
   private readonly logger = new Logger('Email');
 
   async sendSignInCode(email: string, code: string): Promise<void> {
     this.logger.log(`Sign-in code for ${email}: ${code}`);
+  }
+
+  async sendFeedback(to: string, feedback: Feedback): Promise<void> {
+    this.logger.log(`Feedback for ${to}: ${JSON.stringify(feedback)}`);
   }
 }
 
