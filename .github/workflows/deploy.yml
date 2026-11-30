@@ -105,13 +105,16 @@ jobs:
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GHCR_USERNAME: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: IMAGE_TAG,APP_DIR,DATABASE_URL,ELEVENLABS_API_KEY,RENDER_TOKEN,BETTER_AUTH_SECRET,ADMIN_EMAILS,RESEND_API_KEY,GHCR_USERNAME,GHCR_TOKEN
+          envs: IMAGE_TAG,APP_DIR,DATABASE_URL,ELEVENLABS_API_KEY,RENDER_TOKEN,BETTER_AUTH_SECRET,ADMIN_EMAILS,RESEND_API_KEY,ANTHROPIC_API_KEY,OPENAI_API_KEY,DEEPSEEK_API_KEY,GHCR_USERNAME,GHCR_TOKEN
           script: |
             set -e
             cd "$APP_DIR"
@@ -131,6 +134,11 @@ jobs:
             RESEND_API_KEY='${RESEND_API_KEY}'
             EMAIL_FROM='Easy Brazilian News <login@easybraziliannews.com>'
             EOF
+
+            # Optional LLM keys. A secret that isn't set arrives empty, and the API refuses an empty key.
+            if [ -n "$ANTHROPIC_API_KEY" ]; then echo "ANTHROPIC_API_KEY='${ANTHROPIC_API_KEY}'" >> .env.production; fi
+            if [ -n "$OPENAI_API_KEY" ]; then echo "OPENAI_API_KEY='${OPENAI_API_KEY}'" >> .env.production; fi
+            if [ -n "$DEEPSEEK_API_KEY" ]; then echo "DEEPSEEK_API_KEY='${DEEPSEEK_API_KEY}'" >> .env.production; fi
 
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
 

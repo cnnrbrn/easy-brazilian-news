@@ -1,9 +1,10 @@
 import type { CreateEpisodeInput } from '@ebn/contracts';
 import { Link } from '@tanstack/react-router';
-import type { SubmitEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
-import { RichTextEditor } from '@/components/rich-text-editor';
+import { CopyWriter } from '@/components/copy-writer';
+import { RichTextEditor, type RichTextEditorHandle } from '@/components/rich-text-editor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import {
@@ -17,9 +18,15 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { fieldErrors } from '@/lib/form-errors';
+import { textToParagraphs } from '@/lib/text-to-paragraphs';
+
+// Google cuts descriptions off around here; the database column is this long too.
+const META_DESCRIPTION_MAX = 160;
 
 type EpisodeFormProps = {
   defaultValues?: CreateEpisodeInput;
+  // Only a saved episode has a script on the server for an LLM to write from.
+  episodeId?: number;
   // Audio and word timings were generated from this exact script.
   scriptLocked?: boolean;
   onSubmit: (input: CreateEpisodeInput) => void;
@@ -32,6 +39,7 @@ type EpisodeFormProps = {
 
 export function EpisodeForm({
   defaultValues,
+  episodeId,
   scriptLocked = false,
   onSubmit,
   error,
@@ -39,6 +47,32 @@ export function EpisodeForm({
   submitLabel,
   pendingLabel,
 }: EpisodeFormProps) {
+  const summaryRef = useRef<RichTextEditorHandle>(null);
+  const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
+  const [metaDescriptionLength, setMetaDescriptionLength] = useState(
+    defaultValues?.metaDescription?.length ?? 0,
+  );
+
+  function summaryHasText() {
+    const isEmpty = summaryRef.current?.isEmpty() ?? true;
+    return !isEmpty;
+  }
+
+  function metaDescriptionHasText() {
+    return (metaDescriptionRef.current?.value ?? '') !== '';
+  }
+
+  // Fills the field only; nothing is saved until Save changes.
+  function fillSummary(text: string) {
+    summaryRef.current?.setContent(textToParagraphs(text));
+  }
+
+  function fillMetaDescription(text: string) {
+    if (metaDescriptionRef.current) metaDescriptionRef.current.value = text;
+    // Setting the value in code fires no change event, so the count is updated here.
+    setMetaDescriptionLength(text.length);
+  }
+
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -139,6 +173,7 @@ export function EpisodeForm({
               {/* Not a label: the editor is a contenteditable div, which a label can't point at. */}
               <FieldTitle id="summary-label">Summary</FieldTitle>
               <RichTextEditor
+                ref={summaryRef}
                 name="summary"
                 labelId="summary-label"
                 defaultValue={defaultValues?.summary}
@@ -150,17 +185,28 @@ export function EpisodeForm({
               <FieldDescription id="summary-hint">
                 In English. Shown next to the video.
               </FieldDescription>
+              {episodeId !== undefined && (
+                <CopyWriter
+                  episodeId={episodeId}
+                  field="summary"
+                  label="Summary"
+                  hasText={summaryHasText}
+                  onWritten={fillSummary}
+                />
+              )}
               <FieldError id="summary-error" errors={summaryErrors} />
             </Field>
 
             <Field data-invalid={metaDescriptionErrors.length > 0 || undefined}>
               <FieldLabel htmlFor="metaDescription">Meta description</FieldLabel>
               <Textarea
+                ref={metaDescriptionRef}
                 id="metaDescription"
                 name="metaDescription"
                 rows={3}
-                maxLength={160}
+                maxLength={META_DESCRIPTION_MAX}
                 defaultValue={defaultValues?.metaDescription}
+                onChange={(event) => setMetaDescriptionLength(event.target.value.length)}
                 aria-invalid={metaDescriptionErrors.length > 0 || undefined}
                 aria-describedby={
                   metaDescriptionErrors.length > 0
@@ -169,8 +215,20 @@ export function EpisodeForm({
                 }
               />
               <FieldDescription id="metaDescription-hint">
-                In English, for search results. Up to 160 characters.
+                In English, for search results.{' '}
+                <strong>
+                  {metaDescriptionLength}/{META_DESCRIPTION_MAX}
+                </strong>
               </FieldDescription>
+              {episodeId !== undefined && (
+                <CopyWriter
+                  episodeId={episodeId}
+                  field="metaDescription"
+                  label="Meta description"
+                  hasText={metaDescriptionHasText}
+                  onWritten={fillMetaDescription}
+                />
+              )}
               <FieldError id="metaDescription-error" errors={metaDescriptionErrors} />
             </Field>
 

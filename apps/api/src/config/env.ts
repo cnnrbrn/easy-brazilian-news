@@ -40,6 +40,10 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().min(1).optional(),
   // e.g. "Easy Brazilian News <login@easybraziliannews.com>"
   EMAIL_FROM: z.string().min(1).optional(),
+  // Optional: a provider without a key isn't offered in the admin.
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  OPENAI_API_KEY: z.string().min(1).optional(),
+  DEEPSEEK_API_KEY: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
