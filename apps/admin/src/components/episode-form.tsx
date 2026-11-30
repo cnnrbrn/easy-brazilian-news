@@ -3,9 +3,17 @@ import { Link } from '@tanstack/react-router';
 import type { SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
+import { RichTextEditor } from '@/components/rich-text-editor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { fieldErrors } from '@/lib/form-errors';
@@ -39,6 +47,7 @@ export function EpisodeForm({
       date: String(form.get('date')),
       title: String(form.get('title')),
       script: String(form.get('script')),
+      summary: String(form.get('summary')),
       metaDescription: String(form.get('metaDescription')),
     });
   }
@@ -46,6 +55,7 @@ export function EpisodeForm({
   const dateErrors = fieldErrors(error, 'date');
   const titleErrors = fieldErrors(error, 'title');
   const scriptErrors = fieldErrors(error, 'script');
+  const summaryErrors = fieldErrors(error, 'summary');
   const metaDescriptionErrors = fieldErrors(error, 'metaDescription');
   const scriptDescribedBy = [
     scriptLocked ? 'script-lock' : 'script-hint',
@@ -123,6 +133,24 @@ export function EpisodeForm({
                 </FieldDescription>
               )}
               <FieldError id="script-error" errors={scriptErrors} />
+            </Field>
+
+            <Field data-invalid={summaryErrors.length > 0 || undefined}>
+              {/* Not a label: the editor is a contenteditable div, which a label can't point at. */}
+              <FieldTitle id="summary-label">Summary</FieldTitle>
+              <RichTextEditor
+                name="summary"
+                labelId="summary-label"
+                defaultValue={defaultValues?.summary}
+                invalid={summaryErrors.length > 0}
+                describedBy={
+                  summaryErrors.length > 0 ? 'summary-hint summary-error' : 'summary-hint'
+                }
+              />
+              <FieldDescription id="summary-hint">
+                In English. Shown next to the video.
+              </FieldDescription>
+              <FieldError id="summary-error" errors={summaryErrors} />
             </Field>
 
             <Field data-invalid={metaDescriptionErrors.length > 0 || undefined}>

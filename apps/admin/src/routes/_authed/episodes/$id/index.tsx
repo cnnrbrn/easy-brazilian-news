@@ -98,6 +98,7 @@ function EditEpisodePage() {
           date: episode.date,
           title: episode.title,
           script: episode.script,
+          summary: episode.summary ?? '',
           metaDescription: episode.metaDescription ?? '',
         }}
         scriptLocked={episode.hasAudio}

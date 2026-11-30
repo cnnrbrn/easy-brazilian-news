@@ -59,6 +59,7 @@ describe('/episodes/new', () => {
           date: '2026-10-02',
           title: 'Chuva forte em São Paulo',
           script: 'Choveu muito em São Paulo hoje.',
+          summary: '',
           metaDescription: 'News in easy Portuguese.',
         }),
       }),
