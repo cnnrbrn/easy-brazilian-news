@@ -97,20 +97,20 @@ describe('/episodes/$id/line-breaks', () => {
     expect(word).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('shows the Save button only while the breaks differ from the saved ones', async () => {
+  it('turns Save on only while the breaks differ from the saved ones', async () => {
     stubFetch();
     renderRoute('/episodes/1/line-breaks');
     const user = userEvent.setup();
 
     const word = await screen.findByRole('button', { name: 'muito' });
-    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
 
     await user.click(word);
-    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 
-    // Toggling back to the saved state hides it, which a stored flag would not.
+    // Toggling back to the saved state turns it off, which a stored flag would not.
     await user.click(word);
-    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
   it('warns about a long block until a line break splits it', async () => {
@@ -135,7 +135,7 @@ describe('/episodes/$id/line-breaks', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     });
     expect(screen.getByRole('button', { name: 'muito' })).toHaveAttribute('aria-pressed', 'true');
     expect(fetchMock).toHaveBeenCalledWith(
