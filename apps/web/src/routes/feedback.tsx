@@ -4,7 +4,8 @@ import { pageHead } from '../lib/seo';
 
 // Empty until this page is built; it exists so the header and footer links work.
 export const Route = createFileRoute('/feedback')({
-  head: () => pageHead({ title: 'Send feedback | Easy Brazilian News', path: '/feedback' }),
+  head: () =>
+    pageHead({ title: 'Send feedback | Easy Brazilian News', path: '/feedback', noindex: true }),
   component: FeedbackPage,
 });
 

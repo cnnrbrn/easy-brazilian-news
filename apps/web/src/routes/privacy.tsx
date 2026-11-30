@@ -4,7 +4,7 @@ import { pageHead } from '../lib/seo';
 
 // Empty until this page is built; it exists so the header and footer links work.
 export const Route = createFileRoute('/privacy')({
-  head: () => pageHead({ title: 'Privacy | Easy Brazilian News', path: '/privacy' }),
+  head: () => pageHead({ title: 'Privacy | Easy Brazilian News', path: '/privacy', noindex: true }),
   component: PrivacyPage,
 });
 

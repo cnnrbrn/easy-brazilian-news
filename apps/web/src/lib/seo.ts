@@ -15,6 +15,8 @@ type PageHeadOptions = {
   // Without one, the root's site-wide description stays.
   description?: string | null;
   type?: 'website' | 'article';
+  // Keeps an empty page out of search results until it's built.
+  noindex?: boolean;
 };
 
 // The title, canonical and Open Graph tags for one page, so they always agree.
@@ -24,6 +26,7 @@ export function pageHead({
   shareTitle,
   description,
   type = 'website',
+  noindex = false,
 }: PageHeadOptions) {
   // Google and link previews both want an absolute URL.
   const url = `${SITE_URL}${path}`;
@@ -38,6 +41,12 @@ export function pageHead({
   if (description) {
     meta.push({ name: 'description', content: description });
     meta.push({ property: 'og:description', content: description });
+  }
+
+  if (noindex) {
+    meta.push({ name: 'robots', content: 'noindex' });
+    // No canonical: it asks Google to index this URL, which contradicts noindex.
+    return { meta, links: [] };
   }
 
   // <link> tags aren't de-duplicated like <meta> tags, so only pages add a canonical, never the root.
