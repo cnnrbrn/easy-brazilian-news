@@ -1,4 +1,7 @@
 import { coverColourFor, type CoverColour, type PublicEpisode } from '@ebn/contracts';
+import { useState } from 'react';
+
+import { youtubeId } from '../lib/youtube-id';
 
 // Whole class names written out, so Tailwind finds them in the source.
 const coverClassNames: Record<CoverColour, string> = {
@@ -22,6 +25,28 @@ type EpisodeCoverProps = {
 };
 
 export function EpisodeCover({ episode, size }: EpisodeCoverProps) {
+  const [thumbnailFailed, setThumbnailFailed] = useState(false);
+  const videoId = episode.youtubeUrl ? youtubeId(episode.youtubeUrl) : null;
+
+  // The YouTube thumbnail, through our own domain (ADR 0008). The cover below is the fallback.
+  if (videoId && !thumbnailFailed) {
+    return (
+      <img
+        src={`/youtube-thumbnail/${videoId}.jpg`}
+        // The episode title is in the text next to every cover, so the image adds nothing to read.
+        alt=""
+        width={1280}
+        height={720}
+        className="aspect-video w-full rounded-md border border-cover-edge object-cover dark:border-transparent"
+        onError={() => setThumbnailFailed(true)}
+        // The server-rendered image can fail before React attaches onError, so check once on mount.
+        ref={(image) => {
+          if (image?.complete && image.naturalWidth === 0) setThumbnailFailed(true);
+        }}
+      />
+    );
+  }
+
   const isLarge = size === 'large';
   // Before the audio exists there are no title words, so it falls back to the episode title.
   const title = episode.storyTitles[0] ?? episode.title;
