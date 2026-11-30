@@ -1,7 +1,7 @@
 import { coverColourFor, type CoverColour, type PublicEpisode } from '@ebn/contracts';
 import { useState } from 'react';
 
-import { youtubeId } from '../lib/youtube-id';
+import { youtubeId, youtubeThumbnailPath } from '../lib/youtube-id';
 
 // Whole class names written out, so Tailwind finds them in the source.
 const coverClassNames: Record<CoverColour, string> = {
@@ -32,7 +32,7 @@ export function EpisodeCover({ episode, size }: EpisodeCoverProps) {
   if (videoId && !thumbnailFailed) {
     return (
       <img
-        src={`/youtube-thumbnail/${videoId}.jpg`}
+        src={youtubeThumbnailPath(videoId)}
         // The episode title is in the text next to every cover, so the image adds nothing to read.
         alt=""
         width={1280}

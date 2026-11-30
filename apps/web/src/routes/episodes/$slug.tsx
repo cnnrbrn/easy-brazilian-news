@@ -5,8 +5,9 @@ import { createServerFn } from '@tanstack/react-start';
 import { EpisodeVideo } from '../../components/episode-video';
 import { fetchFromApi } from '../../lib/api';
 import { formatDate, formatMinutes } from '../../lib/format';
-import { breadcrumbList, jsonLdTag, newsArticle, pageHead } from '../../lib/seo';
+import { breadcrumbList, jsonLdTag, newsArticle, pageHead, SITE_URL } from '../../lib/seo';
 import { toStories } from '../../lib/stories';
+import { youtubeId, youtubeThumbnailPath } from '../../lib/youtube-id';
 
 const fetchEpisode = createServerFn({ method: 'GET' })
   .validator((slug: string) => slug)
@@ -26,12 +27,17 @@ export const Route = createFileRoute('/episodes/$slug')({
     if (!loaderData) return {};
 
     const path = `/episodes/${params.slug}`;
+    const videoId = loaderData.youtubeUrl ? youtubeId(loaderData.youtubeUrl) : null;
+    // Absolute, on the live domain: link previews and Google fetch it from outside.
+    const image = videoId ? `${SITE_URL}${youtubeThumbnailPath(videoId)}` : null;
+
     const head = pageHead({
       title: `${loaderData.title} | Easy Brazilian News`,
       path,
       shareTitle: loaderData.title,
       description: loaderData.metaDescription,
       type: 'article',
+      image,
     });
 
     const article = newsArticle({
@@ -39,6 +45,7 @@ export const Route = createFileRoute('/episodes/$slug')({
       path,
       date: loaderData.date,
       description: loaderData.metaDescription,
+      image,
     });
     head.meta.push(jsonLdTag(article));
 

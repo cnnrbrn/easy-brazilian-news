@@ -1,3 +1,8 @@
+// Our own route for the video's YouTube thumbnail (ADR 0008), so visitors never load from YouTube.
+export function youtubeThumbnailPath(videoId: string): string {
+  return `/youtube-thumbnail/${videoId}.jpg`;
+}
+
 // The admin stores whatever link was pasted: watch?v=, youtu.be/ or /embed/.
 export function youtubeId(url: string): string | null {
   let parsed: URL;
