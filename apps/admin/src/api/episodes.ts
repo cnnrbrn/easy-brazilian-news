@@ -62,8 +62,10 @@ export async function updateEpisode(id: number, input: UpdateEpisodeInput): Prom
   return res.json() as Promise<EpisodeDetail>;
 }
 
-export async function generateAudio(id: number): Promise<EpisodeDetail> {
-  const res = await fetch(`/api/admin/episodes/${id}/audio`, { method: 'POST' });
+// replace: true reads the script again over existing audio, which clears the line breaks.
+export async function generateAudio(id: number, replace = false): Promise<EpisodeDetail> {
+  const query = replace ? '?replace=true' : '';
+  const res = await fetch(`/api/admin/episodes/${id}/audio${query}`, { method: 'POST' });
 
   if (!res.ok) throw await toApiError(res);
 
