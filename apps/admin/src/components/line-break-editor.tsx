@@ -48,7 +48,7 @@ export default function LineBreakEditor({ id, words }: { id: number; words: Word
   const saveMutation = useMutation({
     mutationFn: () => saveLineBreaks(id, { lineBreaks: Array.from(lineBreaks) }),
     onSuccess: (updated) => {
-      // The new words become `saved` above, so the Save button hides itself.
+      // The new words become `saved` above, so Save turns off again.
       queryClient.setQueryData(episodeQueryOptions(id).queryKey, updated);
     },
   });
@@ -65,27 +65,6 @@ export default function LineBreakEditor({ id, words }: { id: number; words: Word
 
   return (
     <>
-      {/* Fixed height so the words don't jump when the button appears. */}
-      <div className="mt-4 flex h-8 items-center gap-3">
-        {hasChanges && (
-          <>
-            <Button disabled={saveMutation.isPending} onClick={() => saveMutation.mutate()}>
-              {saveMutation.isPending ? 'Saving...' : 'Save'}
-            </Button>
-            <span className="text-sm text-muted-foreground">Unsaved changes</span>
-          </>
-        )}
-        {longBlocks > 0 && (
-          <span role="status" className="text-sm text-destructive">
-            Blocks too long for the screen: {longBlocks}. Add more line breaks.
-          </span>
-        )}
-      </div>
-      {saveMutation.isError && (
-        <p role="alert" className="mt-2 text-sm text-destructive">
-          {saveMutation.error.message}
-        </p>
-      )}
       <div className="mt-6 flex flex-wrap gap-x-1 gap-y-2 leading-relaxed">
         {/* Index keys are safe: the words are fixed once audio exists, so the list never reorders. */}
         {words.map((word, index) => (
@@ -98,6 +77,29 @@ export default function LineBreakEditor({ id, words }: { id: number; words: Word
             onToggle={toggle}
           />
         ))}
+      </div>
+
+      {/* Stuck to the bottom of the screen, so Save is in reach while clicking through a long script. */}
+      <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-3 border-t bg-background py-4">
+        <Button
+          disabled={!hasChanges || saveMutation.isPending}
+          onClick={() => saveMutation.mutate()}
+        >
+          {saveMutation.isPending ? 'Saving...' : 'Save'}
+        </Button>
+        <span className="text-sm text-muted-foreground">
+          {hasChanges ? 'Unsaved changes' : 'All changes saved'}
+        </span>
+        {longBlocks > 0 && (
+          <span role="status" className="text-sm text-destructive">
+            Blocks too long for the screen: {longBlocks}. Add more line breaks.
+          </span>
+        )}
+        {saveMutation.isError && (
+          <span role="alert" className="text-sm text-destructive">
+            {saveMutation.error.message}
+          </span>
+        )}
       </div>
     </>
   );
