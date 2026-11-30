@@ -72,6 +72,8 @@ export type EpisodeDetail = EpisodeListItem & {
   audioDurationSecs: number | null;
   words: Word[] | null;
   renderedAt: string | null;
+  // Whether a YouTube thumbnail has been picked. The image itself only goes to the renderer.
+  hasThumbnail: boolean;
 };
 
 // What the public site gets: published episodes only, without the script, words or audio.

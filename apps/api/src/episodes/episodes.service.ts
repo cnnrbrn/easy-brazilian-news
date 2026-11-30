@@ -40,6 +40,8 @@ const detailColumns = {
   audioDurationSecs: episodes.audioDurationSecs,
   words: episodes.words,
   renderedAt: episodes.renderedAt,
+  // A flag, not the image: the bytes only go to the renderer.
+  hasThumbnail: sql<boolean>`${episodes.thumbnailImage} is not null`,
 };
 
 // About 10 weeks of episodes at two a week.
