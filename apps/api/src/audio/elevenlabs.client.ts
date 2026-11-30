@@ -32,8 +32,16 @@ export class ElevenLabsClient {
         body: JSON.stringify({
           text,
           model_id: this.env.ELEVENLABS_MODEL_ID,
-          // Slower than normal speech (1.0) for learners. ElevenLabs allows 0.7 to 1.2.
-          voice_settings: { speed: 0.75 },
+          // All set here, so changing the voice's defaults in ElevenLabs can't change episodes.
+          // Chosen by ear in ElevenLabs with Eric, the Brazilian narrator voice.
+          voice_settings: {
+            // Just under normal (1.0): Eric already speaks slowly. ElevenLabs allows 0.7 to 1.2.
+            speed: 0.95,
+            // The same delivery every episode, since learners compare episodes.
+            stability: 1,
+            similarity_boost: 0.85,
+            style: 0,
+          },
         }),
         // A full episode takes a while to generate, but a hung request must not hold the API forever.
         signal: AbortSignal.timeout(120_000),
