@@ -46,6 +46,8 @@ export const episodes = pgTable(
     renderedAt: timestamp('rendered_at', { withTimezone: true }),
 
     youtubeUrl: varchar('youtube_url', { length: 255 }),
+    // PNG, read only by the renderer. See ADR 0007.
+    thumbnailImage: bytea('thumbnail_image'),
 
     summary: text('summary'),
     metaDescription: varchar('meta_description', { length: 160 }),
