@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The site's icon with the colours swapped, so the admin tab is easy to tell apart. -->
+  <!-- Yellow on a light tab bar is about 1.4:1, so the bubble gets a navy outline. -->
+  <path d="M8 4 H24 A5 5 0 0 1 29 9 V18 A5 5 0 0 1 24 23 H14 L6.5 28.5 L8.5 23 H8 A5 5 0 0 1 3 18 V9 A5 5 0 0 1 8 4 Z" fill="#FFD23F" stroke="#10214A" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M3 14.6 Q15 6.6 29 10.4 V13.8 Q15 10 3 18 Z" fill="#10214A"/>
+</svg>
