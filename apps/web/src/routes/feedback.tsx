@@ -1,13 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { canonicalLink } from '../lib/seo';
+import { pageHead } from '../lib/seo';
 
 // Empty until this page is built; it exists so the header and footer links work.
 export const Route = createFileRoute('/feedback')({
-  head: () => ({
-    meta: [{ title: 'Send feedback | Easy Brazilian News' }],
-    links: [canonicalLink('/feedback')],
-  }),
+  head: () => pageHead({ title: 'Send feedback | Easy Brazilian News', path: '/feedback' }),
   component: FeedbackPage,
 });
 

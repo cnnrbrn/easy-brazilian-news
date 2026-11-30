@@ -1,13 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { canonicalLink } from '../lib/seo';
+import { pageHead } from '../lib/seo';
 
 // Empty until this page is built; it exists so the header and footer links work.
 export const Route = createFileRoute('/privacy')({
-  head: () => ({
-    meta: [{ title: 'Privacy | Easy Brazilian News' }],
-    links: [canonicalLink('/privacy')],
-  }),
+  head: () => pageHead({ title: 'Privacy | Easy Brazilian News', path: '/privacy' }),
   component: PrivacyPage,
 });
 

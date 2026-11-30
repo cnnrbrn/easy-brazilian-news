@@ -5,7 +5,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { EpisodeCover } from '../components/episode-cover';
 import { fetchFromApi } from '../lib/api';
 import { formatDate, formatMinutes } from '../lib/format';
-import { canonicalLink } from '../lib/seo';
+import { pageHead } from '../lib/seo';
 
 // Always runs on the server, so the API's address never reaches the browser.
 const fetchEpisodes = createServerFn({ method: 'GET' }).handler(async () => {
@@ -19,11 +19,9 @@ const fetchEpisodes = createServerFn({ method: 'GET' }).handler(async () => {
 
 export const Route = createFileRoute('/')({
   loader: () => fetchEpisodes(),
-  head: () => ({
-    // 53 characters; Google cuts titles at about 60.
-    meta: [{ title: 'Easy Brazilian News: slow Portuguese news from Brazil' }],
-    links: [canonicalLink('/')],
-  }),
+  // 53 characters; Google cuts titles at about 60.
+  head: () =>
+    pageHead({ title: 'Easy Brazilian News: slow Portuguese news from Brazil', path: '/' }),
   component: HomeRoute,
 });
 

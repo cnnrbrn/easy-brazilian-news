@@ -5,7 +5,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { EpisodeVideo } from '../../components/episode-video';
 import { fetchFromApi } from '../../lib/api';
 import { formatDate, formatMinutes } from '../../lib/format';
-import { canonicalLink } from '../../lib/seo';
+import { pageHead } from '../../lib/seo';
 import { toStories } from '../../lib/stories';
 
 const fetchEpisode = createServerFn({ method: 'GET' })
@@ -25,14 +25,13 @@ export const Route = createFileRoute('/episodes/$slug')({
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
 
-    const title = { title: `${loaderData.title} | Easy Brazilian News` };
-    const description = loaderData.metaDescription;
-
-    return {
-      // Without a description of its own, the page keeps the site-wide one from the root.
-      meta: description ? [title, { name: 'description', content: description }] : [title],
-      links: [canonicalLink(`/episodes/${params.slug}`)],
-    };
+    return pageHead({
+      title: `${loaderData.title} | Easy Brazilian News`,
+      path: `/episodes/${params.slug}`,
+      shareTitle: loaderData.title,
+      description: loaderData.metaDescription,
+      type: 'article',
+    });
   },
   component: EpisodeRoute,
 });

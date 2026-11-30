@@ -1,3 +1,5 @@
+import type { AnyRouteMatch } from '@tanstack/react-router';
+
 // The live address, also in dev: a canonical link always names the real page.
 export const SITE_URL = 'https://easybraziliannews.com';
 
@@ -5,7 +7,39 @@ export const SITE_URL = 'https://easybraziliannews.com';
 export const SITE_DESCRIPTION =
   'Short news stories from Brazil, read slowly in easy Brazilian Portuguese, with a transcript to follow along.';
 
-// Google wants an absolute URL. Links aren't de-duplicated like meta, so each page adds one.
-export function canonicalLink(path: string) {
-  return { rel: 'canonical', href: `${SITE_URL}${path}` };
+type PageHeadOptions = {
+  title: string;
+  path: string;
+  // For link previews, which show the site name next to it. Defaults to the title.
+  shareTitle?: string;
+  // Without one, the root's site-wide description stays.
+  description?: string | null;
+  type?: 'website' | 'article';
+};
+
+// The title, canonical and Open Graph tags for one page, so they always agree.
+export function pageHead({
+  title,
+  path,
+  shareTitle,
+  description,
+  type = 'website',
+}: PageHeadOptions) {
+  // Google and link previews both want an absolute URL.
+  const url = `${SITE_URL}${path}`;
+
+  const meta: NonNullable<AnyRouteMatch['meta']> = [
+    { title },
+    { property: 'og:title', content: shareTitle ?? title },
+    { property: 'og:type', content: type },
+    { property: 'og:url', content: url },
+  ];
+
+  if (description) {
+    meta.push({ name: 'description', content: description });
+    meta.push({ property: 'og:description', content: description });
+  }
+
+  // <link> tags aren't de-duplicated like <meta> tags, so only pages add a canonical, never the root.
+  return { meta, links: [{ rel: 'canonical', href: url }] };
 }

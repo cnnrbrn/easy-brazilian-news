@@ -6,7 +6,7 @@ import { coverColour, tagDate } from '../../components/episode-cover';
 import { fetchFromApi } from '../../lib/api';
 import { groupByMonth } from '../../lib/group-by-month';
 import { pageNumbers } from '../../lib/page-numbers';
-import { canonicalLink } from '../../lib/seo';
+import { pageHead } from '../../lib/seo';
 
 const fetchEpisodePage = createServerFn({ method: 'GET' })
   .validator((page: number) => page)
@@ -37,10 +37,7 @@ export const Route = createFileRoute('/episodes/')({
     // Each page names itself: pointing page 2 at page 1 would hide its episodes from Google.
     const path = page > 1 ? `/episodes?page=${page}` : '/episodes';
 
-    return {
-      meta: [{ title: 'All episodes | Easy Brazilian News' }],
-      links: [canonicalLink(path)],
-    };
+    return pageHead({ title: 'All episodes | Easy Brazilian News', path });
   },
   component: AllEpisodesRoute,
 });

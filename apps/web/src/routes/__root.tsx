@@ -24,6 +24,8 @@ export const Route = createRootRoute({
       { title: 'Easy Brazilian News' },
       // A page's own description replaces this one: the deepest route's meta wins per name.
       { name: 'description', content: SITE_DESCRIPTION },
+      { property: 'og:description', content: SITE_DESCRIPTION },
+      { property: 'og:site_name', content: 'Easy Brazilian News' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
