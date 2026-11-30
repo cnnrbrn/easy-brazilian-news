@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   Put,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -55,6 +56,12 @@ export class EpisodesController {
   @Post(':id/audio')
   generateAudio(@Param('id', ParseIntPipe) id: number) {
     return this.episodes.generateAudio(id);
+  }
+
+  @Get(':id/audio')
+  async audio(@Param('id', ParseIntPipe) id: number) {
+    const mp3 = await this.episodes.findAudio(id);
+    return new StreamableFile(mp3, { type: 'audio/mpeg' });
   }
 
   @Put(':id/line-breaks')
