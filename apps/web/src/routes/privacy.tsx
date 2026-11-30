@@ -9,12 +9,12 @@ export const Route = createFileRoute('/privacy')({
       title: 'Privacy | Easy Brazilian News',
       path: '/privacy',
       description:
-        'Easy Brazilian News has no ads, no analytics and no tracking. What stays in your browser, and how the videos work.',
+        'Easy Brazilian News has no ads and sets no cookies. How visits are counted, what stays in your browser, and how the videos work.',
     }),
   component: PrivacyPage,
 });
 
-// Update when learner accounts or analytics arrive: the page promises it changes first.
+// Update when learner accounts arrive: the page promises it changes first.
 function PrivacyPage() {
   return (
     <TextPage
@@ -23,8 +23,8 @@ function PrivacyPage() {
         <>
           <p className="mb-3 text-sm/sm">Last updated 30 November 2026</p>
           <p>
-            Easy Brazilian News doesn&apos;t track you. There are no ads, no analytics and no
-            accounts for learners.
+            Easy Brazilian News has no ads and sets no cookies. It counts visits without knowing who
+            you are, and there are no accounts for learners.
           </p>
         </>
       }
@@ -33,6 +33,19 @@ function PrivacyPage() {
         <p>
           If you switch between light and dark mode, your choice is saved in your browser so the
           site remembers it. It never leaves your device.
+        </p>
+      </TextSection>
+
+      <TextSection heading="Visit counts">
+        <p>
+          The site counts visits with Umami, which sets no cookies and doesn&apos;t store your IP
+          address. It records which pages are read, the site you came from, and your country,
+          browser and type of device, without building a profile of you. Umami runs it on their
+          servers, under{' '}
+          <a href="https://umami.is/privacy" className={textLinkClassName}>
+            Umami&apos;s privacy policy
+          </a>
+          .
         </p>
       </TextSection>
 
