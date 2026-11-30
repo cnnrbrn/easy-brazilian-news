@@ -5,12 +5,21 @@ import { ConfigModule } from './config/config.module';
 import { CopyModule } from './copy/copy.module';
 import { DrizzleModule } from './db/drizzle.module';
 import { EpisodesModule } from './episodes/episodes.module';
+import { FeedbackModule } from './feedback/feedback.module';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
 import { RenderModule } from './render/render.module';
 
 @Module({
-  imports: [ConfigModule, DrizzleModule, AuthModule, EpisodesModule, RenderModule, CopyModule],
+  imports: [
+    ConfigModule,
+    DrizzleModule,
+    AuthModule,
+    EpisodesModule,
+    RenderModule,
+    CopyModule,
+    FeedbackModule,
+  ],
   controllers: [HealthController],
   providers: [HealthService],
 })
