@@ -7,6 +7,39 @@ export const SITE_URL = 'https://easybraziliannews.com';
 export const SITE_DESCRIPTION =
   'Short news stories from Brazil, read slowly in easy Brazilian Portuguese, with a transcript to follow along.';
 
+type MetaTag = NonNullable<AnyRouteMatch['meta']>[number];
+
+// The router writes this as an escaped <script type="application/ld+json"> tag. React's <meta>
+// type doesn't list the key the router looks for, so the cast is needed.
+export function jsonLdTag(data: Record<string, unknown>) {
+  return { 'script:ld+json': data } as MetaTag;
+}
+
+const organisation = { '@type': 'Organization', name: 'Easy Brazilian News', url: SITE_URL };
+
+type NewsArticleOptions = {
+  headline: string;
+  path: string;
+  date: string;
+  description: string | null;
+};
+
+// schema.org structured data, so Google reads the headline, date and language instead of guessing.
+export function newsArticle({ headline, path, date, description }: NewsArticleOptions) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline,
+    // undefined, not null, so JSON.stringify leaves the key out.
+    description: description ?? undefined,
+    datePublished: date,
+    inLanguage: 'pt-BR',
+    url: `${SITE_URL}${path}`,
+    author: organisation,
+    publisher: organisation,
+  };
+}
+
 type PageHeadOptions = {
   title: string;
   path: string;
