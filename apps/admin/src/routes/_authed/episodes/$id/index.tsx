@@ -148,7 +148,8 @@ function EditEpisodePage() {
       <ThumbnailCard
         episodeId={id}
         hasThumbnail={episode.hasThumbnail}
-        // Refetches the episode, so the card's description says a thumbnail is saved.
+        savedVersion={episode.updatedAt}
+        // Refetches the episode: hasThumbnail turns true and updatedAt changes, which reloads the image.
         onSaved={() =>
           queryClient.invalidateQueries({ queryKey: episodeQueryOptions(id).queryKey })
         }

@@ -33,11 +33,18 @@ function errorText(error: unknown): string | undefined {
 type ThumbnailCardProps = {
   episodeId: number;
   hasThumbnail: boolean;
+  // The episode's updatedAt. Saving changes it, so the image URL changes and the browser reloads it.
+  savedVersion: string;
   onSaved: () => void;
 };
 
 // Asks OpenAI for three thumbnails from an English headline, and saves the one the admin picks.
-export function ThumbnailCard({ episodeId, hasThumbnail, onSaved }: ThumbnailCardProps) {
+export function ThumbnailCard({
+  episodeId,
+  hasThumbnail,
+  savedVersion,
+  onSaved,
+}: ThumbnailCardProps) {
   const saveMutation = useMutation({
     mutationFn: ({ base64 }: { index: number; base64: string }) => saveThumbnail(episodeId, base64),
     onSuccess: onSaved,
@@ -70,6 +77,17 @@ export function ThumbnailCard({ episodeId, hasThumbnail, onSaved }: ThumbnailCar
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
+        {hasThumbnail && (
+          <figure className="flex flex-col gap-2 sm:w-1/3">
+            <img
+              src={`/api/admin/episodes/${episodeId}/thumbnail?v=${encodeURIComponent(savedVersion)}`}
+              alt="The saved thumbnail"
+              className="aspect-video w-full rounded-md border"
+            />
+            <figcaption className="text-sm text-muted-foreground">Current thumbnail</figcaption>
+          </figure>
+        )}
+
         <form onSubmit={handleSubmit} className="flex items-end gap-3">
           <Field className="flex-1">
             <FieldLabel htmlFor="headline">Headline</FieldLabel>
