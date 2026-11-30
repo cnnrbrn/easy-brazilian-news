@@ -19,10 +19,18 @@ export function thumbnailDate(isoDate: string): string {
   return `${day} ${MONTHS[month - 1]}`;
 }
 
+// One per candidate, so the admin picks between different ideas, not three takes on one.
+export const THUMBNAIL_SUBJECTS = [
+  'the place or building where the story happens',
+  'one object that belongs to the story',
+  'one person doing something specific to the story',
+];
+
 export function thumbnailPrompt(input: {
   title: string;
   date: string;
   colour: CoverColour;
+  subject: string;
 }): string {
   const headline = input.title.toUpperCase();
   const date = thumbnailDate(input.date);
@@ -32,7 +40,9 @@ export function thumbnailPrompt(input: {
     `Background: one flat colour, ${COVER_COLOURS[input.colour]}, with no gradient, texture or border.`,
     `Top left: the headline "${headline}", spelt exactly like that, in large bold condensed sans-serif capitals like Barlow Condensed Bold, in navy ${NAVY}. Left-aligned, two or three lines, no wider than half the image.`,
     `Bottom left: a navy rounded rectangle with "${date}" in white bold condensed capitals.`,
-    `Right half: one simple line drawing of the headline's subject. Navy lines only, relatively thick and even and easy to distinguish, with rounded ends. No shading, hatching, fills or other colours.`,
+    `Right side: one understated editorial line illustration of ${input.subject}, drawn with few clean navy ink lines of slightly varying weight, bold enough to read at small sizes. Grown-up, like a newspaper spot illustration, not an icon. No hatching, cross-hatching, texture, shading, fills, background scenery or other colours.`,
+    'The illustration sits inside the right third of the image with clear space all round, and does not touch the edges.',
+    'Any people are adults with realistic proportions and calm expressions. No icons, symbols, tick marks, emoji-style faces or cartoon expressions.',
     'Keep the bottom-right corner empty, because YouTube shows the video length there.',
     'No other text, logos or borders.',
   ].join('\n');

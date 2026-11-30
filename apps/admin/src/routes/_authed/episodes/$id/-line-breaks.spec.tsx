@@ -26,6 +26,7 @@ const episode: EpisodeDetail = {
     { text: 'hoje.', start: 1, end: 1.5, lineBreak: true },
   ],
   renderedAt: null,
+  hasThumbnail: false,
 };
 
 // What the server returns after saving a break on "muito".

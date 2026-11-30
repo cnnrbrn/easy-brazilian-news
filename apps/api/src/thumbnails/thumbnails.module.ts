@@ -6,6 +6,7 @@ import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
 import type { ImageGenerator } from './image-generator';
 import { OpenAiImageGenerator } from './openai-image-generator';
+import { loadThumbnailExamples } from './thumbnail-examples';
 import { ThumbnailsController } from './thumbnails.controller';
 import { IMAGE_GENERATOR, ThumbnailsService } from './thumbnails.service';
 
@@ -20,7 +21,10 @@ import { IMAGE_GENERATOR, ThumbnailsService } from './thumbnails.service';
       inject: [ENV],
       useFactory: (env: Env): ImageGenerator | null =>
         env.OPENAI_API_KEY
-          ? new OpenAiImageGenerator(new OpenAI({ apiKey: env.OPENAI_API_KEY }))
+          ? new OpenAiImageGenerator(
+              new OpenAI({ apiKey: env.OPENAI_API_KEY }),
+              loadThumbnailExamples(),
+            )
           : null,
     },
   ],

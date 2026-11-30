@@ -22,6 +22,7 @@ const episode: EpisodeDetail = {
   audioDurationSecs: null,
   words: null,
   renderedAt: null,
+  hasThumbnail: false,
 };
 
 // Episode 1 loads as `current`; PATCH succeeds and echoes the change; POST audio answers `audioStatus`;
