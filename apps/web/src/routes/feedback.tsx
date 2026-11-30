@@ -31,6 +31,12 @@ const sendFeedback = createServerFn({ method: 'POST' })
   });
 
 export const Route = createFileRoute('/feedback')({
+  // ?from=/episodes/... from the footer link. Anything that isn't a short site path is dropped.
+  validateSearch: (search): { from?: string } => {
+    const from = search.from;
+    if (typeof from === 'string' && from.startsWith('/') && from.length <= 500) return { from };
+    return {};
+  },
   head: () =>
     pageHead({
       title: 'Send feedback | Easy Brazilian News',
@@ -53,9 +59,12 @@ async function submitFeedback(_previous: FormState, formData: FormData): Promise
   const message = String(formData.get('message') ?? '');
   const email = String(formData.get('email') ?? '');
   const website = String(formData.get('website') ?? '');
+  const page = formData.get('page');
 
   try {
-    const status = await sendFeedback({ data: { message, email, website } });
+    const status = await sendFeedback({
+      data: { message, email, website, page: typeof page === 'string' ? page : undefined },
+    });
     return { status, message, email };
   } catch {
     return { status: 'failed', message, email };
@@ -66,6 +75,7 @@ const labelClassName = 'font-medium';
 const fieldClassName = 'rounded-md border border-field bg-bg px-3 py-2.5 text-base';
 
 function FeedbackPage() {
+  const { from } = Route.useSearch();
   const [state, formAction, isPending] = useActionState(submitFeedback, initialState);
 
   if (state.status === 'sent') {
@@ -115,6 +125,8 @@ function FeedbackPage() {
             Only if you&apos;d like a reply.
           </p>
         </div>
+
+        {from && <input type="hidden" name="page" value={from} />}
 
         {/* Honeypot: off screen and out of the tab order, so only bots fill it in. */}
         <div aria-hidden className="absolute -left-[9999px]">
