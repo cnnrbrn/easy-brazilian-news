@@ -41,7 +41,7 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
           Brazilian news in slow, clear Portuguese
         </h1>
         <p className="text-lg/[28px] text-muted max-md:text-base">
-          Short news stories from Brazil, with a transcript you can click for translations.
+          Short news stories from Brazil, with an English summary and the full transcript.
         </p>
       </section>
 

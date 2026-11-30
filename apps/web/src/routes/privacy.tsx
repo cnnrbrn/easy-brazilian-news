@@ -1,19 +1,72 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { TextPage, TextSection, textLinkClassName } from '../components/text-page';
 import { pageHead } from '../lib/seo';
 
-// Empty until this page is built; it exists so the header and footer links work.
 export const Route = createFileRoute('/privacy')({
-  head: () => pageHead({ title: 'Privacy | Easy Brazilian News', path: '/privacy', noindex: true }),
+  head: () =>
+    pageHead({
+      title: 'Privacy | Easy Brazilian News',
+      path: '/privacy',
+      description:
+        'Easy Brazilian News has no ads, no analytics and no tracking. What stays in your browser, and how the videos work.',
+    }),
   component: PrivacyPage,
 });
 
+// Update when learner accounts or analytics arrive: the page promises it changes first.
 function PrivacyPage() {
   return (
-    <main className="page-width pt-xl pb-lg md:pt-14 md:pb-xl">
-      <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
-        Privacy
-      </h1>
-    </main>
+    <TextPage
+      title="Privacy"
+      intro={
+        <>
+          <p className="mb-3 text-sm/sm">Last updated 30 November 2026</p>
+          <p>
+            Easy Brazilian News doesn&apos;t track you. There are no ads, no analytics and no
+            accounts for learners.
+          </p>
+        </>
+      }
+    >
+      <TextSection heading="What stays in your browser">
+        <p>
+          If you switch between light and dark mode, your choice is saved in your browser so the
+          site remembers it. It never leaves your device.
+        </p>
+      </TextSection>
+
+      <TextSection heading="Videos">
+        <p>
+          Episodes play through YouTube, in its privacy-enhanced mode. Nothing loads from YouTube
+          until you press Play. After that, YouTube sees your IP address and{' '}
+          <a href="https://policies.google.com/privacy" className={textLinkClassName}>
+            Google&apos;s privacy policy
+          </a>{' '}
+          applies.
+        </p>
+      </TextSection>
+
+      <TextSection heading="The server">
+        <p>
+          The site runs on a server in the United States, at Amazon Web Services. It doesn&apos;t
+          keep logs of who visits.
+        </p>
+      </TextSection>
+
+      <TextSection heading="Changes">
+        <p>If this changes, for example when accounts arrive, this page will be updated first.</p>
+      </TextSection>
+
+      <TextSection heading="Questions">
+        <p>
+          Email{' '}
+          <a href="mailto:hello@easybraziliannews.com" className={textLinkClassName}>
+            hello@easybraziliannews.com
+          </a>
+          .
+        </p>
+      </TextSection>
+    </TextPage>
   );
 }
