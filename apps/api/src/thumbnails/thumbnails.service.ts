@@ -69,6 +69,16 @@ export class ThumbnailsService {
     return { thumbnails: pngs.map((png) => png.toString('base64')) };
   }
 
+  async findImage(episodeId: number): Promise<Buffer> {
+    const [row] = await this.db
+      .select({ thumbnailImage: episodes.thumbnailImage })
+      .from(episodes)
+      .where(eq(episodes.id, episodeId));
+
+    if (!row?.thumbnailImage) throw new NotFoundException(`Episode ${episodeId} has no thumbnail`);
+    return row.thumbnailImage;
+  }
+
   // The candidate the admin picked, sent back as raw PNG bytes.
   async save(episodeId: number, png: unknown): Promise<void> {
     // Without the image/png header the body parser leaves the body as an empty object.

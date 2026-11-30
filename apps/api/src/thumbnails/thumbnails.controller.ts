@@ -1,11 +1,13 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Param,
   ParseIntPipe,
   Post,
   Put,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import { generateThumbnailsSchema, type GenerateThumbnailsInput } from '@ebn/contracts';
@@ -27,6 +29,13 @@ export class ThumbnailsController {
     @Body(new ZodValidationPipe(generateThumbnailsSchema)) dto: GenerateThumbnailsInput,
   ) {
     return this.thumbnails.generate(id, dto);
+  }
+
+  // The saved thumbnail as an image, so the admin can show it in an <img>.
+  @Get('episodes/:id/thumbnail')
+  async image(@Param('id', ParseIntPipe) id: number) {
+    const png = await this.thumbnails.findImage(id);
+    return new StreamableFile(png, { type: 'image/png' });
   }
 
   // Raw PNG bytes, not JSON: base64 in JSON would be a third bigger and hit the JSON size limit.
