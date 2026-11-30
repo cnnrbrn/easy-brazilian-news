@@ -19,6 +19,23 @@ export function thumbnailDate(isoDate: string): string {
   return `${day} ${MONTHS[month - 1]}`;
 }
 
+// A story title is a line starting with "# ", as in the script editor.
+const TITLE_LINE = /^#\s+/;
+
+/**
+ * The first story in the script: its title line and everything up to the next title.
+ * A script with no titles is one story, so all of it is returned.
+ */
+export function mainStory(script: string): string {
+  const lines = script.split('\n');
+  const start = lines.findIndex((line) => TITLE_LINE.test(line));
+  if (start === -1) return script.trim();
+
+  const nextTitle = lines.findIndex((line, index) => index > start && TITLE_LINE.test(line));
+  const end = nextTitle === -1 ? lines.length : nextTitle;
+  return lines.slice(start, end).join('\n').trim();
+}
+
 // One per candidate, so the admin picks between different ideas, not three takes on one.
 export const THUMBNAIL_SUBJECTS = [
   'the place or building where the story happens',
@@ -31,6 +48,8 @@ export function thumbnailPrompt(input: {
   date: string;
   colour: CoverColour;
   subject: string;
+  // The main story's text, so the drawing is about this story, not just the headline's words.
+  story: string;
 }): string {
   const headline = input.title.toUpperCase();
   const date = thumbnailDate(input.date);
@@ -42,8 +61,11 @@ export function thumbnailPrompt(input: {
     `Bottom left: a navy rounded rectangle with "${date}" in white bold condensed capitals.`,
     `Right side: one understated editorial line illustration of ${input.subject}, drawn with few clean navy ink lines of slightly varying weight, bold enough to read at small sizes. Grown-up, like a newspaper spot illustration, not an icon. No hatching, cross-hatching, texture, shading, fills, background scenery or other colours.`,
     'The illustration sits inside the right third of the image with clear space all round, and does not touch the edges.',
+    'Draw something specific to this story that a reader would recognise, not a generic person showing an emotion.',
     'Any people are adults with realistic proportions and calm expressions. No icons, symbols, tick marks, emoji-style faces or cartoon expressions.',
     'Keep the bottom-right corner empty, because YouTube shows the video length there.',
     'No other text, logos or borders.',
+    // Last, and fenced, so it reads as material to draw from, not more instructions.
+    `The story, in Portuguese, for context only. None of its words go in the image:\n"""\n${input.story}\n"""`,
   ].join('\n');
 }

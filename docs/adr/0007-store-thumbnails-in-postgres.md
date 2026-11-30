@@ -9,8 +9,8 @@ Each episode gets one YouTube thumbnail: a 1280x720 PNG with a background colour
 the main story's title in English and the date. The admin generates three candidates with OpenAI's
 image API and picks one. One PNG is a few hundred KB, about two a week.
 
-Only the render CLI reads it, to upload with the video. Visitors see it on YouTube and on the site
-through YouTube, never from our API.
+Only the render CLI and the admin read it: the renderer to upload it with the video, the admin to
+show the saved one. Visitors see it on YouTube and on the site through YouTube, never from our API.
 
 ## Decision
 

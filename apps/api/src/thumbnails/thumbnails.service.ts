@@ -16,7 +16,7 @@ import { eq } from 'drizzle-orm';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
 import type { ImageGenerator } from './image-generator';
-import { THUMBNAIL_SUBJECTS, thumbnailPrompt } from './thumbnail-prompt';
+import { mainStory, THUMBNAIL_SUBJECTS, thumbnailPrompt } from './thumbnail-prompt';
 
 // Null when OPENAI_API_KEY isn't set.
 export const IMAGE_GENERATOR = Symbol('IMAGE_GENERATOR');
@@ -43,7 +43,7 @@ export class ThumbnailsService {
     if (!generator) throw new BadRequestException('OpenAI has no API key set');
 
     const [episode] = await this.db
-      .select({ date: episodes.date })
+      .select({ date: episodes.date, script: episodes.script })
       .from(episodes)
       .where(eq(episodes.id, episodeId));
 
@@ -51,9 +51,16 @@ export class ThumbnailsService {
 
     // From the date, so the thumbnail matches the episode's cover on the site.
     const colour = coverColourFor(episode.date);
+    const story = mainStory(episode.script);
     // One call per subject, side by side, so it takes no longer than one call.
     const requests = THUMBNAIL_SUBJECTS.map((subject) => {
-      const prompt = thumbnailPrompt({ title: headline, date: episode.date, colour, subject });
+      const prompt = thumbnailPrompt({
+        title: headline,
+        date: episode.date,
+        colour,
+        subject,
+        story,
+      });
       return generator.generate({ prompt, count: 1 });
     });
 
