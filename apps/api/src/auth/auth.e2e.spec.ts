@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../app.module';
 import { ENV } from '../config/config.module';
-import { loadEnv } from '../config/env';
+import { loadEnv, type Env } from '../config/env';
 import { configureApp } from '../configure-app';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes, users, verifications } from '../db/schema';
@@ -98,7 +98,7 @@ describe('auth setup', () => {
 });
 
 describe('sign in with an email code', () => {
-  const email = 'learner@example.com';
+  const email = 'admin@example.com';
 
   beforeEach(async () => {
     const db = app.get<Database>(DRIZZLE);
@@ -130,6 +130,15 @@ describe('sign in with an email code', () => {
     expect(stored?.value).not.toContain(code);
   });
 
+  it('sends no code to an email not on the allowlist, and answers the same', async () => {
+    await request(app.getHttpServer())
+      .post('/api/auth/email-otp/send-verification-otp')
+      .send({ email: 'stranger@example.com', type: 'sign-in' })
+      .expect(200);
+
+    expect(sentCodes.has('stranger@example.com')).toBe(false);
+  });
+
   it('rejects a wrong code and sets no session cookie', async () => {
     const code = await sendCode(email);
     const wrongCode = code === '000000' ? '111111' : '000000';
@@ -154,8 +163,12 @@ describe('admin guard', () => {
     await request(app.getHttpServer()).get('/api/admin/episodes').expect(401);
   });
 
-  it('403s for a signed-in learner', async () => {
-    const cookies = await signInAs('learner@example.com');
+  it('403s for a session whose email has left the allowlist', async () => {
+    // Signs in while on the list, then is removed, as when an admin is taken off ADMIN_EMAILS.
+    const env = app.get<Env>(ENV);
+    env.ADMIN_EMAILS.push('former@example.com');
+    const cookies = await signInAs('former@example.com');
+    env.ADMIN_EMAILS.pop();
 
     await request(app.getHttpServer())
       .get('/api/admin/episodes')
