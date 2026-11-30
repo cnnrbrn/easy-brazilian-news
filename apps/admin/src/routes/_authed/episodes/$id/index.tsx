@@ -10,6 +10,7 @@ import {
   updateEpisode,
 } from '@/api/episodes';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { EpisodeAudioPlayer } from '@/components/episode-audio-player';
 import { EpisodeForm } from '@/components/episode-form';
 import { PageHeader } from '@/components/page-header';
 import { PublishCard } from '@/components/publish-card';
@@ -136,6 +137,11 @@ function EditEpisodePage() {
             )}
           </CardAction>
         </CardHeader>
+        {episode.hasAudio && (
+          <CardContent>
+            <EpisodeAudioPlayer episodeId={id} version={episode.updatedAt} />
+          </CardContent>
+        )}
         {generateMutation.isError && (
           <CardContent>
             <p role="alert" className="text-sm text-destructive">
