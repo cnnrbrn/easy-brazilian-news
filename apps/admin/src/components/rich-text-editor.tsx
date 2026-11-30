@@ -1,9 +1,15 @@
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Bold, Italic, Link, List, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useImperativeHandle, useState, type Ref } from 'react';
 
 import { Button } from '@/components/ui/button';
+
+// For the form to put text in from outside, such as a summary an LLM wrote.
+export type RichTextEditorHandle = {
+  isEmpty: () => boolean;
+  setContent: (html: string) => void;
+};
 
 type RichTextEditorProps = {
   // The hidden input's name, so the HTML is in the form's FormData like any other field.
@@ -12,6 +18,7 @@ type RichTextEditorProps = {
   defaultValue?: string;
   invalid?: boolean;
   describedBy?: string;
+  ref?: Ref<RichTextEditorHandle>;
 };
 
 export function RichTextEditor({
@@ -20,6 +27,7 @@ export function RichTextEditor({
   defaultValue = '',
   invalid = false,
   describedBy,
+  ref,
 }: RichTextEditorProps) {
   const [html, setHtml] = useState(defaultValue);
 
@@ -53,6 +61,16 @@ export function RichTextEditor({
     },
     onUpdate: ({ editor }) => setHtml(editor.isEmpty ? '' : editor.getHTML()),
   });
+
+  // setContent fires onUpdate, so the hidden input follows.
+  useImperativeHandle(
+    ref,
+    () => ({
+      isEmpty: () => editor.isEmpty,
+      setContent: (html) => editor.commands.setContent(html),
+    }),
+    [editor],
+  );
 
   return (
     <div
