@@ -16,13 +16,10 @@ import { eq } from 'drizzle-orm';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
 import type { ImageGenerator } from './image-generator';
-import { thumbnailPrompt } from './thumbnail-prompt';
+import { THUMBNAIL_SUBJECTS, thumbnailPrompt } from './thumbnail-prompt';
 
 // Null when OPENAI_API_KEY isn't set.
 export const IMAGE_GENERATOR = Symbol('IMAGE_GENERATOR');
-
-// Candidates per click: enough to pick from, and each one costs money.
-const CANDIDATES = 3;
 
 // The first 8 bytes of every PNG file.
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -41,7 +38,9 @@ export class ThumbnailsService {
     episodeId: number,
     { headline }: GenerateThumbnailsInput,
   ): Promise<GeneratedThumbnails> {
-    if (!this.generator) throw new BadRequestException('OpenAI has no API key set');
+    // A local copy: TypeScript forgets the null check inside the callbacks below.
+    const generator = this.generator;
+    if (!generator) throw new BadRequestException('OpenAI has no API key set');
 
     const [episode] = await this.db
       .select({ date: episodes.date })
@@ -52,11 +51,16 @@ export class ThumbnailsService {
 
     // From the date, so the thumbnail matches the episode's cover on the site.
     const colour = coverColourFor(episode.date);
-    const prompt = thumbnailPrompt({ title: headline, date: episode.date, colour });
+    // One call per subject, side by side, so it takes no longer than one call.
+    const requests = THUMBNAIL_SUBJECTS.map((subject) => {
+      const prompt = thumbnailPrompt({ title: headline, date: episode.date, colour, subject });
+      return generator.generate({ prompt, count: 1 });
+    });
 
     let pngs: Buffer[];
     try {
-      pngs = await this.generator.generate({ prompt, count: CANDIDATES });
+      const results = await Promise.all(requests);
+      pngs = results.flat();
     } catch (error) {
       this.logger.error('OpenAI failed to draw the thumbnails', error);
       throw new BadGatewayException("OpenAI couldn't draw them. Try again.");

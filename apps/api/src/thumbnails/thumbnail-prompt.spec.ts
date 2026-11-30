@@ -15,6 +15,7 @@ describe('thumbnailPrompt', () => {
       title: 'Landslides in Petrópolis',
       date: '2026-11-18',
       colour: 'coral',
+      subject: 'one object that belongs to the story',
     });
 
     expect(prompt).toContain('"LANDSLIDES IN PETRÓPOLIS"');
