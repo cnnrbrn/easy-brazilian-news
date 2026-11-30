@@ -74,7 +74,13 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
             <h2 className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase">
               Summary
             </h2>
-            {episode.summary && <p className="text-base/base">{episode.summary}</p>}
+            {episode.summary && (
+              <div
+                className="text-base/base [&_a]:text-link [&_a]:underline [&>*+*]:mt-3 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-lg"
+                // Safe as HTML: the API cleans it before saving.
+                dangerouslySetInnerHTML={{ __html: episode.summary }}
+              />
+            )}
             {episode.storyTitles.length > 0 && (
               <ol className="flex flex-col gap-sm pt-xs">
                 {episode.storyTitles.map((storyTitle, index) => (

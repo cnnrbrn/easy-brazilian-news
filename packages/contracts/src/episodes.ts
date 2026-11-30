@@ -21,7 +21,7 @@ export const createEpisodeSchema = z
     date: z.string().date('must be a real YYYY-MM-DD date'),
     title: z.string().trim().min(1).max(200),
     script: z.string().trim().min(1),
-    summary: z.string().trim().min(1).optional(),
+    summary: z.string().trim().optional(), // HTML, cleaned by the API. Empty clears it.
     metaDescription: z.string().trim().max(160).optional(), // varchar(160)
   })
   .strict();

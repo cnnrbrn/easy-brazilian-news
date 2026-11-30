@@ -15,6 +15,7 @@ import { toWords } from '../audio/word-timings';
 import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
+import { cleanSummary } from './clean-summary';
 import { storyTitles } from './story-titles';
 
 // Never select the audio bytes; ~5MB per row.
@@ -53,6 +54,11 @@ const publicColumns = {
   audioDurationSecs: episodes.audioDurationSecs,
 };
 
+// An unsent field stays undefined, which Drizzle skips.
+function emptyToNull(value: string | undefined) {
+  return value === '' ? null : value;
+}
+
 @Injectable()
 export class EpisodesService {
   constructor(
@@ -64,7 +70,12 @@ export class EpisodesService {
     const [row] = await this.withConflicts(() =>
       this.db
         .insert(episodes)
-        .values({ ...dto, slug: slugify(dto.title) })
+        .values({
+          ...dto,
+          summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
+          metaDescription: emptyToNull(dto.metaDescription),
+          slug: slugify(dto.title),
+        })
         .returning(detailColumns),
     );
 
@@ -143,7 +154,12 @@ export class EpisodesService {
     const [row] = await this.withConflicts(() =>
       this.db
         .update(episodes)
-        .set({ ...dto, updatedAt: new Date() })
+        .set({
+          ...dto,
+          summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
+          metaDescription: emptyToNull(dto.metaDescription),
+          updatedAt: new Date(),
+        })
         .where(eq(episodes.id, id))
         .returning(detailColumns),
     );

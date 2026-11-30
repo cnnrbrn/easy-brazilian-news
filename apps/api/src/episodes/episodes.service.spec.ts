@@ -75,6 +75,29 @@ describe('EpisodesService', () => {
       expect(updated).toMatchObject({ title: 'Novo título', slug: 'acao-no-congresso' });
     });
 
+    it('cleans the summary when saving, keeps it when not sent, and clears it when empty', async () => {
+      const { id } = await service.create({ ...input, summary: '<p>Oi<script>x()</script></p>' });
+
+      await expect(service.update(id, { title: 'Novo' })).resolves.toMatchObject({
+        summary: '<p>Oi</p>',
+      });
+      await expect(
+        service.update(id, { summary: '<p onclick="x()">Olá</p>' }),
+      ).resolves.toMatchObject({ summary: '<p>Olá</p>' });
+      await expect(service.update(id, { summary: '' })).resolves.toMatchObject({ summary: null });
+    });
+
+    it('clears the meta description only when it is sent empty', async () => {
+      const { id } = await service.create({ ...input, metaDescription: 'Oi' });
+
+      await expect(service.update(id, { title: 'Novo' })).resolves.toMatchObject({
+        metaDescription: 'Oi',
+      });
+      await expect(service.update(id, { metaDescription: '' })).resolves.toMatchObject({
+        metaDescription: null,
+      });
+    });
+
     it('allows a script edit before audio exists', async () => {
       const { id } = await service.create(input);
 

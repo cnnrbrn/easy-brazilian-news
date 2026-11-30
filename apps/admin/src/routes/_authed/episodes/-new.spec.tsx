@@ -34,6 +34,7 @@ async function fillAndSubmit() {
   await user.type(await screen.findByLabelText('Date'), '2026-10-02');
   await user.type(screen.getByLabelText('Title'), 'Chuva forte em São Paulo');
   await user.type(screen.getByLabelText('Script'), 'Choveu muito em São Paulo hoje.');
+  await user.type(screen.getByLabelText('Meta description'), 'News in easy Portuguese.');
   await user.click(screen.getByRole('button', { name: 'Create episode' }));
 }
 
@@ -58,6 +59,8 @@ describe('/episodes/new', () => {
           date: '2026-10-02',
           title: 'Chuva forte em São Paulo',
           script: 'Choveu muito em São Paulo hoje.',
+          summary: '',
+          metaDescription: 'News in easy Portuguese.',
         }),
       }),
     );
