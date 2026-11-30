@@ -94,6 +94,7 @@ function EditEpisodePage() {
         description="The script locks once audio has been generated."
       />
       <EpisodeForm
+        episodeId={id}
         defaultValues={{
           date: episode.date,
           title: episode.title,

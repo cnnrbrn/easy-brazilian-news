@@ -18,7 +18,13 @@ function renderWriter(providers: string[], writeResponse?: Response) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const { container } = render(
     <QueryClientProvider client={queryClient}>
-      <CopyWriter episodeId={1} field="summary" label="Summary" onWritten={onWritten} />
+      <CopyWriter
+        episodeId={1}
+        field="summary"
+        label="Summary"
+        confirmReplace={() => true}
+        onWritten={onWritten}
+      />
     </QueryClientProvider>,
   );
 

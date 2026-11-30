@@ -17,11 +17,19 @@ type CopyWriterProps = {
   field: CopyField;
   // The field's visible label, such as "Summary", for the controls' accessible names.
   label: string;
+  // Asked before writing; false stops it, so text the admin wrote isn't replaced by accident.
+  confirmReplace: () => boolean;
   onWritten: (text: string) => void;
 };
 
 // Picks an LLM and writes the field from the saved script. Hidden when no LLM has a key.
-export function CopyWriter({ episodeId, field, label, onWritten }: CopyWriterProps) {
+export function CopyWriter({
+  episodeId,
+  field,
+  label,
+  confirmReplace,
+  onWritten,
+}: CopyWriterProps) {
   const { data } = useQuery(copyProvidersQueryOptions);
   const [selected, setSelected] = useState<CopyProvider>();
 
@@ -64,7 +72,9 @@ export function CopyWriter({ episodeId, field, label, onWritten }: CopyWriterPro
           size="sm"
           aria-label={`Generate ${label}`}
           disabled={writeMutation.isPending}
-          onClick={() => writeMutation.mutate(provider)}
+          onClick={() => {
+            if (confirmReplace()) writeMutation.mutate(provider);
+          }}
         >
           {writeMutation.isPending ? 'Writing...' : 'Generate'}
         </Button>

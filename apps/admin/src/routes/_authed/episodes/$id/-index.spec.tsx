@@ -51,6 +51,12 @@ function stubFetch(current: EpisodeDetail, { deleteStatus = 204, audioStatus = 2
       deleted = true;
       return Promise.resolve(new Response(null, { status: 204 }));
     }
+    if (url === '/api/admin/copy-providers') {
+      return Promise.resolve(Response.json({ providers: ['claude'] }));
+    }
+    if (init?.method === 'POST' && url === '/api/admin/episodes/1/copy') {
+      return Promise.resolve(Response.json({ text: 'Storms flood the south.' }));
+    }
     if (url === '/api/admin/episodes/1') return Promise.resolve(Response.json(current));
     if (url === '/api/admin/episodes') {
       return Promise.resolve(Response.json(deleted ? [] : [current]));
@@ -67,6 +73,8 @@ function stubFetch(current: EpisodeDetail, { deleteStatus = 204, audioStatus = 2
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  // Undoes the window.confirm spies.
+  vi.restoreAllMocks();
 });
 
 describe('/episodes/$id', () => {
@@ -119,6 +127,42 @@ describe('/episodes/$id', () => {
         }),
       }),
     );
+  });
+
+  it('writes the summary with an LLM after asking to replace it, and saves it', async () => {
+    const fetchMock = stubFetch(episode);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderRoute('/episodes/1');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Generate Summary' }));
+
+    expect(window.confirm).toHaveBeenCalled();
+    await vi.waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Summary' })).toHaveTextContent(
+        'Storms flood the south.',
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await screen.findByRole('heading', { name: 'Episodes' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/admin/episodes/1',
+      expect.objectContaining({
+        body: expect.stringContaining('"summary":"<p>Storms flood the south.</p>"'),
+      }),
+    );
+  });
+
+  it('keeps the meta description, and asks no LLM, when the admin says no', async () => {
+    const fetchMock = stubFetch(episode);
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderRoute('/episodes/1');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Generate Meta description' }));
+
+    expect(screen.getByLabelText('Meta description')).toHaveValue('Rain in São Paulo.');
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/admin/episodes/1/copy', expect.anything());
   });
 
   it('locks the script once the episode has audio', async () => {

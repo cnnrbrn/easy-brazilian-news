@@ -1,9 +1,10 @@
 import type { CreateEpisodeInput } from '@ebn/contracts';
 import { Link } from '@tanstack/react-router';
-import type { SubmitEvent } from 'react';
+import { useRef, type SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
-import { RichTextEditor } from '@/components/rich-text-editor';
+import { CopyWriter } from '@/components/copy-writer';
+import { RichTextEditor, type RichTextEditorHandle } from '@/components/rich-text-editor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import {
@@ -17,9 +18,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { fieldErrors } from '@/lib/form-errors';
+import { textToParagraphs } from '@/lib/text-to-paragraphs';
 
 type EpisodeFormProps = {
   defaultValues?: CreateEpisodeInput;
+  // Only a saved episode has a script on the server for an LLM to write from.
+  episodeId?: number;
   // Audio and word timings were generated from this exact script.
   scriptLocked?: boolean;
   onSubmit: (input: CreateEpisodeInput) => void;
@@ -32,6 +36,7 @@ type EpisodeFormProps = {
 
 export function EpisodeForm({
   defaultValues,
+  episodeId,
   scriptLocked = false,
   onSubmit,
   error,
@@ -39,6 +44,28 @@ export function EpisodeForm({
   submitLabel,
   pendingLabel,
 }: EpisodeFormProps) {
+  const summaryRef = useRef<RichTextEditorHandle>(null);
+  const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
+
+  function confirmReplaceSummary() {
+    const isEmpty = summaryRef.current?.isEmpty() ?? true;
+    return isEmpty || window.confirm('Replace the summary with a new one?');
+  }
+
+  function confirmReplaceMetaDescription() {
+    const isEmpty = (metaDescriptionRef.current?.value ?? '') === '';
+    return isEmpty || window.confirm('Replace the meta description with a new one?');
+  }
+
+  // Fills the field only; nothing is saved until Save changes.
+  function fillSummary(text: string) {
+    summaryRef.current?.setContent(textToParagraphs(text));
+  }
+
+  function fillMetaDescription(text: string) {
+    if (metaDescriptionRef.current) metaDescriptionRef.current.value = text;
+  }
+
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -139,6 +166,7 @@ export function EpisodeForm({
               {/* Not a label: the editor is a contenteditable div, which a label can't point at. */}
               <FieldTitle id="summary-label">Summary</FieldTitle>
               <RichTextEditor
+                ref={summaryRef}
                 name="summary"
                 labelId="summary-label"
                 defaultValue={defaultValues?.summary}
@@ -150,12 +178,22 @@ export function EpisodeForm({
               <FieldDescription id="summary-hint">
                 In English. Shown next to the video.
               </FieldDescription>
+              {episodeId !== undefined && (
+                <CopyWriter
+                  episodeId={episodeId}
+                  field="summary"
+                  label="Summary"
+                  confirmReplace={confirmReplaceSummary}
+                  onWritten={fillSummary}
+                />
+              )}
               <FieldError id="summary-error" errors={summaryErrors} />
             </Field>
 
             <Field data-invalid={metaDescriptionErrors.length > 0 || undefined}>
               <FieldLabel htmlFor="metaDescription">Meta description</FieldLabel>
               <Textarea
+                ref={metaDescriptionRef}
                 id="metaDescription"
                 name="metaDescription"
                 rows={3}
@@ -171,6 +209,15 @@ export function EpisodeForm({
               <FieldDescription id="metaDescription-hint">
                 In English, for search results. Up to 160 characters.
               </FieldDescription>
+              {episodeId !== undefined && (
+                <CopyWriter
+                  episodeId={episodeId}
+                  field="metaDescription"
+                  label="Meta description"
+                  confirmReplace={confirmReplaceMetaDescription}
+                  onWritten={fillMetaDescription}
+                />
+              )}
               <FieldError id="metaDescription-error" errors={metaDescriptionErrors} />
             </Field>
 
