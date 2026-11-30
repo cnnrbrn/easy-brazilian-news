@@ -42,6 +42,7 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().min(1).optional(),
   // Optional: a provider without a key isn't offered in the admin.
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  OPENAI_API_KEY: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
