@@ -139,6 +139,17 @@ export class EpisodesService {
     return row;
   }
 
+  // The MP3 on its own, for the admin's player. Never part of the episode JSON.
+  async findAudio(id: number): Promise<Buffer> {
+    const [row] = await this.db
+      .select({ audioData: episodes.audioData })
+      .from(episodes)
+      .where(eq(episodes.id, id));
+
+    if (!row?.audioData) throw new NotFoundException(`Episode ${id} has no audio`);
+    return row.audioData;
+  }
+
   // The slug is set once on create; changing it would break published URLs.
   async update(id: number, dto: UpdateEpisodeInput) {
     if (dto.script !== undefined) {
