@@ -2,12 +2,54 @@
 
 [![CI](https://github.com/cnnrbrn/easy-brazilian-news/actions/workflows/ci.yml/badge.svg)](https://github.com/cnnrbrn/easy-brazilian-news/actions/workflows/ci.yml)
 
-Short Brazilian news episodes for English speakers learning Portuguese. An episode is a YouTube video
-that highlights each word as it is spoken, with the transcript below it.
+Short news stories from Brazil in slow, clear Portuguese, for English speakers learning the language.
+
+Each episode is made by a pipeline from a written script. An AI voice reads it aloud and returns the
+timing of every word. A renderer turns that into a video that marks each word as it's spoken, and
+the episode is published to YouTube and to the site, with an English summary and the full
+transcript. AI also drafts the summary and the YouTube thumbnail, which the admin approves.
 
 Live at [easybraziliannews.com](https://easybraziliannews.com).
 
-## Local setup
+![An episode page: the video with its thumbnail, the English summary and the stories in it](docs/images/episode-page.png)
+
+## How an episode is made
+
+```mermaid
+flowchart LR
+  A[Admin writes the script] --> B[ElevenLabs: audio and word timings]
+  B --> C[Admin: line breaks]
+  C --> D[Renderer: video with the spoken word marked]
+  A --> E[OpenAI: thumbnail]
+  D --> F[YouTube]
+  E --> F
+  F --> G[Public site: video and transcript]
+```
+
+1. Write the script in the admin app, with a `# ` line for each story's title.
+2. Generate the audio with ElevenLabs, which also gives the timing of every word, and play it back.
+3. Mark where each on-screen line ends.
+4. Draft the summary and meta description with Claude, OpenAI or DeepSeek, and the YouTube thumbnail
+   with OpenAI. Nothing is saved until the admin picks or edits it.
+5. Render the video: the renderer reads the audio and word timings from the API, draws every frame
+   with the spoken word marked, and ffmpeg encodes it to an MP4 at YouTube's loudness.
+6. Upload the video and thumbnail to YouTube, paste the link into the admin, and publish.
+
+## What learners get
+
+- A home page with the latest episode and its stories, and a list of every episode, newest first.
+- Each episode's video, with the spoken word marked on screen, and the English summary and
+  Portuguese transcript below it.
+- No cookies, and nothing loaded from YouTube until Play is pressed.
+
+## What's next
+
+- Downloadable PDF transcripts, in light or dark to match the site's theme.
+- Free learner accounts, which unlock the PDFs.
+- A transcript that follows the video, with any word clickable to jump to it or translate it.
+- An email when a new episode is out.
+
+## How to run it
 
 Needs Node (version in `.nvmrc`), pnpm and Docker.
 
@@ -17,26 +59,33 @@ pnpm install
 
 docker compose up -d                        # Postgres on localhost:5433
 
-cp apps/api/.env.example apps/api/.env
+cp apps/api/.env.example apps/api/.env      # then add the API keys
 pnpm --filter @ebn/api db:migrate
 
-pnpm --filter @ebn/api dev
+pnpm --filter @ebn/api dev                  # API on localhost:3000
 pnpm --filter @ebn/admin dev                # Admin on localhost:5173
 pnpm --filter @ebn/web dev                  # Public site on localhost:3001
 ```
 
-Check it is up:
+Check the API is up:
 
 ```bash
-curl localhost:3000/health/live             # {"status":"ok"}
 curl localhost:3000/health/ready            # {"status":"ok","database":"up"}
 ```
 
 Postgres is published on **5433**, not 5432, because 5432 is usually already taken.
 
-## Commands
+To render an episode's video, copy `apps/renderer/.env.example` to `apps/renderer/.env` and set
+`RENDER_TOKEN` to the same value as in `apps/api/.env`. Then use the episode's ID from the admin's
+address bar:
 
-Run from the repo root; each one runs in every package that defines it.
+```bash
+pnpm render 7                               # writes renders/episode-7.mp4
+```
+
+### Commands
+
+Run from the repo root. Each one runs in every package that defines it.
 
 | Command          | What it does                                           |
 | ---------------- | ------------------------------------------------------ |
@@ -51,29 +100,39 @@ Database commands live in the API package:
 | ------------------------------------ | ---------------------------------------------------- |
 | `pnpm --filter @ebn/api db:generate` | Write a migration from changes to `src/db/schema.ts` |
 | `pnpm --filter @ebn/api db:migrate`  | Apply pending migrations                             |
-| `pnpm --filter @ebn/api db:studio`   | Browse the database in a browser                     |
 
-Migrations are committed. Generate them locally, review the SQL, commit it.
-
-## Layout
+### Layout
 
 ```
-apps/api            Nest API - public and admin endpoints, sign-in, render bundle, health
-apps/admin          Admin SPA - Vite + React + TanStack Router + Tailwind
-apps/web            Public site - TanStack Start, rendered on the server
+apps/api            NestJS API: public and admin endpoints, sign-in, AI drafts, render data
+apps/admin          Admin app: Vite, React, TanStack Router, Tailwind
+apps/web            Public site: TanStack Start, rendered on the server
 apps/renderer       Python video renderer, run locally
-apps/wireframe      Throwaway clickable prototype of the public site, for testing with learners,
-                    live at wireframe.easybraziliannews.com
+apps/wireframe      Clickable prototype of the public site, used to test with learners
 packages/contracts  Zod schemas and types shared by the API, admin and public site
 packages/tokens     Design tokens shared by the public site and the renderer
 docs/adr            Architecture decision records
-docs/design         Design of the public site: brief, research, flows, testing, visual direction,
-                    accessibility
+docs/design         Design of the public site: brief, research, flows, testing, visual direction
 ```
 
-## Deployment
+A push to `main` runs CI, then deploys the API and public site as Docker containers to a VPS, and the
+admin as static files.
 
-A push to `main` runs CI. If it passes, GitHub Actions builds the API and web images, tagged with the
-commit, then on the VPS applies the migrations, starts the new containers and waits for them to be
-healthy. The admin is built to static files and copied over last. See
-[ADR 0006](docs/adr/0006-host-on-a-shared-vps.md).
+## Decisions
+
+Each one records the context, the choice, its trade-offs, and when it stops being right.
+
+- [Store episode audio in Postgres as `bytea`](docs/adr/0001-store-audio-in-postgres.md)
+- [Render videos on a local machine](docs/adr/0002-render-video-locally.md)
+- [Encode the video with ffmpeg, not MoviePy](docs/adr/0003-encode-video-with-ffmpeg.md)
+- [Decide who is admin with an email allowlist](docs/adr/0004-admin-by-email-allowlist.md)
+- [Play episodes with YouTube's IFrame API, not video.js](docs/adr/0005-youtube-iframe-api-without-video-js.md)
+- [Host on a shared VPS behind its existing Caddy](docs/adr/0006-host-on-a-shared-vps.md)
+- [Store YouTube thumbnails in Postgres as `bytea`](docs/adr/0007-store-thumbnails-in-postgres.md)
+- [Serve YouTube thumbnails from our own domain](docs/adr/0008-proxy-youtube-thumbnails.md)
+- [Use Umami Cloud for analytics](docs/adr/0009-umami-cloud-for-analytics.md)
+
+## License
+
+The code is [MIT](LICENSE). The Easy Brazilian News name, logo and design, and the episodes
+themselves (scripts, audio and video), aren't covered and may not be reused.
