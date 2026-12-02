@@ -19,6 +19,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as EpisodesIndexRouteImport } from './routes/episodes/index'
 import { Route as EpisodesSlugRouteImport } from './routes/episodes/$slug'
 import { Route as YoutubeThumbnailChar123videoIdChar125DotjpgRouteImport } from './routes/youtube-thumbnail/{$videoId}[.]jpg'
+import { Route as YoutubeThumbnailChar123videoIdChar125DotwebpRouteImport } from './routes/youtube-thumbnail/{$videoId}[.]webp'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,6 +72,12 @@ const YoutubeThumbnailChar123videoIdChar125DotjpgRoute =
     path: '/youtube-thumbnail/{$videoId}.jpg',
     getParentRoute: () => rootRouteImport,
   } as any)
+const YoutubeThumbnailChar123videoIdChar125DotwebpRoute =
+  YoutubeThumbnailChar123videoIdChar125DotwebpRouteImport.update({
+    id: '/youtube-thumbnail/{$videoId}.webp',
+    path: '/youtube-thumbnail/{$videoId}.webp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/episodes/$slug': typeof EpisodesSlugRoute
   '/youtube-thumbnail/{$videoId}.jpg': typeof YoutubeThumbnailChar123videoIdChar125DotjpgRoute
+  '/youtube-thumbnail/{$videoId}.webp': typeof YoutubeThumbnailChar123videoIdChar125DotwebpRoute
   '/episodes/': typeof EpisodesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -94,6 +102,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/episodes/$slug': typeof EpisodesSlugRoute
   '/youtube-thumbnail/{$videoId}.jpg': typeof YoutubeThumbnailChar123videoIdChar125DotjpgRoute
+  '/youtube-thumbnail/{$videoId}.webp': typeof YoutubeThumbnailChar123videoIdChar125DotwebpRoute
   '/episodes': typeof EpisodesIndexRoute
 }
 export interface FileRoutesById {
@@ -107,6 +116,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/episodes/$slug': typeof EpisodesSlugRoute
   '/youtube-thumbnail/{$videoId}.jpg': typeof YoutubeThumbnailChar123videoIdChar125DotjpgRoute
+  '/youtube-thumbnail/{$videoId}.webp': typeof YoutubeThumbnailChar123videoIdChar125DotwebpRoute
   '/episodes/': typeof EpisodesIndexRoute
 }
 export interface FileRouteTypes {
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/episodes/$slug'
     | '/youtube-thumbnail/{$videoId}.jpg'
+    | '/youtube-thumbnail/{$videoId}.webp'
     | '/episodes/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/episodes/$slug'
     | '/youtube-thumbnail/{$videoId}.jpg'
+    | '/youtube-thumbnail/{$videoId}.webp'
     | '/episodes'
   id:
     | '__root__'
@@ -145,6 +157,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/episodes/$slug'
     | '/youtube-thumbnail/{$videoId}.jpg'
+    | '/youtube-thumbnail/{$videoId}.webp'
     | '/episodes/'
   fileRoutesById: FileRoutesById
 }
@@ -158,6 +171,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   EpisodesSlugRoute: typeof EpisodesSlugRoute
   YoutubeThumbnailChar123videoIdChar125DotjpgRoute: typeof YoutubeThumbnailChar123videoIdChar125DotjpgRoute
+  YoutubeThumbnailChar123videoIdChar125DotwebpRoute: typeof YoutubeThumbnailChar123videoIdChar125DotwebpRoute
   EpisodesIndexRoute: typeof EpisodesIndexRoute
 }
 
@@ -233,6 +247,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YoutubeThumbnailChar123videoIdChar125DotjpgRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/youtube-thumbnail/{$videoId}.webp': {
+      id: '/youtube-thumbnail/{$videoId}.webp'
+      path: '/youtube-thumbnail/{$videoId}.webp'
+      fullPath: '/youtube-thumbnail/{$videoId}.webp'
+      preLoaderRoute: typeof YoutubeThumbnailChar123videoIdChar125DotwebpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -247,6 +268,8 @@ const rootRouteChildren: RootRouteChildren = {
   EpisodesSlugRoute: EpisodesSlugRoute,
   YoutubeThumbnailChar123videoIdChar125DotjpgRoute:
     YoutubeThumbnailChar123videoIdChar125DotjpgRoute,
+  YoutubeThumbnailChar123videoIdChar125DotwebpRoute:
+    YoutubeThumbnailChar123videoIdChar125DotwebpRoute,
   EpisodesIndexRoute: EpisodesIndexRoute,
 }
 export const routeTree = rootRouteImport
