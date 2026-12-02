@@ -32,7 +32,7 @@ export function EpisodeCover({ episode, size }: EpisodeCoverProps) {
   if (videoId && !thumbnailFailed) {
     return (
       <img
-        src={youtubeThumbnailPath(videoId)}
+        src={youtubeThumbnailPath(videoId, 'webp')}
         // The episode title is in the text next to every cover, so the image adds nothing to read.
         alt=""
         width={1280}

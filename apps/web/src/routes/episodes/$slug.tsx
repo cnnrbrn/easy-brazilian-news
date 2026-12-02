@@ -28,8 +28,9 @@ export const Route = createFileRoute('/episodes/$slug')({
 
     const path = `/episodes/${params.slug}`;
     const videoId = loaderData.youtubeUrl ? youtubeId(loaderData.youtubeUrl) : null;
-    // Absolute, on the live domain: link previews and Google fetch it from outside.
-    const image = videoId ? `${SITE_URL}${youtubeThumbnailPath(videoId)}` : null;
+    // Absolute, on the live domain: link previews and Google fetch it from outside. JPEG, since
+    // some link previews don't show WebP.
+    const image = videoId ? `${SITE_URL}${youtubeThumbnailPath(videoId, 'jpg')}` : null;
 
     const head = pageHead({
       title: `${loaderData.title} | Easy Brazilian News`,
