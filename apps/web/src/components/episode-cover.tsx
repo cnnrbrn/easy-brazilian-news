@@ -27,6 +27,7 @@ type EpisodeCoverProps = {
 export function EpisodeCover({ episode, size }: EpisodeCoverProps) {
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
   const videoId = episode.youtubeUrl ? youtubeId(episode.youtubeUrl) : null;
+  const isLarge = size === 'large';
 
   // The YouTube thumbnail, through our own domain (ADR 0008). The cover below is the fallback.
   if (videoId && !thumbnailFailed) {
@@ -37,6 +38,10 @@ export function EpisodeCover({ episode, size }: EpisodeCoverProps) {
         alt=""
         width={1280}
         height={720}
+        // Large covers top their page and are its largest paint, so they load first. Small ones are
+        // in the list below, so they wait until scrolled near.
+        fetchPriority={isLarge ? 'high' : undefined}
+        loading={isLarge ? undefined : 'lazy'}
         className="aspect-video w-full rounded-md border border-cover-edge object-cover dark:border-transparent"
         onError={() => setThumbnailFailed(true)}
         // The server-rendered image can fail before React attaches onError, so check once on mount.
@@ -47,7 +52,6 @@ export function EpisodeCover({ episode, size }: EpisodeCoverProps) {
     );
   }
 
-  const isLarge = size === 'large';
   // Before the audio exists there are no title words, so it falls back to the episode title.
   const title = episode.storyTitles[0] ?? episode.title;
 
