@@ -12,6 +12,15 @@ const coverClassNames: Record<CoverColour, string> = {
   sand: 'bg-cover-sand',
 };
 
+// How wide each cover shows, so the browser can pick a file before it has the CSS.
+// Phones are told 8px less than the real width: at 1.75x a 370px cover needs 648px, and this lets
+// them take the 640px file.
+const coverSizes = {
+  large: '(min-width: 1024px) 744px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)',
+  small:
+    '(min-width: 1024px) 352px, (min-width: 768px) calc(50vw - 56px), (min-width: 640px) calc(50vw - 36px), calc(100vw - 48px)',
+};
+
 export const tagDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
 
 // Same colour as the episode's YouTube thumbnail, which the API picks the same way.
@@ -34,6 +43,8 @@ export function EpisodeCover({ episode, size }: EpisodeCoverProps) {
     return (
       <img
         src={youtubeThumbnailPath(videoId, 'webp')}
+        srcSet={`${youtubeThumbnailPath(videoId, 'webp', 'small')} 640w, ${youtubeThumbnailPath(videoId, 'webp')} 1280w`}
+        sizes={coverSizes[size]}
         // The episode title is in the text next to every cover, so the image adds nothing to read.
         alt=""
         width={1280}
