@@ -19,12 +19,6 @@ export function SiteHeader() {
               How it works
             </Link>
             <ThemeToggle />
-            <Link
-              to="/login"
-              className="hidden rounded-md bg-text px-5 py-3 text-[15px] leading-[18px] font-semibold text-bg md:block"
-            >
-              Log in
-            </Link>
           </nav>
           <MobileMenu />
         </div>

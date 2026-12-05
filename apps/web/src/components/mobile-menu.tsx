@@ -64,9 +64,6 @@ export function MobileMenu() {
           <Link to="/how-it-works" onClick={closeMenu} className={linkClassName}>
             How it works
           </Link>
-          <Link to="/login" onClick={closeMenu} className={linkClassName}>
-            Log in
-          </Link>
         </nav>
       </dialog>
     </>
