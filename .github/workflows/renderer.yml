@@ -20,6 +20,10 @@ concurrency:
   group: renderer-${{ github.ref }}
   cancel-in-progress: true
 
+# These jobs only read the code, so their token gets nothing else.
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
