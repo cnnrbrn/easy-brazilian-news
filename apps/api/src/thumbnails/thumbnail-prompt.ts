@@ -37,11 +37,23 @@ export function mainStory(script: string): string {
 }
 
 // One per candidate, so the admin picks between different ideas, not three takes on one.
-export const THUMBNAIL_SUBJECTS = [
+const THUMBNAIL_SUBJECTS = [
   'the place or building where the story happens',
   'one object that belongs to the story',
   'one person doing something specific to the story',
 ];
+
+// With a direction the editor picks the subject, so the candidates differ in composition instead.
+const DIRECTED_SUBJECTS = [
+  'what the editor asks for below, as a close-up: the main thing drawn large and simple',
+  'what the editor asks for below, drawn smaller, with one or two related objects next to it',
+  "what the editor asks for below, with a person's hands using it or acting on it",
+];
+
+export function thumbnailSubjects(direction?: string): string[] {
+  if (direction) return DIRECTED_SUBJECTS;
+  return THUMBNAIL_SUBJECTS;
+}
 
 export function thumbnailPrompt(input: {
   title: string;
@@ -71,7 +83,7 @@ export function thumbnailPrompt(input: {
 
   if (input.direction) {
     lines.push(
-      `Direction from the editor. Follow it, even where it changes the illustration described above: ${input.direction}`,
+      `Direction from the editor. Follow it, in the composition described above: ${input.direction}`,
     );
   }
 
