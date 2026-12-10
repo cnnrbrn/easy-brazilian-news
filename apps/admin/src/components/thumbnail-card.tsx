@@ -1,3 +1,4 @@
+import type { GenerateThumbnailsInput } from '@ebn/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 
@@ -7,12 +8,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 // The API's limit for a thumbnail upload, which is also YouTube's.
 const MAX_BYTES = 2 * 1024 * 1024;
 
 // Same as the API's limit; longer headlines don't fit at thumbnail size.
 const HEADLINE_MAX = 40;
+// Same as the API's limit.
+const DIRECTION_MAX = 300;
 
 // Every 4 base64 characters hold 3 bytes; "=" at the end is padding, not data.
 function base64Bytes(base64: string): number {
@@ -56,7 +60,7 @@ export function ThumbnailCard({
   });
 
   const generateMutation = useMutation({
-    mutationFn: (headline: string) => generateThumbnails(episodeId, { headline }),
+    mutationFn: (input: GenerateThumbnailsInput) => generateThumbnails(episodeId, input),
     // New candidates: the last "Saved" mark belonged to the old ones.
     onMutate: () => saveMutation.reset(),
   });
@@ -67,8 +71,10 @@ export function ThumbnailCard({
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const headline = String(new FormData(event.currentTarget).get('headline')).trim();
-    generateMutation.mutate(headline);
+    const form = new FormData(event.currentTarget);
+    const headline = String(form.get('headline')).trim();
+    const direction = String(form.get('direction')).trim();
+    generateMutation.mutate({ headline, direction });
   }
 
   return (
@@ -93,8 +99,8 @@ export function ThumbnailCard({
           </figure>
         )}
 
-        <form onSubmit={handleSubmit} className="flex items-end gap-3">
-          <Field className="flex-1">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <Field>
             <FieldLabel htmlFor="headline">Headline</FieldLabel>
             <Input
               id="headline"
@@ -112,7 +118,21 @@ export function ThumbnailCard({
               </strong>
             </FieldDescription>
           </Field>
-          <Button type="submit" disabled={generateMutation.isPending}>
+          <Field>
+            <FieldLabel htmlFor="direction">Direction (optional)</FieldLabel>
+            <Textarea
+              id="direction"
+              name="direction"
+              maxLength={DIRECTION_MAX}
+              placeholder="A judge's gavel. No laptops."
+              aria-describedby="direction-hint"
+            />
+            <FieldDescription id="direction-hint">
+              What to draw or leave out, in English. Change it to get new drawings: the same input
+              gives nearly the same images.
+            </FieldDescription>
+          </Field>
+          <Button type="submit" disabled={generateMutation.isPending} className="self-end">
             {generateMutation.isPending ? 'Generating... (about 30s)' : 'Generate'}
           </Button>
         </form>
