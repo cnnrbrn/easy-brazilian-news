@@ -43,14 +43,15 @@ export class ThumbnailsService {
     if (!generator) throw new BadRequestException('OpenAI has no API key set');
 
     const [episode] = await this.db
-      .select({ date: episodes.date, script: episodes.script })
+      .select({ date: episodes.date, script: episodes.script, coverColour: episodes.coverColour })
       .from(episodes)
       .where(eq(episodes.id, episodeId));
 
     if (!episode) throw new NotFoundException(`Episode ${episodeId} not found`);
 
-    // From the date, so the thumbnail matches the episode's cover on the site.
-    const colour = coverColourFor(episode.date);
+    // The saved colour, so the thumbnail matches the episode's cover on the site.
+    // Every row has one since migration 0003; the fallback goes when the column becomes NOT NULL.
+    const colour = episode.coverColour ?? coverColourFor(episode.date);
     const story = mainStory(episode.script);
     // One call per subject, side by side, so it takes no longer than one call.
     const requests = THUMBNAIL_SUBJECTS.map((subject) => {
