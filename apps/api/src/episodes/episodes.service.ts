@@ -55,6 +55,7 @@ const publicColumns = {
   summary: episodes.summary,
   youtubeUrl: episodes.youtubeUrl,
   audioDurationSecs: episodes.audioDurationSecs,
+  coverColour: episodes.coverColour,
 };
 
 // An unsent field stays undefined, which Drizzle skips.

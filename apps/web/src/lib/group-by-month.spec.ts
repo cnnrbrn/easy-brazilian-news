@@ -11,6 +11,7 @@ function episode(date: string): PublicEpisode {
     summary: null,
     youtubeUrl: null,
     audioDurationSecs: null,
+    coverColour: 'coral',
     storyTitles: [],
   };
 }
