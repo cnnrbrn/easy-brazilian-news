@@ -23,9 +23,10 @@ const coverSizes = {
 
 export const tagDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
 
-// Same colour as the episode's YouTube thumbnail, which the API picks the same way.
-export function coverColour(date: string) {
-  return coverClassNames[coverColourFor(date)];
+// The colour saved on the episode, the same one its YouTube thumbnail was drawn in.
+// Every episode has one since migration 0003; the fallback goes when the column becomes NOT NULL.
+export function coverColour(episode: PublicEpisode) {
+  return coverClassNames[episode.coverColour ?? coverColourFor(episode.date)];
 }
 
 type EpisodeCoverProps = {
@@ -69,7 +70,7 @@ export function EpisodeCover({ episode, size }: EpisodeCoverProps) {
   return (
     // Navy text on every colour field, in dark mode too, where only the edge goes.
     <div
-      className={`flex aspect-video w-full overflow-clip rounded-md border border-cover-edge text-[#10214A] dark:border-transparent ${coverColour(episode.date)}`}
+      className={`flex aspect-video w-full overflow-clip rounded-md border border-cover-edge text-[#10214A] dark:border-transparent ${coverColour(episode)}`}
     >
       <div
         className={`flex w-1/2 flex-col justify-between py-4.5 pl-5 ${isLarge ? 'lg:py-xl lg:pl-9' : ''}`}

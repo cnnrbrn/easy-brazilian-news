@@ -84,7 +84,7 @@ export function AllEpisodesPage({ episodePage }: { episodePage: PublicEpisodePag
                   {/* A small cover: the colour and date, no title. */}
                   <div
                     aria-hidden
-                    className={`flex h-13 w-24 shrink-0 items-end rounded-md border border-cover-edge p-1.5 sm:h-18 sm:w-32 sm:p-sm dark:border-transparent ${coverColour(episode.date)}`}
+                    className={`flex h-13 w-24 shrink-0 items-end rounded-md border border-cover-edge p-1.5 sm:h-18 sm:w-32 sm:p-sm dark:border-transparent ${coverColour(episode)}`}
                   >
                     <span className="rounded-[2px] bg-[#10214A] px-[5px] py-0.5 font-brand text-[11px]/[13px] font-bold text-[#FFFFFF] uppercase sm:text-xs/[14px]">
                       {tagDate.format(new Date(episode.date))}
