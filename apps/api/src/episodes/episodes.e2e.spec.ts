@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -69,6 +70,22 @@ describe('/api/admin/episodes', () => {
 
     await request(app.getHttpServer()).delete(url).expect(204);
     await request(app.getHttpServer()).get(url).expect(404);
+  });
+
+  it('gives a new episode the colour after the one with the newest date', async () => {
+    // The older episode goes in last, so this also checks it isn't using the last one created.
+    await db.insert(episodes).values([
+      { date: '2026-09-11', title: 'Newest', slug: 'newest', script: 'Olá.', coverColour: 'pink' },
+      { date: '2026-09-04', title: 'Older', slug: 'older', script: 'Olá.', coverColour: 'blue' },
+    ]);
+
+    const created = await request(app.getHttpServer()).post(base).send(input).expect(201);
+
+    const [row] = await db
+      .select({ coverColour: episodes.coverColour })
+      .from(episodes)
+      .where(eq(episodes.id, created.body.id));
+    expect(row?.coverColour).toBe('sand');
   });
 
   it('400s naming the bad field', async () => {
