@@ -11,8 +11,9 @@ const INSTRUCTIONS: Record<CopyField, string> = {
   summary: [
     ABOUT_THE_SCRIPT,
     'Write a summary of the episode in English, shown next to the video.',
-    'One short paragraph per story, in order, about 20 words each, separated by blank lines.',
+    'One short paragraph per story, in order, 25 to 35 words each, separated by blank lines.',
     'Use plain words a learner would follow.',
+    'Say what each decision or conflict is about and who wants what, using the facts in the script. Never leave a vague word like "rules" or "changes" without saying rules or changes to what.',
     'Use only what the script says: add no background, names, numbers or details it does not contain.',
     'Plain text only: no headings, lists, Markdown or quotation marks.',
     'Reply with the summary and nothing else.',
