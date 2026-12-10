@@ -32,4 +32,24 @@ describe('thumbnailPrompt', () => {
     expect(prompt).toContain('"18 NOV"');
     expect(prompt).toContain('#F2967A');
   });
+
+  const base = {
+    title: 'New rules for Big Tech',
+    date: '2026-12-09',
+    colour: 'pink' as const,
+    subject: 'one object that belongs to the story',
+    story: '# Regras para as big techs\nO STF decidiu.',
+  };
+
+  it("adds the editor's direction before the story", () => {
+    const prompt = thumbnailPrompt({ ...base, direction: "a judge's gavel, no laptops" });
+
+    const directionAt = prompt.indexOf("a judge's gavel, no laptops");
+    expect(directionAt).toBeGreaterThan(-1);
+    expect(directionAt).toBeLessThan(prompt.indexOf('The story, in Portuguese'));
+  });
+
+  it('adds no direction line when the direction is empty', () => {
+    expect(thumbnailPrompt({ ...base, direction: '' })).not.toContain('Direction from the editor');
+  });
 });

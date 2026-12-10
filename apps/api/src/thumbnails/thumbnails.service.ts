@@ -36,7 +36,7 @@ export class ThumbnailsService {
   // Saves nothing: the admin picks one and sends it back to be saved.
   async generate(
     episodeId: number,
-    { headline }: GenerateThumbnailsInput,
+    { headline, direction }: GenerateThumbnailsInput,
   ): Promise<GeneratedThumbnails> {
     // A local copy: TypeScript forgets the null check inside the callbacks below.
     const generator = this.generator;
@@ -61,6 +61,7 @@ export class ThumbnailsService {
         colour,
         subject,
         story,
+        direction,
       });
       return generator.generate({ prompt, count: 1 });
     });

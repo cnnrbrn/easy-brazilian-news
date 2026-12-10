@@ -50,11 +50,13 @@ export function thumbnailPrompt(input: {
   subject: string;
   // The main story's text, so the drawing is about this story, not just the headline's words.
   story: string;
+  // The editor's own direction. Without it the same story always gets nearly the same drawings.
+  direction?: string;
 }): string {
   const headline = input.title.toUpperCase();
   const date = thumbnailDate(input.date);
 
-  return [
+  const lines = [
     'A 1280x720 YouTube thumbnail for a slow Brazilian Portuguese news show.',
     `Background: one flat colour, ${COVER_COLOURS[input.colour]}, with no gradient, texture or border.`,
     `Top left: the headline "${headline}", spelt exactly like that, in large bold condensed sans-serif capitals like Barlow Condensed Bold, in navy ${NAVY}. Left-aligned, two or three lines, no wider than half the image.`,
@@ -65,7 +67,18 @@ export function thumbnailPrompt(input: {
     'Any people are adults with realistic proportions and calm expressions. No icons, symbols, tick marks, emoji-style faces or cartoon expressions.',
     'Keep the bottom-right corner empty, because YouTube shows the video length there.',
     'No other text, logos or borders.',
-    // Last, and fenced, so it reads as material to draw from, not more instructions.
+  ];
+
+  if (input.direction) {
+    lines.push(
+      `Direction from the editor. Follow it, even where it changes the illustration described above: ${input.direction}`,
+    );
+  }
+
+  // Last, and fenced, so it reads as material to draw from, not more instructions.
+  lines.push(
     `The story, in Portuguese, for context only. None of its words go in the image:\n"""\n${input.story}\n"""`,
-  ].join('\n');
+  );
+
+  return lines.join('\n');
 }
