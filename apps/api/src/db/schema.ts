@@ -1,4 +1,4 @@
-import type { Word } from '@ebn/contracts';
+import type { CoverColour, Word } from '@ebn/contracts';
 import {
   customType,
   date,
@@ -48,6 +48,8 @@ export const episodes = pgTable(
     youtubeUrl: varchar('youtube_url', { length: 255 }),
     // PNG, read only by the renderer. See ADR 0007.
     thumbnailImage: bytea('thumbnail_image'),
+    // Saved, not worked out, so it never changes once the thumbnail is on YouTube.
+    coverColour: varchar('cover_colour', { length: 10 }).$type<CoverColour>(),
 
     summary: text('summary'),
     metaDescription: varchar('meta_description', { length: 160 }),
