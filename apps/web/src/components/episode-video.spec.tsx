@@ -12,6 +12,7 @@ const episode: PublicEpisode = {
   summary: null,
   youtubeUrl: 'https://www.youtube.com/watch?v=QltdFvHRTew',
   audioDurationSecs: 372,
+  coverColour: 'coral',
   storyTitles: ['Eleições em São Paulo'],
 };
 

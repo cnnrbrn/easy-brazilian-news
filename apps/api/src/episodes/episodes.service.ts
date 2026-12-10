@@ -16,6 +16,7 @@ import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
 import { cleanSummary } from './clean-summary';
+import { nextCoverColour } from './next-cover-colour';
 import { storyTitles } from './story-titles';
 
 // Never select the audio bytes; ~5MB per row.
@@ -54,6 +55,7 @@ const publicColumns = {
   summary: episodes.summary,
   youtubeUrl: episodes.youtubeUrl,
   audioDurationSecs: episodes.audioDurationSecs,
+  coverColour: episodes.coverColour,
 };
 
 // An unsent field stays undefined, which Drizzle skips.
@@ -69,6 +71,8 @@ export class EpisodesService {
   ) {}
 
   async create(dto: CreateEpisodeInput) {
+    const latestColour = await this.latestCoverColour();
+
     const [row] = await this.withConflicts(() =>
       this.db
         .insert(episodes)
@@ -77,6 +81,7 @@ export class EpisodesService {
           summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
           metaDescription: emptyToNull(dto.metaDescription),
           slug: slugify(dto.title),
+          coverColour: nextCoverColour(latestColour),
         })
         .returning(detailColumns),
     );
@@ -264,6 +269,17 @@ export class EpisodesService {
       .returning({ id: episodes.id });
 
     if (!row) throw new NotFoundException(`Episode ${id} not found`);
+  }
+
+  // From the newest date, since that's the episode next to the new one on the site.
+  private async latestCoverColour() {
+    const [latest] = await this.db
+      .select({ coverColour: episodes.coverColour })
+      .from(episodes)
+      .orderBy(desc(episodes.date))
+      .limit(1);
+
+    return latest?.coverColour ?? null;
   }
 
   // Unique date or slug: a 409, not a 500.

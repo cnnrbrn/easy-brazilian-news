@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { CoverColour } from './thumbnails.js';
 import { youtubeId } from './youtube.js';
 
 /**
@@ -91,6 +92,8 @@ export type PublicEpisode = {
   summary: string | null;
   youtubeUrl: string | null;
   audioDurationSecs: number | null;
+  // Saved on the episode, so the site's cover matches the YouTube thumbnail.
+  coverColour: CoverColour | null;
   // Each story's title, in order. The first one goes on the cover.
   storyTitles: string[];
 };
