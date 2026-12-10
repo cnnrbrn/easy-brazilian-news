@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 // The site's five cover colours, in the order they rotate. Colour is variety only, never a category.
-export const coverColourSchema = z.enum(['coral', 'blue', 'jade', 'pink', 'sand']);
+// Starts with the colours the first three episodes got, so the rotation goes on from them.
+export const coverColourSchema = z.enum(['coral', 'jade', 'blue', 'pink', 'sand']);
 
 export type CoverColour = z.infer<typeof coverColourSchema>;
 

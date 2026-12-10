@@ -8,7 +8,7 @@ describe('nextCoverColour', () => {
   });
 
   it('takes the next colour in the list', () => {
-    expect(nextCoverColour('blue')).toBe('jade');
+    expect(nextCoverColour('blue')).toBe('pink');
   });
 
   it('goes back to coral after sand', () => {
