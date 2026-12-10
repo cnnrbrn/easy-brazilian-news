@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mainStory, thumbnailDate, thumbnailPrompt } from './thumbnail-prompt';
+import { mainStory, thumbnailDate, thumbnailPrompt, thumbnailSubjects } from './thumbnail-prompt';
 
 describe('mainStory', () => {
   it('takes the first story, from its title to the next one', () => {
@@ -15,6 +15,27 @@ describe('thumbnailDate', () => {
   it('gives the day without a leading zero and the short month', () => {
     expect(thumbnailDate('2026-11-06')).toBe('6 NOV');
     expect(thumbnailDate('2026-12-31')).toBe('31 DEC');
+  });
+});
+
+describe('thumbnailSubjects', () => {
+  it('gives three different subjects without a direction', () => {
+    const subjects = thumbnailSubjects();
+
+    expect(subjects).toHaveLength(3);
+    expect(new Set(subjects).size).toBe(3);
+  });
+
+  it('gives three compositions of what the editor asked for with a direction', () => {
+    const subjects = thumbnailSubjects("a judge's gavel");
+
+    expect(subjects).toHaveLength(3);
+    expect(subjects).not.toEqual(thumbnailSubjects());
+    for (const subject of subjects) expect(subject).toContain('what the editor asks for');
+  });
+
+  it('treats an empty direction as none', () => {
+    expect(thumbnailSubjects('')).toEqual(thumbnailSubjects());
   });
 });
 

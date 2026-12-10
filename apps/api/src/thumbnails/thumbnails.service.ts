@@ -16,7 +16,7 @@ import { eq } from 'drizzle-orm';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
 import type { ImageGenerator } from './image-generator';
-import { mainStory, THUMBNAIL_SUBJECTS, thumbnailPrompt } from './thumbnail-prompt';
+import { mainStory, thumbnailPrompt, thumbnailSubjects } from './thumbnail-prompt';
 
 // Null when OPENAI_API_KEY isn't set.
 export const IMAGE_GENERATOR = Symbol('IMAGE_GENERATOR');
@@ -54,7 +54,7 @@ export class ThumbnailsService {
     const colour = episode.coverColour ?? coverColourFor(episode.date);
     const story = mainStory(episode.script);
     // One call per subject, side by side, so it takes no longer than one call.
-    const requests = THUMBNAIL_SUBJECTS.map((subject) => {
+    const requests = thumbnailSubjects(direction).map((subject) => {
       const prompt = thumbnailPrompt({
         title: headline,
         date: episode.date,
