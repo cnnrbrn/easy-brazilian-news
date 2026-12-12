@@ -93,7 +93,7 @@ export type PublicEpisode = {
   youtubeUrl: string | null;
   audioDurationSecs: number | null;
   // Saved on the episode, so the site's cover matches the YouTube thumbnail.
-  coverColour: CoverColour | null;
+  coverColour: CoverColour;
   // Each story's title, in order. The first one goes on the cover.
   storyTitles: string[];
 };

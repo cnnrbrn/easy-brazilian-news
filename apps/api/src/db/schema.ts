@@ -49,7 +49,7 @@ export const episodes = pgTable(
     // PNG, read only by the renderer. See ADR 0007.
     thumbnailImage: bytea('thumbnail_image'),
     // Saved, not worked out, so it never changes once the thumbnail is on YouTube.
-    coverColour: varchar('cover_colour', { length: 10 }).$type<CoverColour>(),
+    coverColour: varchar('cover_colour', { length: 10 }).$type<CoverColour>().notNull(),
 
     summary: text('summary'),
     metaDescription: varchar('meta_description', { length: 160 }),

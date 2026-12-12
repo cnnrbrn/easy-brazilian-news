@@ -1,0 +1,1 @@
+ALTER TABLE "episodes" ALTER COLUMN "cover_colour" SET NOT NULL;
