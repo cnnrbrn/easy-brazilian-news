@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
 // The models that can write or check the stories. The admin picks one for each.
-export const scriptModels = ['claude'] as const;
+export const scriptModels = ['claude', 'deepseek', 'glm'] as const;
 export type ScriptModel = (typeof scriptModels)[number];
 
 export const draftScriptSchema = z
   .object({
-    storyCount: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+    storyCount: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     // Optional topics or links to write about. Empty lets the writer pick the stories.
     topics: z.string().trim().max(5000),
     // Spanish versions of the final stories, for reading them through. Never saved.
@@ -33,4 +33,6 @@ export type DraftedScript = {
   changes: ScriptChange[];
   // Null unless asked for.
   spanish: ScriptStory[] | null;
+  // Why checking failed, so the script is the writer's, unchecked. Null when it was checked.
+  uncheckedReason: string | null;
 };

@@ -109,5 +109,23 @@ describe('POST /api/admin/scripts/draft', () => {
 
       expect(res.body.message).toBe('Writing the stories failed. Try again.');
     });
+
+    it("sends the writer's stories back unchecked when checking fails", async () => {
+      const source = { title: 'Uma página', url: 'https://www.brasildefato.com.br/real' };
+      writer.write.mockResolvedValue([
+        { title: 'Primeira', sentences: ['Uma frase.'], sources: [source] },
+        { title: 'Segunda', sentences: ['Outra frase.'], sources: [source] },
+      ]);
+      checker.check.mockRejectedValue(new ModelError('DeepSeek sent empty JSON 3 times.'));
+
+      const res = await request(app.getHttpServer())
+        .post('/api/admin/scripts/draft')
+        .send(draft)
+        .expect(200);
+
+      expect(res.body.script).toContain('# Primeira');
+      expect(res.body.sources).toEqual([source]);
+      expect(res.body.uncheckedReason).toBe('DeepSeek sent empty JSON 3 times.');
+    });
   });
 });

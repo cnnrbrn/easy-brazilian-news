@@ -19,10 +19,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 
-const STORY_COUNTS = [2, 3, 4] as const;
+const STORY_COUNTS = [1, 2, 3, 4] as const;
 type StoryCount = (typeof STORY_COUNTS)[number];
 
-const MODEL_NAMES: Record<ScriptModel, string> = { claude: 'Claude' };
+const MODEL_NAMES: Record<ScriptModel, string> = {
+  claude: 'Claude',
+  deepseek: 'DeepSeek',
+  glm: 'GLM',
+};
 
 const selectClassName =
   'h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30';
@@ -195,20 +199,27 @@ export function ScriptWriterCard({ hasScript, onWritten }: ScriptWriterCardProps
 function DraftDetails({ drafted }: { drafted: DraftedScript }) {
   return (
     <div className="flex flex-col gap-6 text-sm">
-      <section>
-        <h3 className="font-medium">Checker&apos;s changes</h3>
-        {drafted.changes.length === 0 ? (
-          <p className="mt-2 text-muted-foreground">No changes.</p>
-        ) : (
-          <ul className="mt-2 flex list-disc flex-col gap-2 pl-5">
-            {drafted.changes.map((change, index) => (
-              <li key={index}>
-                {change.change} <span className="text-muted-foreground">{change.reason}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {drafted.uncheckedReason ? (
+        <p role="alert" className="text-destructive">
+          These stories weren&apos;t checked. {drafted.uncheckedReason} Check every fact against the
+          sources before you use them.
+        </p>
+      ) : (
+        <section>
+          <h3 className="font-medium">Checker&apos;s changes</h3>
+          {drafted.changes.length === 0 ? (
+            <p className="mt-2 text-muted-foreground">No changes.</p>
+          ) : (
+            <ul className="mt-2 flex list-disc flex-col gap-2 pl-5">
+              {drafted.changes.map((change, index) => (
+                <li key={index}>
+                  {change.change} <span className="text-muted-foreground">{change.reason}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section>
         <h3 className="font-medium">Sources</h3>

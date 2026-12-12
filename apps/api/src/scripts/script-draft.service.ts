@@ -12,7 +12,13 @@ import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
 import { ScriptPromptsService } from '../script-prompts/script-prompts.service';
 import { buildScript } from './build-script';
-import { ModelError, SCRIPT_MODELS, type ScriptModels, type WrittenStory } from './script-models';
+import {
+  ModelError,
+  SCRIPT_MODELS,
+  type CheckedStories,
+  type ScriptModels,
+  type WrittenStory,
+} from './script-models';
 
 // Enough to show the style, without filling the context window.
 const EXAMPLE_COUNT = 3;
@@ -71,18 +77,29 @@ export class ScriptDraftService {
       );
     }
 
-    const checked = await this.run('Checking the stories', () =>
-      checker.check({
+    // A failed check still sends the written stories back, marked unchecked: writing is the
+    // slow, costly part, and the admin can check them by hand.
+    let checked: CheckedStories;
+    try {
+      checked = await checker.check({
         prompt: prompts.checkerPrompt,
-        sites: prompts.allowedSites,
         stories: written,
         spanish: input.spanish,
-      }),
-    );
-    if (checked.stories.length !== written.length) {
-      throw new BadGatewayException(
-        `The checker sent back ${checked.stories.length} stories, not ${written.length}. Try again.`,
-      );
+      });
+      if (checked.stories.length !== written.length) {
+        throw new ModelError(
+          `The checker sent back ${checked.stories.length} stories, not ${written.length}.`,
+        );
+      }
+    } catch (error) {
+      return {
+        script: buildScript(written),
+        sources: uniqueSources(written),
+        changes: [],
+        spanish: null,
+        uncheckedReason:
+          this.reasonFor('Checking the stories', error) ?? 'The log has the details.',
+      };
     }
 
     return {
@@ -90,6 +107,7 @@ export class ScriptDraftService {
       sources: uniqueSources(written),
       changes: checked.changes,
       spanish: checked.spanish,
+      uncheckedReason: null,
     };
   }
 
@@ -104,15 +122,18 @@ export class ScriptDraftService {
   }
 
   // The full error goes to the log. The admin sees the model's reason when there's one to act on.
+  private reasonFor(step: string, error: unknown): string | null {
+    this.logger.error(`${step} failed: ${error instanceof Error ? error.message : String(error)}`);
+    return error instanceof ModelError ? error.message : null;
+  }
+
   private async run<T>(step: string, call: () => Promise<T>): Promise<T> {
     try {
       return await call();
     } catch (error) {
-      this.logger.error(
-        `${step} failed: ${error instanceof Error ? error.message : String(error)}`,
+      throw new BadGatewayException(
+        `${step} failed. ${this.reasonFor(step, error) ?? 'Try again.'}`,
       );
-      const reason = error instanceof ModelError ? error.message : 'Try again.';
-      throw new BadGatewayException(`${step} failed. ${reason}`);
     }
   }
 }
