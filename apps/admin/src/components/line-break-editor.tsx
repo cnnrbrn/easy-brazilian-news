@@ -2,9 +2,11 @@ import { saveLineBreaks, episodeQueryOptions } from '@/api/episodes';
 import { savedBreaks, breaksAreDifferent, countLongBlocks } from '@/lib/line-breaks';
 import type { Word } from '@ebn/contracts';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
-import { memo, useState, useCallback } from 'react';
+import { memo, useState, useCallback, type MouseEvent } from 'react';
+import { toast } from 'sonner';
 
 const WordButton = memo(function WordButton({
   text,
@@ -53,6 +55,13 @@ export default function LineBreakEditor({ id, words }: { id: number; words: Word
     },
   });
 
+  function handleBack(event: MouseEvent<HTMLAnchorElement>) {
+    if (!hasChanges) return;
+    // Stays on the page, so a stray click can't lose the edits.
+    event.preventDefault();
+    toast('Save or undo your changes first.');
+  }
+
   const toggle = useCallback((index: number) => {
     // Copy, never mutate: React compares by reference, so the same Set would skip the re-render.
     setLineBreaks((current) => {
@@ -86,6 +95,11 @@ export default function LineBreakEditor({ id, words }: { id: number; words: Word
           onClick={() => saveMutation.mutate()}
         >
           {saveMutation.isPending ? 'Saving...' : 'Save'}
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to="/episodes/$id" params={{ id }} onClick={handleBack}>
+            Back to episode
+          </Link>
         </Button>
         <span className="text-sm text-muted-foreground">
           {hasChanges ? 'Unsaved changes' : 'All changes saved'}

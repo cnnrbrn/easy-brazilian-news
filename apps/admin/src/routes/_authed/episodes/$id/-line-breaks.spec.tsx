@@ -144,6 +144,18 @@ describe('/episodes/$id/line-breaks', () => {
     );
   });
 
+  it('stays on the page when going back with unsaved changes', async () => {
+    stubFetch();
+    const { history } = renderRoute('/episodes/1/line-breaks');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'muito' }));
+    await user.click(screen.getByRole('link', { name: 'Back to episode' }));
+
+    expect(await screen.findByText('Save or undo your changes first.')).toBeInTheDocument();
+    expect(history.location.pathname).toBe('/episodes/1/line-breaks');
+  });
+
   it('shows the error when saving fails', async () => {
     stubFetch({ saveStatus: 500 });
     renderRoute('/episodes/1/line-breaks');
