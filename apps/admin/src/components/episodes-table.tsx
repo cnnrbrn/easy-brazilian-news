@@ -1,10 +1,9 @@
 import type { EpisodeListItem } from '@ebn/contracts';
 import { Link } from '@tanstack/react-router';
-import { cn } from 'cn';
 import { Check, Minus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import { PublishStatusBadge, RenderStatusBadge } from '@/components/episode-badges';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -17,22 +16,6 @@ import {
 
 // Dates are plain YYYY-MM-DD; formatting in UTC stops them shifting a day.
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
-
-const renderLabels: Record<string, { label: string; dot: string }> = {
-  pending: { label: 'Not rendered', dot: 'bg-muted-foreground/40' },
-  rendering: { label: 'Rendering', dot: 'bg-amber-500' },
-  done: { label: 'Rendered', dot: 'bg-emerald-500' },
-  failed: { label: 'Failed', dot: 'bg-destructive' },
-};
-
-function DotBadge({ label, dot }: { label: string; dot: string }) {
-  return (
-    <Badge variant="outline" className="gap-1.5 font-normal">
-      <span className={cn('size-1.5 rounded-full', dot)} aria-hidden />
-      {label}
-    </Badge>
-  );
-}
 
 function Frame({ children }: { children: ReactNode }) {
   return (
@@ -79,19 +62,10 @@ export function EpisodesTable({ episodes }: { episodes: EpisodeListItem[] }) {
             )}
           </TableCell>
           <TableCell>
-            <DotBadge
-              {...(renderLabels[episode.renderStatus] ?? {
-                label: episode.renderStatus,
-                dot: 'bg-muted-foreground/40',
-              })}
-            />
+            <RenderStatusBadge renderStatus={episode.renderStatus} />
           </TableCell>
           <TableCell className="pr-4">
-            {episode.status === 'published' ? (
-              <Badge>Published</Badge>
-            ) : (
-              <Badge variant="secondary">Draft</Badge>
-            )}
+            <PublishStatusBadge status={episode.status} />
           </TableCell>
         </TableRow>
       ))}

@@ -16,17 +16,15 @@ function LineBreaksPage() {
   const { data: episode } = useSuspenseQuery(episodeQueryOptions(id));
 
   return (
-    <>
-      <PageHeader
-        title={`${episode.title} - Line breaks`}
-        description="Click the word that ends each on-screen line."
-      />
+    // About as wide as the video, not the whole screen.
+    <div className="max-w-3xl">
+      <PageHeader title="Line breaks" description="Click the word that ends each on-screen line." />
       {episode.words ? (
         // key resets the editor's state when moving to another episode.
         <LineBreakEditor key={id} id={id} words={episode.words} />
       ) : (
         <p className="mt-4">Generate audio first.</p>
       )}
-    </>
+    </div>
   );
 }
