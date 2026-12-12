@@ -13,6 +13,7 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedEpisodesRouteRouteImport } from './routes/_authed/episodes/route'
+import { Route as AuthedPromptsRouteImport } from './routes/_authed/prompts'
 import { Route as AuthedEpisodesIndexRouteImport } from './routes/_authed/episodes/index'
 import { Route as AuthedEpisodesIdRouteRouteImport } from './routes/_authed/episodes/$id/route'
 import { Route as AuthedEpisodesNewRouteImport } from './routes/_authed/episodes/new'
@@ -36,6 +37,11 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
 const AuthedEpisodesRouteRoute = AuthedEpisodesRouteRouteImport.update({
   id: '/episodes',
   path: '/episodes',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedPromptsRoute = AuthedPromptsRouteImport.update({
+  id: '/prompts',
+  path: '/prompts',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedEpisodesIndexRoute = AuthedEpisodesIndexRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
   '/episodes': typeof AuthedEpisodesRouteRouteWithChildren
+  '/prompts': typeof AuthedPromptsRoute
   '/episodes/$id': typeof AuthedEpisodesIdRouteRouteWithChildren
   '/episodes/new': typeof AuthedEpisodesNewRoute
   '/episodes/': typeof AuthedEpisodesIndexRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/prompts': typeof AuthedPromptsRoute
   '/': typeof AuthedIndexRoute
   '/episodes/new': typeof AuthedEpisodesNewRoute
   '/episodes': typeof AuthedEpisodesIndexRoute
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/_authed/episodes': typeof AuthedEpisodesRouteRouteWithChildren
+  '/_authed/prompts': typeof AuthedPromptsRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/episodes/$id': typeof AuthedEpisodesIdRouteRouteWithChildren
   '/_authed/episodes/new': typeof AuthedEpisodesNewRoute
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/episodes'
+    | '/prompts'
     | '/episodes/$id'
     | '/episodes/new'
     | '/episodes/'
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/prompts'
     | '/'
     | '/episodes/new'
     | '/episodes'
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/_authed'
     | '/login'
     | '/_authed/episodes'
+    | '/_authed/prompts'
     | '/_authed/'
     | '/_authed/episodes/$id'
     | '/_authed/episodes/new'
@@ -160,6 +172,13 @@ declare module '@tanstack/react-router' {
       path: '/episodes'
       fullPath: '/episodes'
       preLoaderRoute: typeof AuthedEpisodesRouteRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/prompts': {
+      id: '/_authed/prompts'
+      path: '/prompts'
+      fullPath: '/prompts'
+      preLoaderRoute: typeof AuthedPromptsRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/episodes/': {
@@ -232,11 +251,13 @@ const AuthedEpisodesRouteRouteWithChildren =
 
 interface AuthedRouteChildren {
   AuthedEpisodesRouteRoute: typeof AuthedEpisodesRouteRouteWithChildren
+  AuthedPromptsRoute: typeof AuthedPromptsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedEpisodesRouteRoute: AuthedEpisodesRouteRouteWithChildren,
+  AuthedPromptsRoute: AuthedPromptsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
 }
 
