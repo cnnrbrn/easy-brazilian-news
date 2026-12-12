@@ -100,120 +100,130 @@ function EditEpisodePage() {
         title="Edit episode"
         description="The script locks once audio has been generated."
       />
-      <EpisodeForm
-        episodeId={id}
-        defaultValues={{
-          date: episode.date,
-          title: episode.title,
-          script: episode.script,
-          summary: episode.summary ?? '',
-          metaDescription: episode.metaDescription ?? '',
-        }}
-        scriptLocked={episode.hasAudio}
-        onSubmit={(input) => saveMutation.mutate(input)}
-        error={saveMutation.error}
-        isPending={saveMutation.isPending}
-        submitLabel="Save changes"
-        pendingLabel="Saving..."
-      />
+      {/* Content on the left; the short action cards stay in view beside it on wide screens. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-6">
+        <div>
+          <EpisodeForm
+            episodeId={id}
+            defaultValues={{
+              date: episode.date,
+              title: episode.title,
+              script: episode.script,
+              summary: episode.summary ?? '',
+              metaDescription: episode.metaDescription ?? '',
+            }}
+            scriptLocked={episode.hasAudio}
+            onSubmit={(input) => saveMutation.mutate(input)}
+            error={saveMutation.error}
+            isPending={saveMutation.isPending}
+            submitLabel="Save changes"
+            pendingLabel="Saving..."
+          />
 
-      <Card className="mt-6 [--card-spacing:--spacing(6)]">
-        <CardHeader>
-          <CardTitle>Audio</CardTitle>
-          <CardDescription>
-            {!episode.hasAudio && 'Generate the voiceover. This locks the script.'}
-            {episode.hasAudio && !isPublished && 'Audio generated.'}
-            {/* The API refuses too: the YouTube video wouldn't match the transcript any more. */}
-            {episode.hasAudio && isPublished && 'Audio generated. Unpublish to regenerate it.'}
-          </CardDescription>
-          <CardAction>
-            {episode.hasAudio ? (
-              <div className="flex flex-wrap justify-end gap-2">
+          <ThumbnailCard
+            episodeId={id}
+            hasThumbnail={episode.hasThumbnail}
+            savedVersion={episode.updatedAt}
+            // Refetches the episode: hasThumbnail turns true and updatedAt changes, which reloads the image.
+            onSaved={() =>
+              queryClient.invalidateQueries({ queryKey: episodeQueryOptions(id).queryKey })
+            }
+          />
+        </div>
+
+        <div className="lg:sticky lg:top-0 lg:self-start">
+          <Card className="mt-6 [--card-spacing:--spacing(6)]">
+            <CardHeader>
+              <CardTitle>Audio</CardTitle>
+              <CardDescription>
+                {!episode.hasAudio && 'Generate the voiceover. This locks the script.'}
+                {episode.hasAudio && !isPublished && 'Audio generated.'}
+                {/* The API refuses too: the YouTube video wouldn't match the transcript any more. */}
+                {episode.hasAudio && isPublished && 'Audio generated. Unpublish to regenerate it.'}
+              </CardDescription>
+              <CardAction>
+                {episode.hasAudio ? (
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          variant="outline"
+                          disabled={isPublished || generateMutation.isPending}
+                        >
+                          {generateMutation.isPending ? 'Regenerating...' : 'Regenerate audio'}
+                        </Button>
+                      }
+                      title="Regenerate the audio?"
+                      description="This reads the script again with the current voice settings. It clears the line breaks, and the video will need rendering again."
+                      confirmLabel="Regenerate"
+                      onConfirm={() => generateMutation.mutate(true)}
+                    />
+                    <Button asChild>
+                      <Link to="/episodes/$id/line-breaks" params={{ id }}>
+                        Edit line breaks
+                      </Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    disabled={generateMutation.isPending}
+                    onClick={() => generateMutation.mutate(false)}
+                  >
+                    {generateMutation.isPending ? 'Generating...' : 'Generate audio'}
+                  </Button>
+                )}
+              </CardAction>
+            </CardHeader>
+            {episode.hasAudio && (
+              <CardContent>
+                <EpisodeAudioPlayer episodeId={id} version={episode.updatedAt} />
+              </CardContent>
+            )}
+            {generateMutation.isError && (
+              <CardContent>
+                <p role="alert" className="text-sm text-destructive">
+                  {generateMutation.error.message}
+                </p>
+              </CardContent>
+            )}
+          </Card>
+
+          <PublishCard
+            episode={episode}
+            onSave={(input) => publishMutation.mutate(input)}
+            error={publishMutation.error}
+            isPending={publishMutation.isPending}
+          />
+
+          <Card className="mt-6 ring-destructive/30 [--card-spacing:--spacing(6)]">
+            <CardHeader>
+              <CardTitle>Danger zone</CardTitle>
+              <CardDescription>Deleting an episode removes it for good.</CardDescription>
+              <CardAction>
                 <ConfirmDialog
                   trigger={
-                    <Button variant="outline" disabled={isPublished || generateMutation.isPending}>
-                      {generateMutation.isPending ? 'Regenerating...' : 'Regenerate audio'}
+                    <Button variant="destructive" disabled={deleteMutation.isPending}>
+                      {deleteMutation.isPending ? 'Deleting...' : 'Delete episode'}
                     </Button>
                   }
-                  title="Regenerate the audio?"
-                  description="This reads the script again with the current voice settings. It clears the line breaks, and the video will need rendering again."
-                  confirmLabel="Regenerate"
-                  onConfirm={() => generateMutation.mutate(true)}
+                  title="Delete this episode?"
+                  description="This can't be undone."
+                  confirmLabel="Delete"
+                  destructive
+                  onConfirm={() => deleteMutation.mutate()}
                 />
-                <Button asChild>
-                  <Link to="/episodes/$id/line-breaks" params={{ id }}>
-                    Edit line breaks
-                  </Link>
-                </Button>
-              </div>
-            ) : (
-              <Button
-                disabled={generateMutation.isPending}
-                onClick={() => generateMutation.mutate(false)}
-              >
-                {generateMutation.isPending ? 'Generating...' : 'Generate audio'}
-              </Button>
+              </CardAction>
+            </CardHeader>
+            {deleteMutation.isError && (
+              <CardContent>
+                <p role="alert" className="text-sm text-destructive">
+                  Could not delete the episode.
+                </p>
+              </CardContent>
             )}
-          </CardAction>
-        </CardHeader>
-        {episode.hasAudio && (
-          <CardContent>
-            <EpisodeAudioPlayer episodeId={id} version={episode.updatedAt} />
-          </CardContent>
-        )}
-        {generateMutation.isError && (
-          <CardContent>
-            <p role="alert" className="text-sm text-destructive">
-              {generateMutation.error.message}
-            </p>
-          </CardContent>
-        )}
-      </Card>
-
-      <ThumbnailCard
-        episodeId={id}
-        hasThumbnail={episode.hasThumbnail}
-        savedVersion={episode.updatedAt}
-        // Refetches the episode: hasThumbnail turns true and updatedAt changes, which reloads the image.
-        onSaved={() =>
-          queryClient.invalidateQueries({ queryKey: episodeQueryOptions(id).queryKey })
-        }
-      />
-
-      <PublishCard
-        episode={episode}
-        onSave={(input) => publishMutation.mutate(input)}
-        error={publishMutation.error}
-        isPending={publishMutation.isPending}
-      />
-
-      <Card className="mt-6 ring-destructive/30 [--card-spacing:--spacing(6)]">
-        <CardHeader>
-          <CardTitle>Danger zone</CardTitle>
-          <CardDescription>Deleting an episode removes it for good.</CardDescription>
-          <CardAction>
-            <ConfirmDialog
-              trigger={
-                <Button variant="destructive" disabled={deleteMutation.isPending}>
-                  {deleteMutation.isPending ? 'Deleting...' : 'Delete episode'}
-                </Button>
-              }
-              title="Delete this episode?"
-              description="This can't be undone."
-              confirmLabel="Delete"
-              destructive
-              onConfirm={() => deleteMutation.mutate()}
-            />
-          </CardAction>
-        </CardHeader>
-        {deleteMutation.isError && (
-          <CardContent>
-            <p role="alert" className="text-sm text-destructive">
-              Could not delete the episode.
-            </p>
-          </CardContent>
-        )}
-      </Card>
+          </Card>
+        </div>
+      </div>
     </>
   );
 }
