@@ -33,3 +33,17 @@ const INSTRUCTIONS: Record<CopyField, string> = {
 export function copyPrompt(field: CopyField, script: string): Prompt {
   return { instructions: INSTRUCTIONS[field], input: script };
 }
+
+const ENGLISH_TITLES_INSTRUCTIONS = [
+  ABOUT_THE_SCRIPT,
+  'Write a short English title for each story, used in the YouTube title and its chapters.',
+  'One title per line, in script order, one line for every "# " line in the script.',
+  'Two to four words each, in Title Case, saying what the story is about, for example "New Rules for Big Tech".',
+  'Use only what the script says: add no names, numbers or details it does not contain.',
+  'Plain text only: no numbering, bullets, quotation marks or Markdown.',
+  'Reply with the titles and nothing else.',
+].join('\n');
+
+export function englishTitlesPrompt(script: string): Prompt {
+  return { instructions: ENGLISH_TITLES_INSTRUCTIONS, input: script };
+}
