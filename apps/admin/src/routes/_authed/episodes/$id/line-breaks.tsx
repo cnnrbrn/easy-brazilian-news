@@ -18,7 +18,10 @@ function LineBreaksPage() {
   return (
     // About as wide as the video, not the whole screen.
     <div className="max-w-3xl">
-      <PageHeader title="Line breaks" description="Click the word that ends each on-screen line." />
+      <PageHeader
+        title="Line breaks"
+        description="Each row is one screen in the video. Click a word to end the screen after it, or click a screen's last word to join it with the next."
+      />
       {episode.words ? (
         // key resets the editor's state when moving to another episode.
         <LineBreakEditor key={id} id={id} words={episode.words} />
