@@ -8,7 +8,12 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { writeCopySchema, type WriteCopyInput } from '@ebn/contracts';
+import {
+  writeCopySchema,
+  writeYoutubeCopySchema,
+  type WriteCopyInput,
+  type WriteYoutubeCopyInput,
+} from '@ebn/contracts';
 
 import { AdminGuard } from '../auth/admin.guard';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
@@ -32,5 +37,14 @@ export class CopyController {
     @Body(new ZodValidationPipe(writeCopySchema)) dto: WriteCopyInput,
   ) {
     return this.copy.write(id, dto);
+  }
+
+  @Post('episodes/:id/youtube-copy')
+  @HttpCode(200)
+  writeYoutube(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(writeYoutubeCopySchema)) dto: WriteYoutubeCopyInput,
+  ) {
+    return this.copy.writeYoutube(id, dto);
   }
 }

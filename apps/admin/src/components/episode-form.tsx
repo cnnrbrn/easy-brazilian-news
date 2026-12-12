@@ -1,8 +1,9 @@
-import type { CreateEpisodeInput } from '@ebn/contracts';
+import type { CreateEpisodeInput, UpdateEpisodeInput } from '@ebn/contracts';
 import { Link } from '@tanstack/react-router';
 import { useRef, useState, type SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
+import { writeCopy } from '@/api/copy';
 import { CopyWriter } from '@/components/copy-writer';
 import { RichTextEditor, type RichTextEditorHandle } from '@/components/rich-text-editor';
 import { Button } from '@/components/ui/button';
@@ -17,19 +18,24 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { YoutubeCard } from '@/components/youtube-card';
 import { fieldErrors } from '@/lib/form-errors';
 import { textToParagraphs } from '@/lib/text-to-paragraphs';
 
 // Google cuts descriptions off around here; the database column is this long too.
 const META_DESCRIPTION_MAX = 160;
 
+// The YouTube fields only exist on a saved episode, so a new one never sends them.
+export type EpisodeFormValues = CreateEpisodeInput &
+  Pick<UpdateEpisodeInput, 'youtubeTitle' | 'youtubeDescription'>;
+
 type EpisodeFormProps = {
-  defaultValues?: CreateEpisodeInput;
+  defaultValues?: EpisodeFormValues;
   // Only a saved episode has a script on the server for an LLM to write from.
   episodeId?: number;
   // Audio and word timings were generated from this exact script.
   scriptLocked?: boolean;
-  onSubmit: (input: CreateEpisodeInput) => void;
+  onSubmit: (input: EpisodeFormValues) => void;
   // The mutation's error and pending state; the form only displays them.
   error: unknown;
   isPending: boolean;
@@ -84,6 +90,10 @@ export function EpisodeForm({
       script: String(form.get('script')),
       summary: String(form.get('summary')),
       metaDescription: String(form.get('metaDescription')),
+      ...(form.has('youtubeTitle') && {
+        youtubeTitle: String(form.get('youtubeTitle')),
+        youtubeDescription: String(form.get('youtubeDescription')),
+      }),
     });
   }
 
@@ -116,7 +126,7 @@ export function EpisodeForm({
   }
 
   return (
-    // Two cards, one per job, and one Save for both below them.
+    // One card per job, and one Save for all of them below.
     <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
       <Card className="[--card-spacing:--spacing(6)]">
         <CardHeader className="border-b">
@@ -209,11 +219,10 @@ export function EpisodeForm({
                 <FieldTitle id="summary-label">Summary</FieldTitle>
                 {episodeId !== undefined && (
                   <CopyWriter
-                    episodeId={episodeId}
-                    field="summary"
+                    write={(provider) => writeCopy(episodeId, { field: 'summary', provider })}
                     label="Summary"
                     hasText={summaryHasText}
-                    onWritten={fillSummary}
+                    onWritten={({ text }) => fillSummary(text)}
                   />
                 )}
               </div>
@@ -238,11 +247,12 @@ export function EpisodeForm({
                 <FieldLabel htmlFor="metaDescription">Meta description</FieldLabel>
                 {episodeId !== undefined && (
                   <CopyWriter
-                    episodeId={episodeId}
-                    field="metaDescription"
+                    write={(provider) =>
+                      writeCopy(episodeId, { field: 'metaDescription', provider })
+                    }
                     label="Meta description"
                     hasText={metaDescriptionHasText}
-                    onWritten={fillMetaDescription}
+                    onWritten={({ text }) => fillMetaDescription(text)}
                   />
                 )}
               </div>
@@ -272,6 +282,15 @@ export function EpisodeForm({
           </FieldGroup>
         </CardContent>
       </Card>
+
+      {episodeId !== undefined && (
+        <YoutubeCard
+          episodeId={episodeId}
+          defaultTitle={defaultValues?.youtubeTitle ?? ''}
+          defaultDescription={defaultValues?.youtubeDescription ?? ''}
+          error={error}
+        />
+      )}
 
       {formError && <FieldError>{formError}</FieldError>}
       <div className="flex justify-end gap-2">

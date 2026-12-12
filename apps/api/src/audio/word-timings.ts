@@ -10,7 +10,7 @@ export type Alignment = {
 };
 
 // "--" in the script is an ElevenLabs pause cue, not a word.
-const PAUSE = /^-+$/;
+export const PAUSE = /^-+$/;
 
 function isInTitle(index: number, titles: TitleRange[]) {
   return titles.some((title) => index >= title.start && index < title.end);

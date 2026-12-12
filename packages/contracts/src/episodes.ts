@@ -3,6 +3,9 @@ import { z } from 'zod';
 import type { CoverColour } from './thumbnails.js';
 import { youtubeId } from './youtube.js';
 
+const NO_ANGLE_BRACKETS = /^[^<>]*$/;
+const NO_ANGLE_BRACKETS_MESSAGE = 'YouTube does not allow < or >';
+
 /**
  * A single word of the transcript, with the timings that came back from
  * ElevenLabs. `lineBreak` marks where the rendered video splits one on-screen
@@ -42,6 +45,19 @@ export const updateEpisodeSchema = createEpisodeSchema
       .max(255)
       .refine((url) => youtubeId(url) !== null, 'must be a link to a YouTube video')
       .optional(),
+    // Empty clears them. YouTube refuses < and > in both.
+    youtubeTitle: z
+      .string()
+      .trim()
+      .max(100)
+      .regex(NO_ANGLE_BRACKETS, NO_ANGLE_BRACKETS_MESSAGE)
+      .optional(),
+    youtubeDescription: z
+      .string()
+      .trim()
+      .max(5000)
+      .regex(NO_ANGLE_BRACKETS, NO_ANGLE_BRACKETS_MESSAGE)
+      .optional(),
   })
   // An empty body would build an UPDATE with nothing to set.
   .refine((value) => Object.keys(value).length > 0, {
@@ -77,6 +93,8 @@ export type EpisodeDetail = EpisodeListItem & {
   script: string;
   summary: string | null;
   metaDescription: string | null;
+  youtubeTitle: string | null;
+  youtubeDescription: string | null;
   audioDurationSecs: number | null;
   words: Word[] | null;
   renderedAt: string | null;

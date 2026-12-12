@@ -19,6 +19,8 @@ const episode: EpisodeDetail = {
   script: 'Choveu muito hoje.',
   summary: null,
   metaDescription: null,
+  youtubeTitle: null,
+  youtubeDescription: null,
   audioDurationSecs: 1.5,
   words: [
     { text: 'Choveu', start: 0, end: 0.5 },

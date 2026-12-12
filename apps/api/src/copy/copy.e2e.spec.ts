@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -107,5 +108,57 @@ describe('/api/admin copy', () => {
       .send({ field: 'metaDescription', provider: 'claude' })
       .expect(502);
     expect(tooLong.body.message).toMatch(/161 characters/);
+  });
+});
+
+describe('/api/admin youtube copy', () => {
+  async function withAudioAndSummary() {
+    await db
+      .update(episodes)
+      .set({
+        script: '# Chuva\nChoveu muito.\nPor hoje é só.',
+        summary: '<p>Heavy rain.</p>',
+        words: [
+          { text: 'Chuva', start: 0.5, end: 1, title: true },
+          { text: 'Choveu', start: 2, end: 2.5 },
+          { text: 'muito.', start: 2.5, end: 3 },
+          { text: 'Por', start: 70, end: 70.2 },
+          { text: 'hoje', start: 70.2, end: 70.4 },
+          { text: 'é', start: 70.4, end: 70.5 },
+          { text: 'só.', start: 70.5, end: 71 },
+        ],
+      })
+      .where(eq(episodes.id, episodeId));
+  }
+
+  it('400s before the audio exists', async () => {
+    await request(app.getHttpServer())
+      .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .expect(400);
+  });
+
+  it('builds the title and description from the English titles', async () => {
+    await withAudioAndSummary();
+    claude.generate.mockResolvedValue('Heavy Rain\n');
+
+    const res = await request(app.getHttpServer())
+      .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .expect(200);
+
+    expect(res.body.youtubeTitle).toBe('Slow Portuguese News: Heavy Rain');
+    expect(res.body.youtubeDescription).toContain('0:00 Intro\n0:00 Heavy Rain\n1:10 Goodbye');
+  });
+
+  it('502s when the titles do not match the stories', async () => {
+    await withAudioAndSummary();
+    claude.generate.mockResolvedValue('Heavy Rain\nFloods');
+
+    const res = await request(app.getHttpServer())
+      .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .expect(502);
+    expect(res.body.message).toMatch(/one title per story/);
   });
 });

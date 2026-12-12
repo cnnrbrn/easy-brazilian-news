@@ -98,6 +98,23 @@ describe('EpisodesService', () => {
       });
     });
 
+    it('saves the YouTube title and description, and clears them when sent empty', async () => {
+      const { id } = await service.create(input);
+
+      await expect(
+        service.update(id, {
+          youtubeTitle: 'Slow Portuguese News: Rain',
+          youtubeDescription: 'Oi',
+        }),
+      ).resolves.toMatchObject({
+        youtubeTitle: 'Slow Portuguese News: Rain',
+        youtubeDescription: 'Oi',
+      });
+      await expect(
+        service.update(id, { youtubeTitle: '', youtubeDescription: '' }),
+      ).resolves.toMatchObject({ youtubeTitle: null, youtubeDescription: null });
+    });
+
     it('allows a script edit before audio exists', async () => {
       const { id } = await service.create(input);
 

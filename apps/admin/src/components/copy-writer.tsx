@@ -1,9 +1,9 @@
-import type { CopyField, CopyProvider } from '@ebn/contracts';
+import type { CopyProvider } from '@ebn/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { ApiError } from '@/api/api-error';
-import { copyProvidersQueryOptions, writeCopy } from '@/api/copy';
+import { copyProvidersQueryOptions } from '@/api/copy';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,25 +22,33 @@ const PROVIDER_NAMES: Record<CopyProvider, string> = {
   deepseek: 'DeepSeek',
 };
 
-type CopyWriterProps = {
-  episodeId: number;
-  field: CopyField;
+type CopyWriterProps<Written> = {
+  // Asks the API to write with the chosen LLM.
+  write: (provider: CopyProvider) => Promise<Written>;
   // The field's visible label, such as "Summary", for the controls' accessible names.
   label: string;
+  // Defaults to "Replace the summary?" from the label.
+  confirmTitle?: string;
   // When the field has text, the admin confirms before it's replaced.
   hasText: () => boolean;
-  onWritten: (text: string) => void;
+  onWritten: (written: Written) => void;
 };
 
-// Picks an LLM and writes the field from the saved script. Hidden when no LLM has a key.
-export function CopyWriter({ episodeId, field, label, hasText, onWritten }: CopyWriterProps) {
+// Picks an LLM and writes from the saved episode. Hidden when no LLM has a key.
+export function CopyWriter<Written>({
+  write,
+  label,
+  confirmTitle = `Replace the ${label.toLowerCase()}?`,
+  hasText,
+  onWritten,
+}: CopyWriterProps<Written>) {
   const { data } = useQuery(copyProvidersQueryOptions);
   const [selected, setSelected] = useState<CopyProvider>();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const writeMutation = useMutation({
-    mutationFn: (provider: CopyProvider) => writeCopy(episodeId, { field, provider }),
-    onSuccess: ({ text }) => onWritten(text),
+    mutationFn: write,
+    onSuccess: (written) => onWritten(written),
   });
 
   const providers = data?.providers ?? [];
@@ -92,7 +100,7 @@ export function CopyWriter({ episodeId, field, label, hasText, onWritten }: Copy
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Replace the {label.toLowerCase()}?</AlertDialogTitle>
+            <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
             <AlertDialogDescription>
               {PROVIDER_NAMES[provider]} will write a new one in its place. Nothing is saved until
               you click Save changes.

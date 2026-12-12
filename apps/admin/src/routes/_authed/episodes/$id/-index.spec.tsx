@@ -19,6 +19,8 @@ const episode: EpisodeDetail = {
   script: 'Choveu muito em São Paulo hoje.',
   summary: '<p>Heavy <strong>rain</strong> in São Paulo.</p>',
   metaDescription: 'Rain in São Paulo.',
+  youtubeTitle: null,
+  youtubeDescription: null,
   audioDurationSecs: null,
   words: null,
   renderedAt: null,
@@ -57,6 +59,14 @@ function stubFetch(current: EpisodeDetail, { deleteStatus = 204, audioStatus = 2
     }
     if (init?.method === 'POST' && url === '/api/admin/episodes/1/copy') {
       return Promise.resolve(Response.json({ text: 'Storms flood the south.' }));
+    }
+    if (init?.method === 'POST' && url === '/api/admin/episodes/1/youtube-copy') {
+      return Promise.resolve(
+        Response.json({
+          youtubeTitle: 'Slow Portuguese News: Heavy Rain',
+          youtubeDescription: '0:00 Intro',
+        }),
+      );
     }
     if (url === '/api/admin/episodes/1') return Promise.resolve(Response.json(current));
     if (url === '/api/admin/episodes') {
@@ -123,6 +133,8 @@ describe('/episodes/$id', () => {
           script: 'Choveu muito em São Paulo hoje.',
           summary: '<p>Heavy <strong>rain</strong> in São Paulo.</p>',
           metaDescription: 'Rain in São Paulo.',
+          youtubeTitle: '',
+          youtubeDescription: '',
         }),
       }),
     );
@@ -165,6 +177,35 @@ describe('/episodes/$id', () => {
 
     expect(screen.getByLabelText('Meta description')).toHaveValue('Rain in São Paulo.');
     expect(fetchMock).not.toHaveBeenCalledWith('/api/admin/episodes/1/copy', expect.anything());
+  });
+
+  it('writes the YouTube fields with the chosen title start, and swaps it when changed', async () => {
+    const fetchMock = stubFetch(episode);
+    renderRoute('/episodes/1');
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByLabelText('Title start'), 'Slow Portuguese News');
+    await user.click(
+      await screen.findByRole('button', { name: 'Generate YouTube title and description' }),
+    );
+
+    await vi.waitFor(() =>
+      expect(screen.getByLabelText('YouTube title')).toHaveValue(
+        'Slow Portuguese News: Heavy Rain',
+      ),
+    );
+    expect(screen.getByLabelText('YouTube description')).toHaveValue('0:00 Intro');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/admin/episodes/1/youtube-copy',
+      expect.objectContaining({
+        body: JSON.stringify({ provider: 'claude', prefix: 'Slow Portuguese News' }),
+      }),
+    );
+
+    await user.selectOptions(screen.getByLabelText('Title start'), 'Portuguese Listening Practice');
+    expect(screen.getByLabelText('YouTube title')).toHaveValue(
+      'Portuguese Listening Practice: Heavy Rain',
+    );
   });
 
   it('locks the script once the episode has audio', async () => {

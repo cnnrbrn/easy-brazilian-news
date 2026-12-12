@@ -38,6 +38,8 @@ const detailColumns = {
   script: episodes.script,
   summary: episodes.summary,
   metaDescription: episodes.metaDescription,
+  youtubeTitle: episodes.youtubeTitle,
+  youtubeDescription: episodes.youtubeDescription,
   audioDurationSecs: episodes.audioDurationSecs,
   words: episodes.words,
   renderedAt: episodes.renderedAt,
@@ -180,6 +182,8 @@ export class EpisodesService {
           ...dto,
           summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
           metaDescription: emptyToNull(dto.metaDescription),
+          youtubeTitle: emptyToNull(dto.youtubeTitle),
+          youtubeDescription: emptyToNull(dto.youtubeDescription),
           updatedAt: new Date(),
         })
         .where(eq(episodes.id, id))

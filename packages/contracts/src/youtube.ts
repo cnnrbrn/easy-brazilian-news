@@ -1,3 +1,15 @@
+// What goes before the colon in a YouTube title, picked in the admin. Short, because search
+// results cut titles off at about 70 characters and the story titles need the rest.
+export const youtubeTitlePrefixes = [
+  'Slow Brazilian Portuguese News',
+  'Slow Portuguese News',
+  'Portuguese Listening Practice',
+  'Easy Brazilian Portuguese News',
+  'Slow Brazilian Listening Practice',
+] as const;
+
+export type YoutubeTitlePrefix = (typeof youtubeTitlePrefixes)[number];
+
 const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 
 // Every YouTube video ID is 11 letters, digits, "-" or "_".
