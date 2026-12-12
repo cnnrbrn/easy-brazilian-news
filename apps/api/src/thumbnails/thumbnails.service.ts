@@ -6,11 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import {
-  coverColourFor,
-  type GeneratedThumbnails,
-  type GenerateThumbnailsInput,
-} from '@ebn/contracts';
+import { type GeneratedThumbnails, type GenerateThumbnailsInput } from '@ebn/contracts';
 import { eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -49,16 +45,14 @@ export class ThumbnailsService {
 
     if (!episode) throw new NotFoundException(`Episode ${episodeId} not found`);
 
-    // The saved colour, so the thumbnail matches the episode's cover on the site.
-    // Every row has one since migration 0003; the fallback goes when the column becomes NOT NULL.
-    const colour = episode.coverColour ?? coverColourFor(episode.date);
     const story = mainStory(episode.script);
     // One call per subject, side by side, so it takes no longer than one call.
     const requests = thumbnailSubjects(direction).map((subject) => {
       const prompt = thumbnailPrompt({
         title: headline,
         date: episode.date,
-        colour,
+        // The saved colour, so the thumbnail matches the episode's cover on the site.
+        colour: episode.coverColour,
         subject,
         story,
         direction,
