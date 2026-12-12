@@ -6,8 +6,13 @@ export type Story = { title: string; sentences: string[] };
 const PAUSE = ' -- ';
 const LONG_PAUSE = ' -- -- --';
 
-// "notícias" is feminine, so two is "duas".
-const COUNT_WORDS: Record<number, string> = { 2: 'duas', 3: 'três', 4: 'quatro' };
+// "notícia" is feminine, so one is "uma" and two is "duas".
+const STORY_COUNTS: Record<number, string> = {
+  1: 'uma notícia',
+  2: 'duas notícias',
+  3: 'três notícias',
+  4: 'quatro notícias',
+};
 
 const OUTRO = [
   'Por hoje é só.',
@@ -17,13 +22,13 @@ const OUTRO = [
 ].join(PAUSE);
 
 function intro(storyCount: number) {
-  const countWord = COUNT_WORDS[storyCount];
-  if (!countWord) throw new Error(`No intro for ${storyCount} stories`);
+  const stories = STORY_COUNTS[storyCount];
+  if (!stories) throw new Error(`No intro for ${storyCount} stories`);
 
   const sentences = [
     'Olá.',
     'Bem-vindos às notícias do Brasil em português fácil.',
-    `Esta semana temos ${countWord} notícias para você.`,
+    `Esta semana temos ${stories} para você.`,
   ];
   return sentences.join(PAUSE) + LONG_PAUSE;
 }

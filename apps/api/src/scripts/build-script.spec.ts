@@ -18,11 +18,12 @@ describe('buildScript', () => {
   });
 
   it.each([
-    [3, 'três'],
-    [4, 'quatro'],
-  ])('says how many stories there are: %i is "%s"', (count, word) => {
+    [1, 'uma notícia'],
+    [3, 'três notícias'],
+    [4, 'quatro notícias'],
+  ])('says how many stories there are: %i is "%s"', (count, words) => {
     const stories = Array.from({ length: count }, () => rain);
 
-    expect(buildScript(stories)).toContain(`Esta semana temos ${word} notícias para você.`);
+    expect(buildScript(stories)).toContain(`Esta semana temos ${words} para você.`);
   });
 });
