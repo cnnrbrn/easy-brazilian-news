@@ -11,6 +11,7 @@ import {
   updateEpisode,
 } from '@/api/episodes';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { PublishStatusBadge, RenderStatusBadge } from '@/components/episode-badges';
 import { EpisodeAudioPlayer } from '@/components/episode-audio-player';
 import { EpisodeForm } from '@/components/episode-form';
 import { PageHeader } from '@/components/page-header';
@@ -99,6 +100,12 @@ function EditEpisodePage() {
       <PageHeader
         title="Edit episode"
         description="The script locks once audio has been generated."
+        actions={
+          <>
+            <RenderStatusBadge renderStatus={episode.renderStatus} />
+            <PublishStatusBadge status={episode.status} />
+          </>
+        }
       />
       {/* Content on the left; the short action cards stay in view beside it on wide screens. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-6">
