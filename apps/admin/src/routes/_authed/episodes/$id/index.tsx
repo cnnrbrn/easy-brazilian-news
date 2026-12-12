@@ -150,27 +150,20 @@ function EditEpisodePage() {
               </CardDescription>
               <CardAction>
                 {episode.hasAudio ? (
-                  <div className="flex flex-wrap justify-end gap-2">
-                    <ConfirmDialog
-                      trigger={
-                        <Button
-                          variant="outline"
-                          disabled={isPublished || generateMutation.isPending}
-                        >
-                          {generateMutation.isPending ? 'Regenerating...' : 'Regenerate audio'}
-                        </Button>
-                      }
-                      title="Regenerate the audio?"
-                      description="This reads the script again with the current voice settings. It clears the line breaks, and the video will need rendering again."
-                      confirmLabel="Regenerate"
-                      onConfirm={() => generateMutation.mutate(true)}
-                    />
-                    <Button asChild>
-                      <Link to="/episodes/$id/line-breaks" params={{ id }}>
-                        Edit line breaks
-                      </Link>
-                    </Button>
-                  </div>
+                  <ConfirmDialog
+                    trigger={
+                      <Button
+                        variant="outline"
+                        disabled={isPublished || generateMutation.isPending}
+                      >
+                        {generateMutation.isPending ? 'Regenerating...' : 'Regenerate audio'}
+                      </Button>
+                    }
+                    title="Regenerate the audio?"
+                    description="This reads the script again with the current voice settings. It clears the line breaks, and the video will need rendering again."
+                    confirmLabel="Regenerate"
+                    onConfirm={() => generateMutation.mutate(true)}
+                  />
                 ) : (
                   <Button
                     disabled={generateMutation.isPending}
@@ -193,6 +186,34 @@ function EditEpisodePage() {
                 </p>
               </CardContent>
             )}
+          </Card>
+
+          <Card className="mt-6 [--card-spacing:--spacing(6)]">
+            <CardHeader className="border-b">
+              <CardTitle>Video</CardTitle>
+              <CardDescription>
+                {!episode.hasAudio && 'Generate the audio first.'}
+                {episode.hasAudio && episode.renderStatus === 'done' && (
+                  <>
+                    Rendered to <code>renders/episode-{id}.mp4</code>.
+                  </>
+                )}
+                {episode.hasAudio && episode.renderStatus !== 'done' && (
+                  <>
+                    Check the line breaks, then run <code>pnpm render {id}</code>.
+                  </>
+                )}
+              </CardDescription>
+              {episode.hasAudio && (
+                <CardAction>
+                  <Button asChild>
+                    <Link to="/episodes/$id/line-breaks" params={{ id }}>
+                      Edit line breaks
+                    </Link>
+                  </Button>
+                </CardAction>
+              )}
+            </CardHeader>
           </Card>
 
           <PublishCard
