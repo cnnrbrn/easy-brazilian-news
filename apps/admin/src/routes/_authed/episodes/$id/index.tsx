@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import type { UpdateEpisodeInput } from '@ebn/contracts';
+import { toast } from 'sonner';
 
 import {
   deleteEpisode,
@@ -37,15 +38,17 @@ function EditEpisodePage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
+  // Stays on the page, so the next step (audio, thumbnail) is still in reach.
   const saveMutation = useMutation({
     mutationFn: (input: UpdateEpisodeInput) => updateEpisode(id, input),
-    onSuccess: async () => {
-      // ['episodes'] prefixes ['episodes', id], so this refetches the list and this episode.
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(episodeQueryOptions(id).queryKey, updated);
+      toast.success('Saved');
       await queryClient.invalidateQueries({
         queryKey: episodesQueryOptions.queryKey,
+        exact: true,
         refetchType: 'all',
       });
-      await navigate({ to: '/episodes' });
     },
   });
 
@@ -64,7 +67,7 @@ function EditEpisodePage() {
     },
   });
 
-  // Stays on the page, unlike Save changes, so the new status shows straight away.
+  // Stays on the page, so the new status shows straight away.
   const publishMutation = useMutation({
     mutationFn: (input: UpdateEpisodeInput) => updateEpisode(id, input),
     onSuccess: async (updated) => {

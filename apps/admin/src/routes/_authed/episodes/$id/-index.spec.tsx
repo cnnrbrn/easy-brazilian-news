@@ -101,7 +101,7 @@ describe('/episodes/$id', () => {
     );
   });
 
-  it('saves changes and returns to the list', async () => {
+  it('saves changes and stays on the episode', async () => {
     const fetchMock = stubFetch(episode);
     const { history } = renderRoute('/episodes/1');
     const user = userEvent.setup();
@@ -111,8 +111,8 @@ describe('/episodes/$id', () => {
     await user.type(title, 'Chuva forte no Rio');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(await screen.findByRole('heading', { name: 'Episodes' })).toBeInTheDocument();
-    expect(history.location.pathname).toBe('/episodes');
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    expect(history.location.pathname).toBe('/episodes/1');
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/admin/episodes/1',
       expect.objectContaining({
@@ -143,7 +143,7 @@ describe('/episodes/$id', () => {
       ),
     );
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
-    await screen.findByRole('heading', { name: 'Episodes' });
+    await screen.findByText('Saved');
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/admin/episodes/1',
       expect.objectContaining({
