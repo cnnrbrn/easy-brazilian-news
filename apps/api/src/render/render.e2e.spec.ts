@@ -58,6 +58,7 @@ async function insertEpisode(values: Partial<typeof episodes.$inferInsert> = {})
       title: 'Bom dia',
       slug: 'bom-dia',
       script: 'Bom dia.',
+      coverColour: 'coral',
       ...values,
     })
     .returning({ id: episodes.id });

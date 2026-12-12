@@ -43,9 +43,23 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.delete(episodes);
   await db.insert(episodes).values([
-    { date: '2026-09-01', title: 'Older', slug: 'older', script: 'Olá.', status: 'published' },
-    { date: '2026-09-08', title: 'Draft', slug: 'draft', script: 'Olá.' },
-    { date: '2026-09-15', title: 'Newer', slug: 'newer', script: 'Olá.', status: 'published' },
+    {
+      date: '2026-09-01',
+      title: 'Older',
+      slug: 'older',
+      script: 'Olá.',
+      coverColour: 'coral',
+      status: 'published',
+    },
+    { date: '2026-09-08', title: 'Draft', slug: 'draft', script: 'Olá.', coverColour: 'jade' },
+    {
+      date: '2026-09-15',
+      title: 'Newer',
+      slug: 'newer',
+      script: 'Olá.',
+      coverColour: 'blue',
+      status: 'published',
+    },
   ]);
 });
 
@@ -83,6 +97,7 @@ describe('/api/episodes?page=', () => {
         title: `Old ${index + 1}`,
         slug: `old-${index + 1}`,
         script: 'Olá.',
+        coverColour: 'coral' as const,
         status: 'published',
       })),
     );

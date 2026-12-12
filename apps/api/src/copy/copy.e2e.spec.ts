@@ -54,7 +54,13 @@ beforeEach(async () => {
   await db.delete(episodes);
   const [episode] = await db
     .insert(episodes)
-    .values({ date: '2026-09-18', title: 'Chuva', slug: 'chuva', script: 'Choveu muito.' })
+    .values({
+      date: '2026-09-18',
+      title: 'Chuva',
+      slug: 'chuva',
+      script: 'Choveu muito.',
+      coverColour: 'coral',
+    })
     .returning({ id: episodes.id });
   episodeId = episode!.id;
 });
