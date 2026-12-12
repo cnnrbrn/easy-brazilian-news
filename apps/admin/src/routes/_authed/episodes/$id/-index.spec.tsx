@@ -19,6 +19,8 @@ const episode: EpisodeDetail = {
   script: 'Choveu muito em São Paulo hoje.',
   summary: '<p>Heavy <strong>rain</strong> in São Paulo.</p>',
   metaDescription: 'Rain in São Paulo.',
+  youtubeTitle: null,
+  youtubeDescription: null,
   audioDurationSecs: null,
   words: null,
   renderedAt: null,

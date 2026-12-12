@@ -53,6 +53,9 @@ export const episodes = pgTable(
 
     summary: text('summary'),
     metaDescription: varchar('meta_description', { length: 160 }),
+    // YouTube's limits: 100 characters for a title, 5,000 for a description.
+    youtubeTitle: varchar('youtube_title', { length: 100 }),
+    youtubeDescription: varchar('youtube_description', { length: 5000 }),
 
     status: varchar('status', { length: 20 }).notNull().default('draft'),
 
