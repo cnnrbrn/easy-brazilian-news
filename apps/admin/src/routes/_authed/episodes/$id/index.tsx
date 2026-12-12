@@ -128,7 +128,7 @@ function EditEpisodePage() {
           </CardDescription>
           <CardAction>
             {episode.hasAudio ? (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
                 <ConfirmDialog
                   trigger={
                     <Button variant="outline" disabled={isPublished || generateMutation.isPending}>
