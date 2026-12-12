@@ -13,11 +13,10 @@ export type WriteRequest = {
   examples: string[];
 };
 
+// The checker only checks the language, so it gets no web search and no sources.
 export type CheckRequest = {
   prompt: string;
-  sites: string[];
-  // Only the stories and their sources: the checker finds each fact again itself.
-  stories: WrittenStory[];
+  stories: ScriptStory[];
   spanish: boolean;
 };
 

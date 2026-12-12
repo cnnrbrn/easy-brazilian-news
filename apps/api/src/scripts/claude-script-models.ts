@@ -1,7 +1,6 @@
 import { APIError } from '@anthropic-ai/sdk';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { BetaMessageParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
-import { z } from 'zod';
 
 import {
   ModelError,
@@ -12,45 +11,36 @@ import {
   type WriteRequest,
   type WrittenStory,
 } from './script-models';
+import { checkTask, writeTask, type JsonSchema } from './script-tasks';
 
 // A paused search, or a reminder to submit, takes another request. More than this means it's stuck.
 const MAX_REQUESTS = 6;
 
-// JSON schemas for the submit tools. Strict tools need every property required and no extras.
-const text = { type: 'string' } as const;
-
-function object(properties: Record<string, unknown>) {
-  return {
-    type: 'object' as const,
-    properties,
-    required: Object.keys(properties),
-    additionalProperties: false,
-  };
-}
-
-function list(items: unknown) {
-  return { type: 'array' as const, items };
-}
-
-const storyJson = object({ title: text, sentences: list(text) });
-const sourceJson = object({ title: text, url: text });
-
-// Checked again in code: the strict schema can't say "not empty".
-const storySchema = z.object({
-  title: z.string().trim().min(1),
-  sentences: z.array(z.string().trim().min(1)).min(1),
-});
-// Not .url(): a badly written link shouldn't throw the stories away. They're only shown.
-const sourceSchema = z.object({ title: z.string(), url: z.string() });
-
-type SubmitTool = { name: string; description: string; input_schema: ReturnType<typeof object> };
+type SubmitTool = { name: string; description: string; input_schema: JsonSchema };
 
 type ClaudeCall = {
   system: string;
   input: string;
-  sites: string[];
+  // Null: no web search. The checker only checks the language.
+  sites: string[] | null;
   submit: SubmitTool;
 };
+
+function tools(call: ClaudeCall) {
+  const submit = { ...call.submit, strict: true };
+  if (!call.sites) return [submit];
+  return [
+    {
+      type: 'web_search_20260318' as const,
+      name: 'web_search' as const,
+      allowed_domains: call.sites,
+      max_uses: 20,
+    },
+    // Only fetches links already in the conversation: pasted ones, and search results.
+    { type: 'web_fetch_20260318' as const, name: 'web_fetch' as const, max_uses: 10 },
+    submit,
+  ];
+}
 
 /**
  * Runs one call with web search until Claude calls the submit tool, and returns what it submitted.
@@ -70,17 +60,7 @@ async function requestUntilSubmitted(client: Anthropic, call: ClaudeCall): Promi
         max_tokens: 64000,
         system: call.system,
         messages,
-        tools: [
-          {
-            type: 'web_search_20260318',
-            name: 'web_search',
-            allowed_domains: call.sites,
-            max_uses: 20,
-          },
-          // Only fetches links already in the conversation: pasted ones, and search results.
-          { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 10 },
-          { ...call.submit, strict: true },
-        ],
+        tools: tools(call),
         output_config: { effort: 'high' },
         ...(container && { container }),
         // If Claude declines, the API retries on another model within the same call.
@@ -130,42 +110,21 @@ async function runUntilSubmitted(client: Anthropic, call: ClaudeCall): Promise<u
   }
 }
 
-function examplesBlock(examples: string[]) {
-  return examples.map((script) => `<example>\n${script}\n</example>`).join('\n');
-}
-
 export class ClaudeStoryWriter implements StoryWriter {
   constructor(private readonly client: Anthropic) {}
 
   async write(request: WriteRequest): Promise<WrittenStory[]> {
-    const topics = request.topics
-      ? `Use these topics or links. Check pasted facts and links too:\n${request.topics}`
-      : 'Pick the stories yourself.';
-
-    const input = [
-      `Today is ${new Date().toISOString().slice(0, 10)}. Write ${request.storyCount} stories.`,
-      topics,
-      `The latest published scripts, for the style, and so you don't repeat their stories:\n${examplesBlock(request.examples)}`,
-    ].join('\n\n');
-
     const submitted = await runUntilSubmitted(this.client, {
       system: request.prompt,
-      input,
+      input: writeTask.input(request),
       sites: request.sites,
       submit: {
         name: 'submit_stories',
-        description:
-          'Submit the finished stories, in order. Plain text: no "#" and no "--", the app adds those. Give the pages each story is based on.',
-        input_schema: object({
-          stories: list(object({ title: text, sentences: list(text), sources: list(sourceJson) })),
-        }),
+        description: `Submit ${writeTask.answer}`,
+        input_schema: writeTask.json,
       },
     });
-
-    const schema = z.object({
-      stories: z.array(storySchema.extend({ sources: z.array(sourceSchema) })),
-    });
-    return schema.parse(submitted).stories;
+    return writeTask.parse(submitted);
   }
 }
 
@@ -173,40 +132,16 @@ export class ClaudeStoryChecker implements StoryChecker {
   constructor(private readonly client: Anthropic) {}
 
   async check(request: CheckRequest): Promise<CheckedStories> {
-    const input = [
-      `Check these ${request.stories.length} stories. Find each fact again yourself.`,
-      `<stories>\n${JSON.stringify(request.stories, null, 2)}\n</stories>`,
-      request.spanish ? 'Also give each final story in Spanish.' : '',
-    ]
-      .filter(Boolean)
-      .join('\n\n');
-
-    // The Spanish field is only asked for when wanted.
-    const properties: Record<string, unknown> = {
-      stories: list(storyJson),
-      changes: list(object({ change: text, reason: text })),
-    };
-    if (request.spanish) properties.spanish = list(storyJson);
-
     const submitted = await runUntilSubmitted(this.client, {
       system: request.prompt,
-      input,
-      sites: request.sites,
+      input: checkTask.input(request),
+      sites: null,
       submit: {
         name: 'submit_check',
-        description:
-          'Submit the corrected stories, same number and order. Plain text: no "#" and no "--". List each change with its reason; an empty list if nothing changed.',
-        input_schema: object(properties),
+        description: `Submit ${checkTask.answer}`,
+        input_schema: checkTask.json(request.spanish),
       },
     });
-
-    const schema = z.object({
-      stories: z.array(storySchema),
-      changes: z.array(z.object({ change: z.string(), reason: z.string() })),
-      spanish: z.array(storySchema).optional(),
-    });
-    const checked = schema.parse(submitted);
-
-    return { ...checked, spanish: checked.spanish ?? null };
+    return checkTask.parse(submitted);
   }
 }
