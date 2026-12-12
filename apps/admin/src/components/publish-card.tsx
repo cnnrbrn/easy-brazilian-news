@@ -45,7 +45,7 @@ export function PublishCard({ episode, onSave, error, isPending }: PublishCardPr
   return (
     <form onSubmit={handleSubmit}>
       <Card className="mt-6 [--card-spacing:--spacing(6)]">
-        <CardHeader>
+        <CardHeader className="border-b">
           <CardTitle>Publish</CardTitle>
           <CardDescription>
             {isPublished

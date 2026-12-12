@@ -6,7 +6,7 @@ import { ApiError } from '@/api/api-error';
 import { CopyWriter } from '@/components/copy-writer';
 import { RichTextEditor, type RichTextEditorHandle } from '@/components/rich-text-editor';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Field,
   FieldDescription,
@@ -49,6 +49,7 @@ export function EpisodeForm({
 }: EpisodeFormProps) {
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
+  const [showWholeScript, setShowWholeScript] = useState(false);
   const [metaDescriptionLength, setMetaDescriptionLength] = useState(
     defaultValues?.metaDescription?.length ?? 0,
   );
@@ -98,6 +99,13 @@ export function EpisodeForm({
     .filter(Boolean)
     .join(' ');
 
+  // Locked, the script reads as text rather than an input, a few lines high until Show all.
+  let scriptClassName: string | undefined;
+  if (scriptLocked) {
+    scriptClassName = 'resize-none border-transparent bg-muted dark:bg-muted';
+    if (!showWholeScript) scriptClassName += ' max-h-32';
+  }
+
   // Field errors show under their inputs; anything else shows above the button.
   let formError: string | undefined;
   if (error instanceof ApiError) {
@@ -108,8 +116,12 @@ export function EpisodeForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6">
+    // Two cards, one per job, and one Save for both below them.
+    <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
       <Card className="[--card-spacing:--spacing(6)]">
+        <CardHeader className="border-b">
+          <CardTitle>Episode</CardTitle>
+        </CardHeader>
         <CardContent>
           <FieldGroup>
             <div className="grid gap-6 sm:grid-cols-[12rem_1fr]">
@@ -153,13 +165,25 @@ export function EpisodeForm({
                 defaultValue={defaultValues?.script}
                 // readOnly, not disabled: disabled fields are left out of FormData.
                 readOnly={scriptLocked}
+                className={scriptClassName}
                 aria-invalid={scriptErrors.length > 0 || undefined}
                 aria-describedby={scriptDescribedBy || undefined}
               />
               {scriptLocked ? (
-                <FieldDescription id="script-lock">
-                  Locked because audio has been generated from this script.
-                </FieldDescription>
+                <div className="flex items-center justify-between gap-2">
+                  <FieldDescription id="script-lock">
+                    Locked because audio has been generated from this script.
+                  </FieldDescription>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="w-auto"
+                    onClick={() => setShowWholeScript(!showWholeScript)}
+                  >
+                    {showWholeScript ? 'Show less' : 'Show all'}
+                  </Button>
+                </div>
               ) : (
                 <FieldDescription id="script-hint">
                   Put each story&apos;s title on its own line, starting with <code># </code>. For
@@ -168,10 +192,31 @@ export function EpisodeForm({
               )}
               <FieldError id="script-error" errors={scriptErrors} />
             </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
 
+      <Card className="[--card-spacing:--spacing(6)]">
+        <CardHeader className="border-b">
+          <CardTitle>Site text</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
             <Field data-invalid={summaryErrors.length > 0 || undefined}>
-              {/* Not a label: the editor is a contenteditable div, which a label can't point at. */}
-              <FieldTitle id="summary-label">Summary</FieldTitle>
+              {/* The LLM controls sit on the label row, so it's clear which field they fill. */}
+              <div className="flex items-center justify-between gap-2">
+                {/* Not a label: the editor is a contenteditable div, which a label can't point at. */}
+                <FieldTitle id="summary-label">Summary</FieldTitle>
+                {episodeId !== undefined && (
+                  <CopyWriter
+                    episodeId={episodeId}
+                    field="summary"
+                    label="Summary"
+                    hasText={summaryHasText}
+                    onWritten={fillSummary}
+                  />
+                )}
+              </div>
               <RichTextEditor
                 ref={summaryRef}
                 name="summary"
@@ -185,20 +230,22 @@ export function EpisodeForm({
               <FieldDescription id="summary-hint">
                 In English. Shown next to the video.
               </FieldDescription>
-              {episodeId !== undefined && (
-                <CopyWriter
-                  episodeId={episodeId}
-                  field="summary"
-                  label="Summary"
-                  hasText={summaryHasText}
-                  onWritten={fillSummary}
-                />
-              )}
               <FieldError id="summary-error" errors={summaryErrors} />
             </Field>
 
             <Field data-invalid={metaDescriptionErrors.length > 0 || undefined}>
-              <FieldLabel htmlFor="metaDescription">Meta description</FieldLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="metaDescription">Meta description</FieldLabel>
+                {episodeId !== undefined && (
+                  <CopyWriter
+                    episodeId={episodeId}
+                    field="metaDescription"
+                    label="Meta description"
+                    hasText={metaDescriptionHasText}
+                    onWritten={fillMetaDescription}
+                  />
+                )}
+              </div>
               <Textarea
                 ref={metaDescriptionRef}
                 id="metaDescription"
@@ -220,30 +267,21 @@ export function EpisodeForm({
                   {metaDescriptionLength}/{META_DESCRIPTION_MAX}
                 </strong>
               </FieldDescription>
-              {episodeId !== undefined && (
-                <CopyWriter
-                  episodeId={episodeId}
-                  field="metaDescription"
-                  label="Meta description"
-                  hasText={metaDescriptionHasText}
-                  onWritten={fillMetaDescription}
-                />
-              )}
               <FieldError id="metaDescription-error" errors={metaDescriptionErrors} />
             </Field>
-
-            {formError && <FieldError>{formError}</FieldError>}
           </FieldGroup>
         </CardContent>
-        <CardFooter className="justify-end gap-2">
-          <Button variant="outline" asChild>
-            <Link to="/episodes">Cancel</Link>
-          </Button>
-          <Button type="submit" disabled={isPending}>
-            {isPending ? pendingLabel : submitLabel}
-          </Button>
-        </CardFooter>
       </Card>
+
+      {formError && <FieldError>{formError}</FieldError>}
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" asChild>
+          <Link to="/episodes">Cancel</Link>
+        </Button>
+        <Button type="submit" disabled={isPending}>
+          {isPending ? pendingLabel : submitLabel}
+        </Button>
+      </div>
     </form>
   );
 }

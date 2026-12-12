@@ -57,7 +57,7 @@ export function CopyWriter({ episodeId, field, label, hasText, onWritten }: Copy
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col items-end gap-1">
       <div className="flex items-center gap-2">
         <select
           aria-label={`LLM for ${label}`}

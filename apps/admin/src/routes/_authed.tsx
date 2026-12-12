@@ -32,7 +32,7 @@ export const Route = createFileRoute('/_authed')({
             <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
             <AppBreadcrumbs />
           </header>
-          <div className="mx-auto w-full max-w-5xl p-6">
+          <div className="w-full p-6">
             <Outlet />
           </div>
         </SidebarInset>
