@@ -6,6 +6,7 @@ import { ApiError } from '@/api/api-error';
 import { writeCopy } from '@/api/copy';
 import { CopyWriter } from '@/components/copy-writer';
 import { RichTextEditor, type RichTextEditorHandle } from '@/components/rich-text-editor';
+import { ScriptWriterCard } from '@/components/script-writer-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -53,6 +54,7 @@ export function EpisodeForm({
   submitLabel,
   pendingLabel,
 }: EpisodeFormProps) {
+  const scriptRef = useRef<HTMLTextAreaElement>(null);
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
   const [showWholeScript, setShowWholeScript] = useState(false);
@@ -128,6 +130,16 @@ export function EpisodeForm({
   return (
     // One card per job, and one Save for all of them below.
     <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
+      {/* New episodes only: a saved one already has its script. */}
+      {episodeId === undefined && (
+        <ScriptWriterCard
+          hasScript={() => (scriptRef.current?.value ?? '') !== ''}
+          onWritten={(script) => {
+            if (scriptRef.current) scriptRef.current.value = script;
+          }}
+        />
+      )}
+
       <Card className="[--card-spacing:--spacing(6)]">
         <CardHeader className="border-b">
           <CardTitle>Episode</CardTitle>
@@ -168,6 +180,7 @@ export function EpisodeForm({
             <Field data-invalid={scriptErrors.length > 0 || undefined}>
               <FieldLabel htmlFor="script">Script</FieldLabel>
               <Textarea
+                ref={scriptRef}
                 id="script"
                 name="script"
                 required
