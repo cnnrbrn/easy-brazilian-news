@@ -9,6 +9,7 @@ import { FeedbackModule } from './feedback/feedback.module';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
 import { RenderModule } from './render/render.module';
+import { ScriptPromptsModule } from './script-prompts/script-prompts.module';
 import { ThumbnailsModule } from './thumbnails/thumbnails.module';
 
 @Module({
@@ -21,6 +22,7 @@ import { ThumbnailsModule } from './thumbnails/thumbnails.module';
     CopyModule,
     FeedbackModule,
     ThumbnailsModule,
+    ScriptPromptsModule,
   ],
   controllers: [HealthController],
   providers: [HealthService],

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useMatchRoute, useNavigate } from '@tanstack/react-router';
-import { ListVideo, LogOut, Newspaper } from 'lucide-react';
+import { ListVideo, LogOut, Newspaper, ScrollText } from 'lucide-react';
 
 import { ThemeToggle } from '@/components/theme-toggle';
 import {
@@ -31,6 +31,7 @@ export function AppSidebar() {
 
   // Fuzzy, so it stays active on /episodes/new and /episodes/$id.
   const isEpisodes = Boolean(matchRoute({ to: '/episodes', fuzzy: true }));
+  const isPrompts = Boolean(matchRoute({ to: '/prompts' }));
 
   return (
     <Sidebar variant="inset" collapsible="icon">
@@ -61,6 +62,14 @@ export function AppSidebar() {
                   <Link to="/episodes">
                     <ListVideo />
                     <span>Episodes</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isPrompts} tooltip="Prompts">
+                  <Link to="/prompts">
+                    <ScrollText />
+                    <span>Prompts</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

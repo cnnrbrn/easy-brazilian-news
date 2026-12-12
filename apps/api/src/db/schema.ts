@@ -1,8 +1,11 @@
 import type { CoverColour, Word } from '@ebn/contracts';
+import { sql } from 'drizzle-orm';
 import {
+  check,
   customType,
   date,
   index,
+  integer,
   jsonb,
   pgTable,
   real,
@@ -70,5 +73,23 @@ export const episodes = pgTable(
 
 export type EpisodeRow = typeof episodes.$inferSelect;
 export type NewEpisodeRow = typeof episodes.$inferInsert;
+
+// The prompts for writing scripts. Kept in the database, not the repo, because the repo is public.
+// One row: the check stops a second one, so there's never a question of which is current.
+export const scriptPrompts = pgTable(
+  'script_prompts',
+  {
+    id: integer('id').primaryKey().default(1),
+    writerPrompt: text('writer_prompt').notNull().default(''),
+    checkerPrompt: text('checker_prompt').notNull().default(''),
+    // Web search only searches these.
+    allowedSites: text('allowed_sites')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [check('script_prompts_one_row', sql`${table.id} = 1`)],
+);
 
 export * from './auth-schema';
