@@ -133,7 +133,7 @@ function EditEpisodePage() {
 
         <div className="lg:sticky lg:top-0 lg:self-start">
           <Card className="mt-6 [--card-spacing:--spacing(6)]">
-            <CardHeader>
+            <CardHeader className="border-b">
               <CardTitle>Audio</CardTitle>
               <CardDescription>
                 {!episode.hasAudio && 'Generate the voiceover. This locks the script.'}
@@ -196,7 +196,7 @@ function EditEpisodePage() {
           />
 
           <Card className="mt-6 ring-destructive/30 [--card-spacing:--spacing(6)]">
-            <CardHeader>
+            <CardHeader className="border-b">
               <CardTitle>Danger zone</CardTitle>
               <CardDescription>Deleting an episode removes it for good.</CardDescription>
               <CardAction>

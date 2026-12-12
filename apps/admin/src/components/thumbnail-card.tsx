@@ -79,7 +79,7 @@ export function ThumbnailCard({
 
   return (
     <Card className="mt-6 [--card-spacing:--spacing(6)]">
-      <CardHeader>
+      <CardHeader className="border-b">
         <CardTitle>YouTube thumbnail</CardTitle>
         <CardDescription>
           {hasThumbnail
