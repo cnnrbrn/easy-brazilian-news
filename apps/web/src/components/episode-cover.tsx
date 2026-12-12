@@ -1,4 +1,4 @@
-import { coverColourFor, type CoverColour, type PublicEpisode, youtubeId } from '@ebn/contracts';
+import { type CoverColour, type PublicEpisode, youtubeId } from '@ebn/contracts';
 import { useState } from 'react';
 
 import { youtubeThumbnailPath } from '../lib/youtube-thumbnail';
@@ -24,9 +24,8 @@ const coverSizes = {
 export const tagDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
 
 // The colour saved on the episode, the same one its YouTube thumbnail was drawn in.
-// Every episode has one since migration 0003; the fallback goes when the column becomes NOT NULL.
 export function coverColour(episode: PublicEpisode) {
-  return coverClassNames[episode.coverColour ?? coverColourFor(episode.date)];
+  return coverClassNames[episode.coverColour];
 }
 
 type EpisodeCoverProps = {
