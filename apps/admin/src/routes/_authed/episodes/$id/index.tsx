@@ -118,6 +118,8 @@ function EditEpisodePage() {
               script: episode.script,
               summary: episode.summary ?? '',
               metaDescription: episode.metaDescription ?? '',
+              youtubeTitle: episode.youtubeTitle ?? '',
+              youtubeDescription: episode.youtubeDescription ?? '',
             }}
             scriptLocked={episode.hasAudio}
             onSubmit={(input) => saveMutation.mutate(input)}

@@ -1,4 +1,10 @@
-import type { CopyProviders, WriteCopyInput, WrittenCopy } from '@ebn/contracts';
+import type {
+  CopyProviders,
+  WriteCopyInput,
+  WriteYoutubeCopyInput,
+  WrittenCopy,
+  WrittenYoutubeCopy,
+} from '@ebn/contracts';
 import { queryOptions } from '@tanstack/react-query';
 
 import { toApiError } from './api-error';
@@ -28,4 +34,19 @@ export async function writeCopy(episodeId: number, input: WriteCopyInput): Promi
   if (!res.ok) throw await toApiError(res);
 
   return res.json() as Promise<WrittenCopy>;
+}
+
+export async function writeYoutubeCopy(
+  episodeId: number,
+  input: WriteYoutubeCopyInput,
+): Promise<WrittenYoutubeCopy> {
+  const res = await fetch(`/api/admin/episodes/${episodeId}/youtube-copy`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+
+  if (!res.ok) throw await toApiError(res);
+
+  return res.json() as Promise<WrittenYoutubeCopy>;
 }

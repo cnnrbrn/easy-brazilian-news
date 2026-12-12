@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { copyProvidersQueryOptions } from '@/api/copy';
+import { copyProvidersQueryOptions, writeCopy } from '@/api/copy';
 
 import { CopyWriter } from './copy-writer';
 
@@ -19,8 +19,7 @@ function renderWriter(providers: string[], writeResponse?: Response) {
   const { container } = render(
     <QueryClientProvider client={queryClient}>
       <CopyWriter
-        episodeId={1}
-        field="summary"
+        write={(provider) => writeCopy(1, { field: 'summary', provider })}
         label="Summary"
         hasText={() => false}
         onWritten={onWritten}
@@ -53,7 +52,7 @@ describe('CopyWriter', () => {
     await user.selectOptions(await screen.findByLabelText('LLM for Summary'), 'DeepSeek');
     await user.click(screen.getByRole('button', { name: 'Generate Summary' }));
 
-    await vi.waitFor(() => expect(onWritten).toHaveBeenCalledWith('Heavy rain.'));
+    await vi.waitFor(() => expect(onWritten).toHaveBeenCalledWith({ text: 'Heavy rain.' }));
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/admin/episodes/1/copy',
       expect.objectContaining({

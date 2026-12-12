@@ -8,6 +8,8 @@ export const youtubeTitlePrefixes = [
   'Slow Brazilian Listening Practice',
 ] as const;
 
+export type YoutubeTitlePrefix = (typeof youtubeTitlePrefixes)[number];
+
 const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 
 // Every YouTube video ID is 11 letters, digits, "-" or "_".
