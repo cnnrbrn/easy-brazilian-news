@@ -10,6 +10,7 @@ import {
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
+      position="top-center"
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,
@@ -20,9 +21,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          '--normal-bg': 'var(--popover)',
-          '--normal-text': 'var(--popover-foreground)',
-          '--normal-border': 'var(--border)',
+          // Inverted, so it stands out on the page in light and dark mode.
+          '--normal-bg': 'var(--foreground)',
+          '--normal-text': 'var(--background)',
+          '--normal-border': 'var(--foreground)',
           '--border-radius': 'var(--radius)',
         } as React.CSSProperties
       }
