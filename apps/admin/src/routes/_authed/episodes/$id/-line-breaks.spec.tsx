@@ -113,14 +113,12 @@ describe('/episodes/$id/line-breaks', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
-  it('warns about a long block until a line break splits it', async () => {
+  it('warns about a long screen until a line break splits it', async () => {
     stubFetch({ loadedEpisode: longEpisode });
     renderRoute('/episodes/1/line-breaks');
     const user = userEvent.setup();
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Blocks too long for the screen: 1',
-    );
+    expect(await screen.findByRole('status')).toHaveTextContent('Screens too long: 1');
 
     await user.click(screen.getByRole('button', { name: /^word4/ }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
