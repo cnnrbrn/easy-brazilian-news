@@ -1,5 +1,5 @@
-import type { EpisodeDetail, UpdateEpisodeInput } from '@ebn/contracts';
-import type { SubmitEvent } from 'react';
+import { youtubeId, type EpisodeDetail, type UpdateEpisodeInput } from '@ebn/contracts';
+import { useState, type SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
 import { Button } from '@/components/ui/button';
@@ -25,14 +25,17 @@ type PublishCardProps = {
 
 export function PublishCard({ episode, onSave, error, isPending }: PublishCardProps) {
   const isPublished = episode.status === 'published';
+  const [youtubeUrl, setYoutubeUrl] = useState(episode.youtubeUrl ?? '');
+  const hasUrl = youtubeUrl.trim() !== '';
+  // The saved link, not the one being typed, so the player only shows a video that is on the episode.
+  const videoId = episode.youtubeUrl ? youtubeId(episode.youtubeUrl) : null;
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const youtubeUrl = String(new FormData(event.currentTarget).get('youtubeUrl')).trim();
     const input: UpdateEpisodeInput = { status: 'published' };
     // Left out when empty: the API then says the URL is missing, instead of "invalid URL".
-    if (youtubeUrl) input.youtubeUrl = youtubeUrl;
+    if (hasUrl) input.youtubeUrl = youtubeUrl.trim();
     onSave(input);
   }
 
@@ -53,7 +56,16 @@ export function PublishCard({ episode, onSave, error, isPending }: PublishCardPr
               : 'Upload the video to YouTube, then paste its link here.'}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-6">
+          {videoId && (
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+              title={`YouTube video: ${episode.title}`}
+              className="aspect-video w-full rounded-md"
+              allow="encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          )}
           <Field data-invalid={urlErrors.length > 0 || undefined}>
             <FieldLabel htmlFor="youtubeUrl">YouTube URL</FieldLabel>
             <Input
@@ -61,7 +73,8 @@ export function PublishCard({ episode, onSave, error, isPending }: PublishCardPr
               name="youtubeUrl"
               type="url"
               placeholder="https://www.youtube.com/watch?v=..."
-              defaultValue={episode.youtubeUrl ?? ''}
+              value={youtubeUrl}
+              onChange={(event) => setYoutubeUrl(event.target.value)}
               aria-invalid={urlErrors.length > 0 || undefined}
               aria-describedby={urlErrors.length > 0 ? 'youtubeUrl-error' : undefined}
             />
@@ -75,7 +88,7 @@ export function PublishCard({ episode, onSave, error, isPending }: PublishCardPr
             </p>
           )}
           <div className="flex gap-3">
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || !hasUrl}>
               {isPending ? 'Saving...' : submitLabel}
             </Button>
             {isPublished && (
