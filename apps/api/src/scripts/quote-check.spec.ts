@@ -69,6 +69,17 @@ describe('quoteProblems', () => {
     ).toEqual([]);
   });
 
+  it('reads "e" between two numbers as two numbers', () => {
+    const quote = 'R$ 76,2 bilhões no acumulado entre 2027 e 2030';
+    expect(
+      quoteProblems(
+        'Mais de setenta bilhões entre dois mil e vinte e sete e dois mil e trinta.',
+        quote,
+        quote,
+      ),
+    ).toEqual([]);
+  });
+
   it('does not count "um" and "uma" as numbers on their own', () => {
     expect(quoteProblems('Uma pessoa morreu.', 'a medida vale', ARTICLE)).toEqual([]);
   });

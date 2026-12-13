@@ -78,8 +78,16 @@ const SCALES: Record<string, number> = {
 
 type FoundNumber = { text: string; value: number; isYear: boolean };
 
-const isNumberWord = (token: string | undefined): boolean =>
-  token !== undefined && (token in WORD_VALUES || token in SCALES);
+// "e" adds a smaller part: "vinte e sete", "mil e setecentos". In "vinte e sete e dois mil",
+// nothing is smaller than "sete", so "dois mil" is a new number.
+function isSmallerPart(previous: string | undefined, next: string | undefined): boolean {
+  const previousValue = WORD_VALUES[previous ?? ''] ?? SCALES[previous ?? ''];
+  const nextValue = WORD_VALUES[next ?? ''];
+  if (previousValue === undefined || nextValue === undefined) return false;
+  // 1 for "sete", 10 for "vinte", 1000 for "mil".
+  const place = 10 ** Math.floor(Math.log10(previousValue));
+  return nextValue < place;
+}
 
 // "1.720" is 1720 and "9,3" is 9.3, the Portuguese way. "1.5" stays 1.5.
 function digitValue(token: string): number {
@@ -122,7 +130,11 @@ function readWords(tokens: string[], start: number): { found: FoundNumber; next:
       current = 0;
     } else if (value !== undefined) {
       current += value;
-    } else if (token === 'e' && end > start && isNumberWord(tokens[index + 1])) {
+    } else if (
+      token === 'e' &&
+      end > start &&
+      isSmallerPart(tokens[index - 1], tokens[index + 1])
+    ) {
       index += 1;
       continue;
     } else {
