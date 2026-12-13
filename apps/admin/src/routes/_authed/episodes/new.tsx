@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
 import { createEpisode, episodesQueryOptions } from '@/api/episodes';
-import { EpisodeForm } from '@/components/episode-form';
+import { NewEpisodeForm } from '@/components/new-episode-form';
 import { PageHeader } from '@/components/page-header';
 
 export const Route = createFileRoute('/_authed/episodes/new')({
@@ -30,12 +30,10 @@ function NewEpisodePage() {
     <>
       <PageHeader title="New episode" />
 
-      <EpisodeForm
+      <NewEpisodeForm
         onSubmit={(input) => mutation.mutate(input)}
         error={mutation.error}
         isPending={mutation.isPending}
-        submitLabel="Create episode"
-        pendingLabel="Creating..."
       />
     </>
   );
