@@ -44,6 +44,9 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
   OPENAI_API_KEY: z.string().min(1).optional(),
   DEEPSEEK_API_KEY: z.string().min(1).optional(),
+  GLM_API_KEY: z.string().min(1).optional(),
+  // "claude" tries Claude Sonnet as the script writer and checker.
+  SCRIPT_MODELS: z.enum(['cheap', 'claude']).default('cheap'),
 });
 
 export type Env = z.infer<typeof envSchema>;
