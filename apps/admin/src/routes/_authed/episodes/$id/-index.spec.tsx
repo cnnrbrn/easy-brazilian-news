@@ -130,6 +130,8 @@ describe('/episodes/$id', () => {
         body: JSON.stringify({
           date: '2026-10-02',
           title: 'Chuva forte no Rio',
+          // Editing the title leaves the slug alone.
+          slug: 'chuva-forte-em-sao-paulo',
           script: 'Choveu muito em São Paulo hoje.',
           summary: '<p>Heavy <strong>rain</strong> in São Paulo.</p>',
           metaDescription: 'Rain in São Paulo.',

@@ -79,7 +79,7 @@ describe('/episodes/new', () => {
   it('shows the API message when the episode already exists', async () => {
     stubFetch(async () =>
       Response.json(
-        { message: 'An episode with that date or title already exists', statusCode: 409 },
+        { message: 'An episode with that date or slug already exists', statusCode: 409 },
         { status: 409 },
       ),
     );
@@ -88,7 +88,7 @@ describe('/episodes/new', () => {
     await fillAndSubmit();
 
     expect(
-      await screen.findByText('An episode with that date or title already exists'),
+      await screen.findByText('An episode with that date or slug already exists'),
     ).toBeInTheDocument();
   });
 

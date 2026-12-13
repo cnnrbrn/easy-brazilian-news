@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { SLUG_PATTERN } from './slug.js';
 import type { CoverColour } from './thumbnails.js';
 import { youtubeId } from './youtube.js';
 
@@ -24,7 +25,7 @@ export type Word = {
 export const createEpisodeSchema = z
   .object({
     // Kept as a string so no timezone gets involved.
-    date: z.string().date('must be a real YYYY-MM-DD date'),
+    date: z.iso.date('must be a real YYYY-MM-DD date'),
     title: z.string().trim().min(1).max(200),
     script: z.string().trim(), // Can be empty until audio is generated.
     summary: z.string().trim().optional(), // HTML, cleaned by the API. Empty clears it.
@@ -39,6 +40,13 @@ export const updateEpisodeSchema = createEpisodeSchema
   .partial()
   .extend({
     status: z.enum(['draft', 'published']).optional(),
+    // The episode's URL on the site. Changing it after publishing breaks links to the old one.
+    slug: z
+      .string()
+      .trim()
+      .max(200)
+      .regex(SLUG_PATTERN, 'use lowercase letters, numbers and single hyphens')
+      .optional(),
     // Any URL isn't enough: the site needs a video ID from it to play the episode.
     youtubeUrl: z
       .string()

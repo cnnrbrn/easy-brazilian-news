@@ -1,4 +1,4 @@
-import type { CreateEpisodeInput, UpdateEpisodeInput } from '@ebn/contracts';
+import { slugify, type CreateEpisodeInput, type UpdateEpisodeInput } from '@ebn/contracts';
 import { Link } from '@tanstack/react-router';
 import { useRef, useState, type SubmitEvent } from 'react';
 
@@ -25,9 +25,9 @@ import { textToParagraphs } from '@/lib/text-to-paragraphs';
 // Google cuts descriptions off around here; the database column is this long too.
 const META_DESCRIPTION_MAX = 160;
 
-// The YouTube fields only exist on a saved episode, so a new one never sends them.
+// The slug and YouTube fields only exist on a saved episode, so a new one never sends them.
 export type EpisodeFormValues = CreateEpisodeInput &
-  Pick<UpdateEpisodeInput, 'youtubeTitle' | 'youtubeDescription'>;
+  Pick<UpdateEpisodeInput, 'slug' | 'youtubeTitle' | 'youtubeDescription'>;
 
 type EpisodeFormProps = {
   defaultValues?: EpisodeFormValues;
@@ -54,6 +54,7 @@ export function EpisodeForm({
   pendingLabel,
 }: EpisodeFormProps) {
   const titleRef = useRef<HTMLInputElement>(null);
+  const slugRef = useRef<HTMLInputElement>(null);
   const scriptRef = useRef<HTMLTextAreaElement>(null);
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
@@ -87,6 +88,10 @@ export function EpisodeForm({
     if (titleRef.current) titleRef.current.value = text;
   }
 
+  function fillSlugFromTitle() {
+    if (slugRef.current) slugRef.current.value = slugify(titleRef.current?.value ?? '');
+  }
+
   function fillSummary(text: string) {
     summaryRef.current?.setContent(textToParagraphs(text));
   }
@@ -104,6 +109,7 @@ export function EpisodeForm({
     onSubmit({
       date: String(form.get('date')),
       title: String(form.get('title')),
+      ...(form.has('slug') && { slug: String(form.get('slug')) }),
       script: String(form.get('script')),
       summary: String(form.get('summary')),
       metaDescription: String(form.get('metaDescription')),
@@ -116,6 +122,7 @@ export function EpisodeForm({
 
   const dateErrors = fieldErrors(error, 'date');
   const titleErrors = fieldErrors(error, 'title');
+  const slugErrors = fieldErrors(error, 'slug');
   const scriptErrors = fieldErrors(error, 'script');
   const summaryErrors = fieldErrors(error, 'summary');
   const metaDescriptionErrors = fieldErrors(error, 'metaDescription');
@@ -192,6 +199,30 @@ export function EpisodeForm({
                 aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
               />
               <FieldError id="title-error" errors={titleErrors} />
+            </Field>
+
+            <Field data-invalid={slugErrors.length > 0 || undefined}>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="slug">Slug</FieldLabel>
+                <Button type="button" variant="outline" size="sm" onClick={fillSlugFromTitle}>
+                  From title
+                </Button>
+              </div>
+              <Input
+                ref={slugRef}
+                id="slug"
+                name="slug"
+                type="text"
+                maxLength={200}
+                defaultValue={defaultValues?.slug}
+                aria-invalid={slugErrors.length > 0 || undefined}
+                aria-describedby={slugErrors.length > 0 ? 'slug-hint slug-error' : 'slug-hint'}
+              />
+              <FieldDescription id="slug-hint">
+                The episode&apos;s address on the site. Changing it after publishing breaks old
+                links.
+              </FieldDescription>
+              <FieldError id="slug-error" errors={slugErrors} />
             </Field>
 
             <Field data-invalid={scriptErrors.length > 0 || undefined}>

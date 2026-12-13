@@ -1,6 +1,5 @@
+import { slugify } from '@ebn/contracts';
 import { describe, expect, it } from 'vitest';
-
-import { slugify } from './slug';
 
 describe('slugify', () => {
   it('lowercases and joins words with hyphens', () => {

@@ -6,13 +6,17 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { CreateEpisodeInput, LineBreaksInput, UpdateEpisodeInput } from '@ebn/contracts';
+import {
+  slugify,
+  type CreateEpisodeInput,
+  type LineBreaksInput,
+  type UpdateEpisodeInput,
+} from '@ebn/contracts';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { ElevenLabsClient } from '../audio/elevenlabs.client';
 import { prepareScript } from '../audio/prepare-script';
 import { toWords } from '../audio/word-timings';
-import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
 import { cleanSummary } from './clean-summary';
@@ -157,7 +161,7 @@ export class EpisodesService {
     return row.audioData;
   }
 
-  // The slug is set once on create; changing it would break published URLs.
+  // The slug comes from the title on create. The admin can change it, which breaks old links once published.
   async update(id: number, dto: UpdateEpisodeInput) {
     if (dto.script !== undefined) {
       const current = await this.findOne(id);
@@ -293,7 +297,7 @@ export class EpisodesService {
       return await query();
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictException('An episode with that date or title already exists');
+        throw new ConflictException('An episode with that date or slug already exists');
       }
       throw error;
     }

@@ -1,5 +1,8 @@
+// What slugify returns, and all a slug saved by hand may contain.
+export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 /**
- * Turns an episode title into a URL slug.
+ * Turns an episode title into a URL slug. Shared, so the admin's From title matches the API.
  *
  * Portuguese titles carry diacritics that must not survive into a URL, so the
  * string is decomposed (NFD) and the combining marks stripped before anything
