@@ -61,6 +61,7 @@ export function EpisodeForm({
   const [showWholeScript, setShowWholeScript] = useState(false);
   // Generate writes from the script, so its buttons wait for one.
   const [hasScript, setHasScript] = useState((defaultValues?.script ?? '') !== '');
+  const [hasTitle, setHasTitle] = useState((defaultValues?.title ?? '') !== '');
   const [metaDescriptionLength, setMetaDescriptionLength] = useState(
     defaultValues?.metaDescription?.length ?? 0,
   );
@@ -86,6 +87,8 @@ export function EpisodeForm({
   // Fills the field only; nothing is saved until Save changes.
   function fillTitle(text: string) {
     if (titleRef.current) titleRef.current.value = text;
+    // Setting the value in code fires no change event.
+    setHasTitle(text.trim() !== '');
   }
 
   function fillSlugFromTitle() {
@@ -194,6 +197,7 @@ export function EpisodeForm({
                 type="text"
                 maxLength={200}
                 defaultValue={defaultValues?.title}
+                onChange={(event) => setHasTitle(event.target.value.trim() !== '')}
                 aria-invalid={titleErrors.length > 0 || undefined}
                 aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
               />
@@ -203,7 +207,13 @@ export function EpisodeForm({
             <Field data-invalid={slugErrors.length > 0 || undefined}>
               <div className="flex items-center justify-between gap-2">
                 <FieldLabel htmlFor="slug">Slug</FieldLabel>
-                <Button type="button" variant="outline" size="sm" onClick={fillSlugFromTitle}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={fillSlugFromTitle}
+                  disabled={!hasTitle}
+                >
                   From title
                 </Button>
               </div>
