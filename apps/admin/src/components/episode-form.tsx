@@ -58,6 +58,8 @@ export function EpisodeForm({
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
   const [showWholeScript, setShowWholeScript] = useState(false);
+  // Generate writes from the script, so its buttons wait for one.
+  const [hasScript, setHasScript] = useState((defaultValues?.script ?? '') !== '');
   const [metaDescriptionLength, setMetaDescriptionLength] = useState(
     defaultValues?.metaDescription?.length ?? 0,
   );
@@ -174,6 +176,7 @@ export function EpisodeForm({
                     label="Title"
                     hasText={titleHasText}
                     onWritten={({ text }) => fillTitle(text)}
+                    disabled={!hasScript}
                   />
                 )}
               </div>
@@ -195,6 +198,7 @@ export function EpisodeForm({
               <FieldLabel htmlFor="script">Script</FieldLabel>
               <Textarea
                 ref={scriptRef}
+                onChange={(event) => setHasScript(event.target.value.trim() !== '')}
                 id="script"
                 name="script"
                 rows={15}
@@ -251,6 +255,7 @@ export function EpisodeForm({
                     label="Summary"
                     hasText={summaryHasText}
                     onWritten={({ text }) => fillSummary(text)}
+                    disabled={!hasScript}
                   />
                 )}
               </div>
@@ -281,6 +286,7 @@ export function EpisodeForm({
                     label="Meta description"
                     hasText={metaDescriptionHasText}
                     onWritten={({ text }) => fillMetaDescription(text)}
+                    disabled={!hasScript}
                   />
                 )}
               </div>
