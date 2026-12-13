@@ -197,7 +197,6 @@ export function EpisodeForm({
                 ref={scriptRef}
                 id="script"
                 name="script"
-                required
                 rows={15}
                 defaultValue={defaultValues?.script}
                 // readOnly, not disabled: disabled fields are left out of FormData.

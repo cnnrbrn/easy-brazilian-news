@@ -200,6 +200,7 @@ export class EpisodesService {
   async generateAudio(id: number, replace = false) {
     const current = await this.findOne(id);
 
+    if (current.script === '') throw new BadRequestException('Write the script first.');
     if (current.hasAudio && !replace) throw new ConflictException('Episode already has audio');
     // The video on YouTube would no longer match the transcript on the site.
     if (replace && current.status === 'published') {

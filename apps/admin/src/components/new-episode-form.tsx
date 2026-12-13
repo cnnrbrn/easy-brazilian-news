@@ -98,7 +98,6 @@ export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormPro
                 ref={scriptRef}
                 id="script"
                 name="script"
-                required
                 rows={15}
                 aria-invalid={scriptErrors.length > 0 || undefined}
                 aria-describedby={
@@ -106,8 +105,8 @@ export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormPro
                 }
               />
               <FieldDescription id="script-hint">
-                Put each story&apos;s title on its own line, starting with <code># </code>. For
-                example: <code># Terremoto na Colômbia</code>
+                Optional. Put each story&apos;s title on its own line, starting with <code># </code>
+                . For example: <code># Terremoto na Colômbia</code>
               </FieldDescription>
               <FieldError id="script-error" errors={scriptErrors} />
             </Field>
