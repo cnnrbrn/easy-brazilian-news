@@ -212,7 +212,11 @@ describe('/episodes/$id', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/admin/episodes/1/youtube-copy',
       expect.objectContaining({
-        body: JSON.stringify({ provider: 'claude', prefix: 'Slow Portuguese News' }),
+        body: JSON.stringify({
+          provider: 'claude',
+          prefix: 'Slow Portuguese News',
+          slug: 'chuva-forte-em-sao-paulo',
+        }),
       }),
     );
 

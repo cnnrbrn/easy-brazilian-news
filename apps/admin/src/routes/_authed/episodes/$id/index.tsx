@@ -115,7 +115,7 @@ function EditEpisodePage() {
             defaultValues={{
               date: episode.date,
               title: episode.title,
-              slug: episode.slug,
+              slug: episode.slug ?? '',
               script: episode.script,
               summary: episode.summary ?? '',
               metaDescription: episode.metaDescription ?? '',

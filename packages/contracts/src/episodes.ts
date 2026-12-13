@@ -41,11 +41,13 @@ export const updateEpisodeSchema = createEpisodeSchema
   .extend({
     status: z.enum(['draft', 'published']).optional(),
     // The episode's URL on the site. Changing it after publishing breaks links to the old one.
+    // Empty clears it.
     slug: z
       .string()
       .trim()
       .max(200)
       .regex(SLUG_PATTERN, 'use lowercase letters, numbers and single hyphens')
+      .or(z.literal(''))
       .optional(),
     // Any URL isn't enough: the site needs a video ID from it to play the episode.
     youtubeUrl: z
@@ -88,7 +90,7 @@ export type EpisodeListItem = {
   id: number;
   date: string;
   title: string;
-  slug: string;
+  slug: string | null;
   status: string;
   renderStatus: string;
   youtubeUrl: string | null;

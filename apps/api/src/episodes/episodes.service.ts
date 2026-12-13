@@ -6,12 +6,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import {
-  slugify,
-  type CreateEpisodeInput,
-  type LineBreaksInput,
-  type UpdateEpisodeInput,
-} from '@ebn/contracts';
+import type { CreateEpisodeInput, LineBreaksInput, UpdateEpisodeInput } from '@ebn/contracts';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { ElevenLabsClient } from '../audio/elevenlabs.client';
@@ -57,7 +52,8 @@ export const PUBLIC_PAGE_SIZE = 20;
 const publicColumns = {
   date: episodes.date,
   title: episodes.title,
-  slug: episodes.slug,
+  // Never null here: these queries only read published episodes, and publishing needs a slug.
+  slug: sql<string>`${episodes.slug}`,
   summary: episodes.summary,
   youtubeUrl: episodes.youtubeUrl,
   audioDurationSecs: episodes.audioDurationSecs,
@@ -86,7 +82,6 @@ export class EpisodesService {
           ...dto,
           summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
           metaDescription: emptyToNull(dto.metaDescription),
-          slug: slugify(dto.title),
           coverColour: nextCoverColour(latestColour),
         })
         .returning(detailColumns),
@@ -171,11 +166,15 @@ export class EpisodesService {
       }
     }
 
-    if (dto.status === 'published' && dto.youtubeUrl === undefined) {
+    if (dto.status === 'published') {
       const current = await this.findOne(id);
 
-      if (!current.youtubeUrl) {
+      if (!(dto.youtubeUrl ?? current.youtubeUrl)) {
         throw new BadRequestException('Add the YouTube URL before publishing');
+      }
+      // The slug is the episode's address on the site.
+      if (!(dto.slug ?? current.slug)) {
+        throw new BadRequestException('Add a slug before publishing');
       }
     }
 
@@ -186,6 +185,7 @@ export class EpisodesService {
           ...dto,
           summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
           metaDescription: emptyToNull(dto.metaDescription),
+          slug: emptyToNull(dto.slug),
           youtubeTitle: emptyToNull(dto.youtubeTitle),
           youtubeDescription: emptyToNull(dto.youtubeDescription),
           updatedAt: new Date(),

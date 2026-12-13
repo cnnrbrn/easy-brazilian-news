@@ -134,7 +134,7 @@ describe('/api/admin youtube copy', () => {
   it('400s before the audio exists', async () => {
     await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
       .expect(400);
   });
 
@@ -144,11 +144,13 @@ describe('/api/admin youtube copy', () => {
 
     const res = await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
       .expect(200);
 
     expect(res.body.youtubeTitle).toBe('Slow Portuguese News: Heavy Rain');
     expect(res.body.youtubeDescription).toContain('0:00 Intro\n0:00 Heavy Rain\n1:10 Goodbye');
+    // The slug sent from the form, not the saved one.
+    expect(res.body.youtubeDescription).toContain('/chuva-forte');
   });
 
   it('502s when the titles do not match the stories', async () => {
@@ -157,7 +159,7 @@ describe('/api/admin youtube copy', () => {
 
     const res = await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
       .expect(502);
     expect(res.body.message).toMatch(/one title per story/);
   });

@@ -30,11 +30,11 @@ afterAll(async () => {
 
 describe('EpisodesService', () => {
   describe('create', () => {
-    it('stores the episode as a draft with a slug from the title', async () => {
+    it('stores the episode as a draft with no slug', async () => {
       const episode = await service.create(input);
 
       expect(episode).toMatchObject({
-        slug: 'acao-no-congresso',
+        slug: null,
         status: 'draft',
         hasAudio: false,
       });
@@ -67,12 +67,13 @@ describe('EpisodesService', () => {
   });
 
   describe('update', () => {
-    it('changes the given fields and keeps the slug', async () => {
+    it('changes the given fields, and clears the slug when sent empty', async () => {
       const { id } = await service.create(input);
 
-      const updated = await service.update(id, { title: 'Novo título' });
-
-      expect(updated).toMatchObject({ title: 'Novo título', slug: 'acao-no-congresso' });
+      await expect(
+        service.update(id, { title: 'Novo título', slug: 'novo-titulo' }),
+      ).resolves.toMatchObject({ title: 'Novo título', slug: 'novo-titulo' });
+      await expect(service.update(id, { slug: '' })).resolves.toMatchObject({ slug: null });
     });
 
     it('cleans the summary when saving, keeps it when not sent, and clears it when empty', async () => {
@@ -143,14 +144,22 @@ describe('EpisodesService', () => {
       );
     });
 
-    it('allows publishing with the YouTube URL in the same request', async () => {
+    it('400s on publishing without a slug', async () => {
       const { id } = await service.create(input);
       const youtubeUrl = 'https://www.youtube.com/watch?v=abc';
 
-      await expect(service.update(id, { status: 'published', youtubeUrl })).resolves.toMatchObject({
-        status: 'published',
-        youtubeUrl,
-      });
+      await expect(service.update(id, { status: 'published', youtubeUrl })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('allows publishing with the YouTube URL and slug in the same request', async () => {
+      const { id } = await service.create(input);
+      const youtubeUrl = 'https://www.youtube.com/watch?v=abc';
+
+      await expect(
+        service.update(id, { status: 'published', youtubeUrl, slug: 'acao' }),
+      ).resolves.toMatchObject({ status: 'published', youtubeUrl, slug: 'acao' });
     });
 
     it('404s on a missing id', async () => {
@@ -203,7 +212,11 @@ describe('EpisodesService', () => {
       const replaced = await service.generateAudio(id, true);
       expect(replaced.words?.[0]?.lineBreak).toBeUndefined();
 
-      await service.update(id, { status: 'published', youtubeUrl: 'https://youtu.be/QltdFvHRTew' });
+      await service.update(id, {
+        status: 'published',
+        youtubeUrl: 'https://youtu.be/QltdFvHRTew',
+        slug: 'acao',
+      });
       await expect(service.generateAudio(id, true)).rejects.toBeInstanceOf(ConflictException);
     });
 

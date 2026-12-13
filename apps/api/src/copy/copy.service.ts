@@ -70,7 +70,7 @@ export class CopyService {
   // Writes from saved data and saves nothing. The chapters need the audio's word timings.
   async writeYoutube(
     episodeId: number,
-    { provider, prefix }: WriteYoutubeCopyInput,
+    { provider, prefix, slug }: WriteYoutubeCopyInput,
   ): Promise<WrittenYoutubeCopy> {
     const generator = this.generatorFor(provider);
     const name = PROVIDER_NAMES[provider];
@@ -78,7 +78,6 @@ export class CopyService {
     const [episode] = await this.db
       .select({
         script: episodes.script,
-        slug: episodes.slug,
         summary: episodes.summary,
         words: episodes.words,
       })
@@ -112,7 +111,7 @@ export class CopyService {
       prefix,
       englishTitles,
       summary: episode.summary,
-      slug: episode.slug,
+      slug,
       script: episode.script,
       words: episode.words,
     });
