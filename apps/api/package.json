@@ -16,6 +16,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@ebn/contracts": "workspace:*",
+    "@mozilla/readability": "^0.6.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
@@ -23,6 +24,8 @@
     "better-auth": "^1.7.27",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
+    "fast-xml-parser": "^5.12.1",
+    "linkedom": "^0.18.15",
     "openai": "^7.65.0",
     "pg": "^8.23.0",
     "reflect-metadata": "^0.2.2",
