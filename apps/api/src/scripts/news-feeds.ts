@@ -12,8 +12,9 @@ export type Article = {
   fullText: string | null;
 };
 
-// Where the saved sites keep their feeds: WordPress uses /feed/, Drupal /rss.xml.
-const FEED_PATHS = ['/feed/', '/rss.xml', '/rss'];
+// Where the saved sites keep their feeds: WordPress uses /feed/, Drupal /rss.xml, SPIP
+// (Esquerda Diário) /spip.php?page=backend.
+const FEED_PATHS = ['/feed/', '/rss.xml', '/rss', '/spip.php?page=backend'];
 // Older items aren't news for a weekly episode. Some feeds haven't changed in years.
 const RECENT_DAYS = 7;
 const SUMMARY_CHARACTERS = 300;
@@ -57,7 +58,8 @@ function toArticle(entry: FeedEntry, site: string): Article {
     title: htmlToText(textOf(entry.title)),
     url: (textOf(entry.link) || atomLink(entry.link)).trim(),
     site,
-    published: dateOf(entry.pubDate ?? entry.published ?? entry.updated),
+    // SPIP puts the date in <dc:date>.
+    published: dateOf(entry.pubDate ?? entry.published ?? entry.updated ?? entry['dc:date']),
     summary: summary.slice(0, SUMMARY_CHARACTERS),
     fullText: fullHtml ? htmlToText(fullHtml) : null,
   };
