@@ -33,7 +33,8 @@ export const episodes = pgTable(
     // double-creation; the admin UI only makes it harder to do by accident.
     date: date('date').notNull().unique(),
     title: text('title').notNull(),
-    slug: text('slug').notNull().unique(),
+    // Empty until the admin sets one. Publishing needs it.
+    slug: text('slug').unique(),
 
     // Locked once audio_data is present: the timings below were produced from
     // this exact text, so editing it invalidates them with no visible error.

@@ -1,0 +1,1 @@
+ALTER TABLE "episodes" ALTER COLUMN "slug" DROP NOT NULL;

@@ -12,7 +12,6 @@ import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { ElevenLabsClient } from '../audio/elevenlabs.client';
 import { prepareScript } from '../audio/prepare-script';
 import { toWords } from '../audio/word-timings';
-import { slugify } from '../common/slug';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
 import { cleanSummary } from './clean-summary';
@@ -53,7 +52,8 @@ export const PUBLIC_PAGE_SIZE = 20;
 const publicColumns = {
   date: episodes.date,
   title: episodes.title,
-  slug: episodes.slug,
+  // Never null here: these queries only read published episodes, and publishing needs a slug.
+  slug: sql<string>`${episodes.slug}`,
   summary: episodes.summary,
   youtubeUrl: episodes.youtubeUrl,
   audioDurationSecs: episodes.audioDurationSecs,
@@ -82,7 +82,6 @@ export class EpisodesService {
           ...dto,
           summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
           metaDescription: emptyToNull(dto.metaDescription),
-          slug: slugify(dto.title),
           coverColour: nextCoverColour(latestColour),
         })
         .returning(detailColumns),
@@ -157,7 +156,7 @@ export class EpisodesService {
     return row.audioData;
   }
 
-  // The slug is set once on create; changing it would break published URLs.
+  // The slug comes from the title on create. The admin can change it, which breaks old links once published.
   async update(id: number, dto: UpdateEpisodeInput) {
     if (dto.script !== undefined) {
       const current = await this.findOne(id);
@@ -167,11 +166,18 @@ export class EpisodesService {
       }
     }
 
-    if (dto.status === 'published' && dto.youtubeUrl === undefined) {
+    if (dto.status === 'published') {
       const current = await this.findOne(id);
 
-      if (!current.youtubeUrl) {
+      if (!(dto.youtubeUrl ?? current.youtubeUrl)) {
         throw new BadRequestException('Add the YouTube URL before publishing');
+      }
+      // The slug is the episode's address on the site.
+      if (!(dto.slug ?? current.slug)) {
+        throw new BadRequestException('Add a slug before publishing');
+      }
+      if (!(dto.title ?? current.title)) {
+        throw new BadRequestException('Add a title before publishing');
       }
     }
 
@@ -182,6 +188,7 @@ export class EpisodesService {
           ...dto,
           summary: dto.summary === undefined ? undefined : cleanSummary(dto.summary),
           metaDescription: emptyToNull(dto.metaDescription),
+          slug: emptyToNull(dto.slug),
           youtubeTitle: emptyToNull(dto.youtubeTitle),
           youtubeDescription: emptyToNull(dto.youtubeDescription),
           updatedAt: new Date(),
@@ -200,6 +207,7 @@ export class EpisodesService {
   async generateAudio(id: number, replace = false) {
     const current = await this.findOne(id);
 
+    if (current.script === '') throw new BadRequestException('Write the script first.');
     if (current.hasAudio && !replace) throw new ConflictException('Episode already has audio');
     // The video on YouTube would no longer match the transcript on the site.
     if (replace && current.status === 'published') {
@@ -292,7 +300,7 @@ export class EpisodesService {
       return await query();
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictException('An episode with that date or title already exists');
+        throw new ConflictException('An episode with that date or slug already exists');
       }
       throw error;
     }

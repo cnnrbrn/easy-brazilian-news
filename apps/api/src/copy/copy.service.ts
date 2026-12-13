@@ -50,19 +50,12 @@ export class CopyService {
     return { providers: Object.keys(this.generators) as CopyProvider[] };
   }
 
-  // Writes from the saved script, and saves nothing.
-  async write(episodeId: number, { field, provider }: WriteCopyInput): Promise<WrittenCopy> {
+  // Writes from the script it's sent, and saves nothing.
+  async write({ field, provider, script }: WriteCopyInput): Promise<WrittenCopy> {
     const generator = this.generatorFor(provider);
     const name = PROVIDER_NAMES[provider];
 
-    const [episode] = await this.db
-      .select({ script: episodes.script })
-      .from(episodes)
-      .where(eq(episodes.id, episodeId));
-
-    if (!episode) throw new NotFoundException(`Episode ${episodeId} not found`);
-
-    const text = await this.generate(generator, name, copyPrompt(field, episode.script), field);
+    const text = await this.generate(generator, name, copyPrompt(field, script), field);
 
     // The model can ignore the limit in its instructions, and the column would reject it.
     if (field === 'metaDescription' && text.length > META_DESCRIPTION_MAX) {
@@ -74,10 +67,10 @@ export class CopyService {
     return { text };
   }
 
-  // Also writes from saved data and saves nothing. The chapters need the audio's word timings.
+  // Writes from saved data and saves nothing. The chapters need the audio's word timings.
   async writeYoutube(
     episodeId: number,
-    { provider, prefix }: WriteYoutubeCopyInput,
+    { provider, prefix, slug }: WriteYoutubeCopyInput,
   ): Promise<WrittenYoutubeCopy> {
     const generator = this.generatorFor(provider);
     const name = PROVIDER_NAMES[provider];
@@ -85,7 +78,6 @@ export class CopyService {
     const [episode] = await this.db
       .select({
         script: episodes.script,
-        slug: episodes.slug,
         summary: episodes.summary,
         words: episodes.words,
       })
@@ -119,7 +111,7 @@ export class CopyService {
       prefix,
       englishTitles,
       summary: episode.summary,
-      slug: episode.slug,
+      slug,
       script: episode.script,
       words: episode.words,
     });

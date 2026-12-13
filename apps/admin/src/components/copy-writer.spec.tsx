@@ -19,7 +19,7 @@ function renderWriter(providers: string[], writeResponse?: Response) {
   const { container } = render(
     <QueryClientProvider client={queryClient}>
       <CopyWriter
-        write={(provider) => writeCopy(1, { field: 'summary', provider })}
+        write={(provider) => writeCopy({ field: 'summary', provider, script: 'Choveu muito.' })}
         label="Summary"
         hasText={() => false}
         onWritten={onWritten}
@@ -54,9 +54,9 @@ describe('CopyWriter', () => {
 
     await vi.waitFor(() => expect(onWritten).toHaveBeenCalledWith({ text: 'Heavy rain.' }));
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/admin/episodes/1/copy',
+      '/api/admin/copy',
       expect.objectContaining({
-        body: JSON.stringify({ field: 'summary', provider: 'deepseek' }),
+        body: JSON.stringify({ field: 'summary', provider: 'deepseek', script: 'Choveu muito.' }),
       }),
     );
   });

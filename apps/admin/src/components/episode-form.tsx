@@ -1,4 +1,4 @@
-import type { CreateEpisodeInput, UpdateEpisodeInput } from '@ebn/contracts';
+import { slugify, type CreateEpisodeInput, type UpdateEpisodeInput } from '@ebn/contracts';
 import { Link } from '@tanstack/react-router';
 import { useRef, useState, type SubmitEvent } from 'react';
 
@@ -6,7 +6,6 @@ import { ApiError } from '@/api/api-error';
 import { writeCopy } from '@/api/copy';
 import { CopyWriter } from '@/components/copy-writer';
 import { RichTextEditor, type RichTextEditorHandle } from '@/components/rich-text-editor';
-import { ScriptWriterCard } from '@/components/script-writer-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -26,9 +25,9 @@ import { textToParagraphs } from '@/lib/text-to-paragraphs';
 // Google cuts descriptions off around here; the database column is this long too.
 const META_DESCRIPTION_MAX = 160;
 
-// The YouTube fields only exist on a saved episode, so a new one never sends them.
+// The slug and YouTube fields only exist on a saved episode, so a new one never sends them.
 export type EpisodeFormValues = CreateEpisodeInput &
-  Pick<UpdateEpisodeInput, 'youtubeTitle' | 'youtubeDescription'>;
+  Pick<UpdateEpisodeInput, 'slug' | 'youtubeTitle' | 'youtubeDescription'>;
 
 type EpisodeFormProps = {
   defaultValues?: EpisodeFormValues;
@@ -54,13 +53,27 @@ export function EpisodeForm({
   submitLabel,
   pendingLabel,
 }: EpisodeFormProps) {
+  const titleRef = useRef<HTMLInputElement>(null);
+  const slugRef = useRef<HTMLInputElement>(null);
   const scriptRef = useRef<HTMLTextAreaElement>(null);
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
   const [showWholeScript, setShowWholeScript] = useState(false);
+  // Generate writes from the script, so its buttons wait for one.
+  const [hasScript, setHasScript] = useState((defaultValues?.script ?? '') !== '');
+  const [hasTitle, setHasTitle] = useState((defaultValues?.title ?? '') !== '');
   const [metaDescriptionLength, setMetaDescriptionLength] = useState(
     defaultValues?.metaDescription?.length ?? 0,
   );
+
+  // Generate writes from the Script field as it is now, unsaved edits included.
+  function scriptText() {
+    return scriptRef.current?.value ?? '';
+  }
+
+  function titleHasText() {
+    return (titleRef.current?.value ?? '') !== '';
+  }
 
   function summaryHasText() {
     const isEmpty = summaryRef.current?.isEmpty() ?? true;
@@ -72,6 +85,16 @@ export function EpisodeForm({
   }
 
   // Fills the field only; nothing is saved until Save changes.
+  function fillTitle(text: string) {
+    if (titleRef.current) titleRef.current.value = text;
+    // Setting the value in code fires no change event.
+    setHasTitle(text.trim() !== '');
+  }
+
+  function fillSlugFromTitle() {
+    if (slugRef.current) slugRef.current.value = slugify(titleRef.current?.value ?? '');
+  }
+
   function fillSummary(text: string) {
     summaryRef.current?.setContent(textToParagraphs(text));
   }
@@ -89,6 +112,7 @@ export function EpisodeForm({
     onSubmit({
       date: String(form.get('date')),
       title: String(form.get('title')),
+      ...(form.has('slug') && { slug: String(form.get('slug')) }),
       script: String(form.get('script')),
       summary: String(form.get('summary')),
       metaDescription: String(form.get('metaDescription')),
@@ -101,6 +125,7 @@ export function EpisodeForm({
 
   const dateErrors = fieldErrors(error, 'date');
   const titleErrors = fieldErrors(error, 'title');
+  const slugErrors = fieldErrors(error, 'slug');
   const scriptErrors = fieldErrors(error, 'script');
   const summaryErrors = fieldErrors(error, 'summary');
   const metaDescriptionErrors = fieldErrors(error, 'metaDescription');
@@ -130,60 +155,92 @@ export function EpisodeForm({
   return (
     // One card per job, and one Save for all of them below.
     <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
-      {/* New episodes only: a saved one already has its script. */}
-      {episodeId === undefined && (
-        <ScriptWriterCard
-          hasScript={() => (scriptRef.current?.value ?? '') !== ''}
-          onWritten={(script) => {
-            if (scriptRef.current) scriptRef.current.value = script;
-          }}
-        />
-      )}
-
       <Card className="[--card-spacing:--spacing(6)]">
         <CardHeader className="border-b">
           <CardTitle>Episode</CardTitle>
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <div className="grid gap-6 sm:grid-cols-[12rem_1fr]">
-              <Field data-invalid={dateErrors.length > 0 || undefined}>
-                <FieldLabel htmlFor="date">Date</FieldLabel>
-                <Input
-                  id="date"
-                  name="date"
-                  type="date"
-                  required
-                  defaultValue={defaultValues?.date}
-                  aria-invalid={dateErrors.length > 0 || undefined}
-                  aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
-                />
-                <FieldError id="date-error" errors={dateErrors} />
-              </Field>
+            <Field data-invalid={dateErrors.length > 0 || undefined} className="sm:w-48">
+              <FieldLabel htmlFor="date">Date</FieldLabel>
+              <Input
+                id="date"
+                name="date"
+                type="date"
+                required
+                defaultValue={defaultValues?.date}
+                aria-invalid={dateErrors.length > 0 || undefined}
+                aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
+              />
+              <FieldError id="date-error" errors={dateErrors} />
+            </Field>
 
-              <Field data-invalid={titleErrors.length > 0 || undefined}>
+            <Field data-invalid={titleErrors.length > 0 || undefined}>
+              <div className="flex items-center justify-between gap-2">
                 <FieldLabel htmlFor="title">Title</FieldLabel>
-                <Input
-                  id="title"
-                  name="title"
-                  type="text"
-                  required
-                  maxLength={200}
-                  defaultValue={defaultValues?.title}
-                  aria-invalid={titleErrors.length > 0 || undefined}
-                  aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
-                />
-                <FieldError id="title-error" errors={titleErrors} />
-              </Field>
-            </div>
+                {episodeId !== undefined && (
+                  <CopyWriter
+                    write={(provider) =>
+                      writeCopy({ field: 'title', provider, script: scriptText() })
+                    }
+                    label="Title"
+                    hasText={titleHasText}
+                    onWritten={({ text }) => fillTitle(text)}
+                    disabled={!hasScript}
+                  />
+                )}
+              </div>
+              <Input
+                ref={titleRef}
+                id="title"
+                name="title"
+                type="text"
+                maxLength={200}
+                defaultValue={defaultValues?.title}
+                onChange={(event) => setHasTitle(event.target.value.trim() !== '')}
+                aria-invalid={titleErrors.length > 0 || undefined}
+                aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
+              />
+              <FieldError id="title-error" errors={titleErrors} />
+            </Field>
+
+            <Field data-invalid={slugErrors.length > 0 || undefined}>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="slug">Slug</FieldLabel>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={fillSlugFromTitle}
+                  disabled={!hasTitle}
+                >
+                  From title
+                </Button>
+              </div>
+              <Input
+                ref={slugRef}
+                id="slug"
+                name="slug"
+                type="text"
+                maxLength={200}
+                defaultValue={defaultValues?.slug}
+                aria-invalid={slugErrors.length > 0 || undefined}
+                aria-describedby={slugErrors.length > 0 ? 'slug-hint slug-error' : 'slug-hint'}
+              />
+              <FieldDescription id="slug-hint">
+                The episode&apos;s address on the site. Changing it after publishing breaks old
+                links.
+              </FieldDescription>
+              <FieldError id="slug-error" errors={slugErrors} />
+            </Field>
 
             <Field data-invalid={scriptErrors.length > 0 || undefined}>
               <FieldLabel htmlFor="script">Script</FieldLabel>
               <Textarea
                 ref={scriptRef}
+                onChange={(event) => setHasScript(event.target.value.trim() !== '')}
                 id="script"
                 name="script"
-                required
                 rows={15}
                 defaultValue={defaultValues?.script}
                 // readOnly, not disabled: disabled fields are left out of FormData.
@@ -232,10 +289,13 @@ export function EpisodeForm({
                 <FieldTitle id="summary-label">Summary</FieldTitle>
                 {episodeId !== undefined && (
                   <CopyWriter
-                    write={(provider) => writeCopy(episodeId, { field: 'summary', provider })}
+                    write={(provider) =>
+                      writeCopy({ field: 'summary', provider, script: scriptText() })
+                    }
                     label="Summary"
                     hasText={summaryHasText}
                     onWritten={({ text }) => fillSummary(text)}
+                    disabled={!hasScript}
                   />
                 )}
               </div>
@@ -261,11 +321,12 @@ export function EpisodeForm({
                 {episodeId !== undefined && (
                   <CopyWriter
                     write={(provider) =>
-                      writeCopy(episodeId, { field: 'metaDescription', provider })
+                      writeCopy({ field: 'metaDescription', provider, script: scriptText() })
                     }
                     label="Meta description"
                     hasText={metaDescriptionHasText}
                     onWritten={({ text }) => fillMetaDescription(text)}
+                    disabled={!hasScript}
                   />
                 )}
               </div>
@@ -299,6 +360,7 @@ export function EpisodeForm({
       {episodeId !== undefined && (
         <YoutubeCard
           episodeId={episodeId}
+          slug={() => slugRef.current?.value ?? ''}
           defaultTitle={defaultValues?.youtubeTitle ?? ''}
           defaultDescription={defaultValues?.youtubeDescription ?? ''}
           error={error}

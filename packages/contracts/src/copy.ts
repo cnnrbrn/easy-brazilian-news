@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
+import { SLUG_PATTERN } from './slug.js';
 import { youtubeTitlePrefixes } from './youtube.js';
 
 // The episode fields an LLM can write in the admin.
-export const copyFieldSchema = z.enum(['summary', 'metaDescription']);
+export const copyFieldSchema = z.enum(['title', 'summary', 'metaDescription']);
 
 export type CopyField = z.infer<typeof copyFieldSchema>;
 
@@ -12,8 +13,13 @@ export const copyProviderSchema = z.enum(['claude', 'openai', 'deepseek']);
 
 export type CopyProvider = z.infer<typeof copyProviderSchema>;
 
+// The script as it is in the admin's Script field, saved or not.
 export const writeCopySchema = z
-  .object({ field: copyFieldSchema, provider: copyProviderSchema })
+  .object({
+    field: copyFieldSchema,
+    provider: copyProviderSchema,
+    script: z.string().trim().min(1),
+  })
   .strict();
 
 export type WriteCopyInput = z.infer<typeof writeCopySchema>;
@@ -24,8 +30,13 @@ export type WrittenCopy = { text: string };
 export type CopyProviders = { providers: CopyProvider[] };
 
 // The YouTube card's Generate: the LLM writes English story titles, and the API builds both fields.
+// The slug as it is in the admin's Slug field, for the link to the episode's page.
 export const writeYoutubeCopySchema = z
-  .object({ provider: copyProviderSchema, prefix: z.enum(youtubeTitlePrefixes) })
+  .object({
+    provider: copyProviderSchema,
+    prefix: z.enum(youtubeTitlePrefixes),
+    slug: z.string().trim().regex(SLUG_PATTERN, 'add a slug first'),
+  })
   .strict();
 
 export type WriteYoutubeCopyInput = z.infer<typeof writeYoutubeCopySchema>;

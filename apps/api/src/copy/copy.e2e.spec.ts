@@ -73,39 +73,39 @@ describe('/api/admin copy', () => {
     expect(res.body).toEqual({ providers: ['claude'] });
   });
 
-  it('writes the field from the saved script', async () => {
+  it('writes the field from the script it is sent', async () => {
     claude.generate.mockResolvedValue('Heavy rain.');
 
     const res = await request(app.getHttpServer())
-      .post(`/api/admin/episodes/${episodeId}/copy`)
-      .send({ field: 'summary', provider: 'claude' })
+      .post('/api/admin/copy')
+      .send({ field: 'summary', provider: 'claude', script: 'Ventou muito.' })
       .expect(200);
 
     expect(res.body).toEqual({ text: 'Heavy rain.' });
     expect(claude.generate).toHaveBeenCalledWith(
-      expect.objectContaining({ input: 'Choveu muito.' }),
+      expect.objectContaining({ input: 'Ventou muito.' }),
     );
   });
 
   it('400s for a provider with no key', async () => {
     await request(app.getHttpServer())
-      .post(`/api/admin/episodes/${episodeId}/copy`)
-      .send({ field: 'summary', provider: 'openai' })
+      .post('/api/admin/copy')
+      .send({ field: 'summary', provider: 'openai', script: 'Choveu muito.' })
       .expect(400);
   });
 
   it('502s with a message when the provider fails or breaks the length limit', async () => {
     claude.generate.mockRejectedValueOnce(new Error('overloaded'));
     const failed = await request(app.getHttpServer())
-      .post(`/api/admin/episodes/${episodeId}/copy`)
-      .send({ field: 'summary', provider: 'claude' })
+      .post('/api/admin/copy')
+      .send({ field: 'summary', provider: 'claude', script: 'Choveu muito.' })
       .expect(502);
     expect(failed.body.message).toMatch(/Claude couldn't write it/);
 
     claude.generate.mockResolvedValueOnce('x'.repeat(161));
     const tooLong = await request(app.getHttpServer())
-      .post(`/api/admin/episodes/${episodeId}/copy`)
-      .send({ field: 'metaDescription', provider: 'claude' })
+      .post('/api/admin/copy')
+      .send({ field: 'metaDescription', provider: 'claude', script: 'Choveu muito.' })
       .expect(502);
     expect(tooLong.body.message).toMatch(/161 characters/);
   });
@@ -134,7 +134,7 @@ describe('/api/admin youtube copy', () => {
   it('400s before the audio exists', async () => {
     await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
       .expect(400);
   });
 
@@ -144,11 +144,13 @@ describe('/api/admin youtube copy', () => {
 
     const res = await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
       .expect(200);
 
     expect(res.body.youtubeTitle).toBe('Slow Portuguese News: Heavy Rain');
     expect(res.body.youtubeDescription).toContain('0:00 Intro\n0:00 Heavy Rain\n1:10 Goodbye');
+    // The slug sent from the form, not the saved one.
+    expect(res.body.youtubeDescription).toContain('/chuva-forte');
   });
 
   it('502s when the titles do not match the stories', async () => {
@@ -157,7 +159,7 @@ describe('/api/admin youtube copy', () => {
 
     const res = await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News' })
+      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
       .expect(502);
     expect(res.body.message).toMatch(/one title per story/);
   });

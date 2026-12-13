@@ -32,15 +32,18 @@ type CopyWriterProps<Written> = {
   // When the field has text, the admin confirms before it's replaced.
   hasText: () => boolean;
   onWritten: (written: Written) => void;
+  // Shown but not clickable, for example while there's no script to write from.
+  disabled?: boolean;
 };
 
-// Picks an LLM and writes from the saved episode. Hidden when no LLM has a key.
+// Picks an LLM and writes the field. Hidden when no LLM has a key.
 export function CopyWriter<Written>({
   write,
   label,
   confirmTitle = `Replace the ${label.toLowerCase()}?`,
   hasText,
   onWritten,
+  disabled = false,
 }: CopyWriterProps<Written>) {
   const { data } = useQuery(copyProvidersQueryOptions);
   const [selected, setSelected] = useState<CopyProvider>();
@@ -84,7 +87,7 @@ export function CopyWriter<Written>({
           variant="outline"
           size="sm"
           aria-label={`Generate ${label}`}
-          disabled={writeMutation.isPending}
+          disabled={disabled || writeMutation.isPending}
           onClick={() => {
             if (hasText()) {
               setConfirmOpen(true);

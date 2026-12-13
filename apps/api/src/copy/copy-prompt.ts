@@ -8,6 +8,15 @@ const ABOUT_THE_SCRIPT =
   'Lines starting with "# " are story titles.';
 
 const INSTRUCTIONS: Record<CopyField, string> = {
+  title: [
+    ABOUT_THE_SCRIPT,
+    'Write the episode title in English, shown on the site and in search results.',
+    'One line, at most 60 characters, in sentence case.',
+    'Name the main stories in plain words, for example "Two days off a week, a deadly storm and racism in Brazil".',
+    'Use only what the script says: add no names, numbers or details it does not contain.',
+    'Plain text only: no quotation marks, Markdown or full stop at the end.',
+    'Reply with the title and nothing else.',
+  ].join('\n'),
   summary: [
     ABOUT_THE_SCRIPT,
     'Write a summary of the episode in English, shown next to the video.',

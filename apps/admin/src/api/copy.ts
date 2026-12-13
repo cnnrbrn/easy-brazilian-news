@@ -24,8 +24,8 @@ export const copyProvidersQueryOptions = queryOptions({
   staleTime: Infinity,
 });
 
-export async function writeCopy(episodeId: number, input: WriteCopyInput): Promise<WrittenCopy> {
-  const res = await fetch(`/api/admin/episodes/${episodeId}/copy`, {
+export async function writeCopy(input: WriteCopyInput): Promise<WrittenCopy> {
+  const res = await fetch('/api/admin/copy', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
