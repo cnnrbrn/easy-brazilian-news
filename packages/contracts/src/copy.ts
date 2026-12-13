@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { youtubeTitlePrefixes } from './youtube.js';
 
 // The episode fields an LLM can write in the admin.
-export const copyFieldSchema = z.enum(['summary', 'metaDescription']);
+export const copyFieldSchema = z.enum(['title', 'summary', 'metaDescription']);
 
 export type CopyField = z.infer<typeof copyFieldSchema>;
 

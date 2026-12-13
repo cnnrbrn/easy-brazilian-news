@@ -53,12 +53,17 @@ export function EpisodeForm({
   submitLabel,
   pendingLabel,
 }: EpisodeFormProps) {
+  const titleRef = useRef<HTMLInputElement>(null);
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
   const [showWholeScript, setShowWholeScript] = useState(false);
   const [metaDescriptionLength, setMetaDescriptionLength] = useState(
     defaultValues?.metaDescription?.length ?? 0,
   );
+
+  function titleHasText() {
+    return (titleRef.current?.value ?? '') !== '';
+  }
 
   function summaryHasText() {
     const isEmpty = summaryRef.current?.isEmpty() ?? true;
@@ -70,6 +75,10 @@ export function EpisodeForm({
   }
 
   // Fills the field only; nothing is saved until Save changes.
+  function fillTitle(text: string) {
+    if (titleRef.current) titleRef.current.value = text;
+  }
+
   function fillSummary(text: string) {
     summaryRef.current?.setContent(textToParagraphs(text));
   }
@@ -134,36 +143,45 @@ export function EpisodeForm({
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <div className="grid gap-6 sm:grid-cols-[12rem_1fr]">
-              <Field data-invalid={dateErrors.length > 0 || undefined}>
-                <FieldLabel htmlFor="date">Date</FieldLabel>
-                <Input
-                  id="date"
-                  name="date"
-                  type="date"
-                  required
-                  defaultValue={defaultValues?.date}
-                  aria-invalid={dateErrors.length > 0 || undefined}
-                  aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
-                />
-                <FieldError id="date-error" errors={dateErrors} />
-              </Field>
+            <Field data-invalid={dateErrors.length > 0 || undefined} className="sm:w-48">
+              <FieldLabel htmlFor="date">Date</FieldLabel>
+              <Input
+                id="date"
+                name="date"
+                type="date"
+                required
+                defaultValue={defaultValues?.date}
+                aria-invalid={dateErrors.length > 0 || undefined}
+                aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
+              />
+              <FieldError id="date-error" errors={dateErrors} />
+            </Field>
 
-              <Field data-invalid={titleErrors.length > 0 || undefined}>
+            <Field data-invalid={titleErrors.length > 0 || undefined}>
+              <div className="flex items-center justify-between gap-2">
                 <FieldLabel htmlFor="title">Title</FieldLabel>
-                <Input
-                  id="title"
-                  name="title"
-                  type="text"
-                  required
-                  maxLength={200}
-                  defaultValue={defaultValues?.title}
-                  aria-invalid={titleErrors.length > 0 || undefined}
-                  aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
-                />
-                <FieldError id="title-error" errors={titleErrors} />
-              </Field>
-            </div>
+                {episodeId !== undefined && (
+                  <CopyWriter
+                    write={(provider) => writeCopy(episodeId, { field: 'title', provider })}
+                    label="Title"
+                    hasText={titleHasText}
+                    onWritten={({ text }) => fillTitle(text)}
+                  />
+                )}
+              </div>
+              <Input
+                ref={titleRef}
+                id="title"
+                name="title"
+                type="text"
+                required
+                maxLength={200}
+                defaultValue={defaultValues?.title}
+                aria-invalid={titleErrors.length > 0 || undefined}
+                aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
+              />
+              <FieldError id="title-error" errors={titleErrors} />
+            </Field>
 
             <Field data-invalid={scriptErrors.length > 0 || undefined}>
               <FieldLabel htmlFor="script">Script</FieldLabel>
