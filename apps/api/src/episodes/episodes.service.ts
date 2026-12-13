@@ -176,6 +176,9 @@ export class EpisodesService {
       if (!(dto.slug ?? current.slug)) {
         throw new BadRequestException('Add a slug before publishing');
       }
+      if (!(dto.title ?? current.title)) {
+        throw new BadRequestException('Add a title before publishing');
+      }
     }
 
     const [row] = await this.withConflicts(() =>

@@ -192,7 +192,6 @@ export function EpisodeForm({
                 id="title"
                 name="title"
                 type="text"
-                required
                 maxLength={200}
                 defaultValue={defaultValues?.title}
                 aria-invalid={titleErrors.length > 0 || undefined}

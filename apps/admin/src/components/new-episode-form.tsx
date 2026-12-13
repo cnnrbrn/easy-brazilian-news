@@ -84,7 +84,6 @@ export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormPro
                 id="title"
                 name="title"
                 type="text"
-                required
                 maxLength={200}
                 aria-invalid={titleErrors.length > 0 || undefined}
                 aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}

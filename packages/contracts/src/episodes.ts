@@ -26,7 +26,7 @@ export const createEpisodeSchema = z
   .object({
     // Kept as a string so no timezone gets involved.
     date: z.iso.date('must be a real YYYY-MM-DD date'),
-    title: z.string().trim().min(1).max(200),
+    title: z.string().trim().max(200), // Can be empty until publishing.
     script: z.string().trim(), // Can be empty until audio is generated.
     summary: z.string().trim().optional(), // HTML, cleaned by the API. Empty clears it.
     metaDescription: z.string().trim().max(160).optional(), // varchar(160)

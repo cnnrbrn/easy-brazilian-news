@@ -48,7 +48,8 @@ export function EpisodesTable({ episodes }: { episodes: EpisodeListItem[] }) {
               params={{ id: episode.id }}
               className="after:absolute after:inset-0"
             >
-              {episode.title}
+              {/* An empty link would leave nothing to click. */}
+              {episode.title || 'Untitled'}
             </Link>
           </TableCell>
           <TableCell className="text-muted-foreground tabular-nums">

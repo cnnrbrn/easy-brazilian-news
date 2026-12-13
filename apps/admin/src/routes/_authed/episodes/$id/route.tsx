@@ -17,7 +17,7 @@ export const Route = createFileRoute('/_authed/episodes/$id')({
       ...episodeQueryOptions(params.id),
       staleTime: 'static',
     });
-    return { crumb: episode.title };
+    return { crumb: episode.title || 'Untitled' };
   },
   pendingComponent: () => <p className="mt-4">Loading...</p>,
   errorComponent: ({ error }) => (
