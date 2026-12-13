@@ -54,12 +54,18 @@ export function EpisodeForm({
   pendingLabel,
 }: EpisodeFormProps) {
   const titleRef = useRef<HTMLInputElement>(null);
+  const scriptRef = useRef<HTMLTextAreaElement>(null);
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
   const [showWholeScript, setShowWholeScript] = useState(false);
   const [metaDescriptionLength, setMetaDescriptionLength] = useState(
     defaultValues?.metaDescription?.length ?? 0,
   );
+
+  // Generate writes from the Script field as it is now, unsaved edits included.
+  function scriptText() {
+    return scriptRef.current?.value ?? '';
+  }
 
   function titleHasText() {
     return (titleRef.current?.value ?? '') !== '';
@@ -162,7 +168,9 @@ export function EpisodeForm({
                 <FieldLabel htmlFor="title">Title</FieldLabel>
                 {episodeId !== undefined && (
                   <CopyWriter
-                    write={(provider) => writeCopy(episodeId, { field: 'title', provider })}
+                    write={(provider) =>
+                      writeCopy({ field: 'title', provider, script: scriptText() })
+                    }
                     label="Title"
                     hasText={titleHasText}
                     onWritten={({ text }) => fillTitle(text)}
@@ -186,6 +194,7 @@ export function EpisodeForm({
             <Field data-invalid={scriptErrors.length > 0 || undefined}>
               <FieldLabel htmlFor="script">Script</FieldLabel>
               <Textarea
+                ref={scriptRef}
                 id="script"
                 name="script"
                 required
@@ -237,7 +246,9 @@ export function EpisodeForm({
                 <FieldTitle id="summary-label">Summary</FieldTitle>
                 {episodeId !== undefined && (
                   <CopyWriter
-                    write={(provider) => writeCopy(episodeId, { field: 'summary', provider })}
+                    write={(provider) =>
+                      writeCopy({ field: 'summary', provider, script: scriptText() })
+                    }
                     label="Summary"
                     hasText={summaryHasText}
                     onWritten={({ text }) => fillSummary(text)}
@@ -266,7 +277,7 @@ export function EpisodeForm({
                 {episodeId !== undefined && (
                   <CopyWriter
                     write={(provider) =>
-                      writeCopy(episodeId, { field: 'metaDescription', provider })
+                      writeCopy({ field: 'metaDescription', provider, script: scriptText() })
                     }
                     label="Meta description"
                     hasText={metaDescriptionHasText}

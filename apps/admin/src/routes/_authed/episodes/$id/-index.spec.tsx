@@ -57,7 +57,7 @@ function stubFetch(current: EpisodeDetail, { deleteStatus = 204, audioStatus = 2
     if (url === '/api/admin/copy-providers') {
       return Promise.resolve(Response.json({ providers: ['claude'] }));
     }
-    if (init?.method === 'POST' && url === '/api/admin/episodes/1/copy') {
+    if (init?.method === 'POST' && url === '/api/admin/copy') {
       return Promise.resolve(Response.json({ text: 'Storms flood the south.' }));
     }
     if (init?.method === 'POST' && url === '/api/admin/episodes/1/youtube-copy') {
@@ -140,14 +140,26 @@ describe('/episodes/$id', () => {
     );
   });
 
-  it('writes the summary with an LLM after asking to replace it, and saves it', async () => {
+  it('writes the summary from the unsaved script after asking to replace it, and saves it', async () => {
     const fetchMock = stubFetch(episode);
     renderRoute('/episodes/1');
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Generate Summary' }));
+    const generate = await screen.findByRole('button', { name: 'Generate Summary' });
+    await user.type(screen.getByLabelText('Script'), ' Ventou.');
+    await user.click(generate);
     const dialog = await screen.findByRole('alertdialog', { name: 'Replace the summary?' });
     await user.click(within(dialog).getByRole('button', { name: 'Replace' }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/admin/copy',
+      expect.objectContaining({
+        body: JSON.stringify({
+          field: 'summary',
+          provider: 'claude',
+          script: 'Choveu muito em São Paulo hoje. Ventou.',
+        }),
+      }),
+    );
 
     await vi.waitFor(() =>
       expect(screen.getByRole('textbox', { name: 'Summary' })).toHaveTextContent(
@@ -176,7 +188,7 @@ describe('/episodes/$id', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
 
     expect(screen.getByLabelText('Meta description')).toHaveValue('Rain in São Paulo.');
-    expect(fetchMock).not.toHaveBeenCalledWith('/api/admin/episodes/1/copy', expect.anything());
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/admin/copy', expect.anything());
   });
 
   it('writes the YouTube fields with the chosen title start, and swaps it when changed', async () => {

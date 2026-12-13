@@ -30,13 +30,10 @@ export class CopyController {
   }
 
   // 200, not 201: nothing is created or saved.
-  @Post('episodes/:id/copy')
+  @Post('copy')
   @HttpCode(200)
-  write(
-    @Param('id', ParseIntPipe) id: number,
-    @Body(new ZodValidationPipe(writeCopySchema)) dto: WriteCopyInput,
-  ) {
-    return this.copy.write(id, dto);
+  write(@Body(new ZodValidationPipe(writeCopySchema)) dto: WriteCopyInput) {
+    return this.copy.write(dto);
   }
 
   @Post('episodes/:id/youtube-copy')

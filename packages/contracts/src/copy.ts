@@ -12,8 +12,13 @@ export const copyProviderSchema = z.enum(['claude', 'openai', 'deepseek']);
 
 export type CopyProvider = z.infer<typeof copyProviderSchema>;
 
+// The script as it is in the admin's Script field, saved or not.
 export const writeCopySchema = z
-  .object({ field: copyFieldSchema, provider: copyProviderSchema })
+  .object({
+    field: copyFieldSchema,
+    provider: copyProviderSchema,
+    script: z.string().trim().min(1),
+  })
   .strict();
 
 export type WriteCopyInput = z.infer<typeof writeCopySchema>;
