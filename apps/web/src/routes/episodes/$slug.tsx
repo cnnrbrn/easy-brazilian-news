@@ -90,7 +90,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
 
       {/* The summary spans both rows, and extra height goes to the transcript's row, so a long
           summary never leaves a gap under the video. */}
-      <div className="page-width grid gap-2xl pt-lg pb-18 lg:grid-cols-[744px_minmax(0,328px)] lg:grid-rows-[auto_1fr] lg:items-start">
+      <div className="page-width grid gap-2xl pt-lg pb-18 lg:grid-cols-[minmax(0,744px)_328px] lg:grid-rows-[auto_1fr] lg:items-start">
         <div className="flex flex-col gap-lg">
           <div className="flex flex-col gap-3">
             <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
