@@ -257,17 +257,15 @@ export function EpisodeForm({
               <div className="flex items-center justify-between gap-2">
                 {/* Not a label: the editor is a contenteditable div, which a label can't point at. */}
                 <FieldTitle id="summary-label">Summary</FieldTitle>
-                {episodeId !== undefined && (
-                  <CopyWriter
-                    write={(provider) =>
-                      writeCopy({ field: 'summary', provider, script: scriptText() })
-                    }
-                    label="Summary"
-                    hasText={summaryHasText}
-                    onWritten={({ text }) => fillSummary(text)}
-                    disabled={!hasScript}
-                  />
-                )}
+                <CopyWriter
+                  write={(provider) =>
+                    writeCopy({ field: 'summary', provider, script: scriptText() })
+                  }
+                  label="Summary"
+                  hasText={summaryHasText}
+                  onWritten={({ text }) => fillSummary(text)}
+                  disabled={!hasScript}
+                />
               </div>
               <RichTextEditor
                 ref={summaryRef}
@@ -288,17 +286,15 @@ export function EpisodeForm({
             <Field data-invalid={metaDescriptionErrors.length > 0 || undefined}>
               <div className="flex items-center justify-between gap-2">
                 <FieldLabel htmlFor="metaDescription">Meta description</FieldLabel>
-                {episodeId !== undefined && (
-                  <CopyWriter
-                    write={(provider) =>
-                      writeCopy({ field: 'metaDescription', provider, script: scriptText() })
-                    }
-                    label="Meta description"
-                    hasText={metaDescriptionHasText}
-                    onWritten={({ text }) => fillMetaDescription(text)}
-                    disabled={!hasScript}
-                  />
-                )}
+                <CopyWriter
+                  write={(provider) =>
+                    writeCopy({ field: 'metaDescription', provider, script: scriptText() })
+                  }
+                  label="Meta description"
+                  hasText={metaDescriptionHasText}
+                  onWritten={({ text }) => fillMetaDescription(text)}
+                  disabled={!hasScript}
+                />
               </div>
               <Textarea
                 ref={metaDescriptionRef}
