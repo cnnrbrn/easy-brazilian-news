@@ -3,9 +3,8 @@ import { Link } from '@tanstack/react-router';
 import { useRef, useState, type SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
-import { writeCopy } from '@/api/copy';
-import { CopyWriter } from '@/components/copy-writer';
 import { ScriptWriterCard } from '@/components/script-writer-card';
+import { TitleField } from '@/components/title-field';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -85,32 +84,12 @@ export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormPro
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <Field data-invalid={titleErrors.length > 0 || undefined}>
-              <div className="flex items-center justify-between gap-2">
-                <FieldLabel htmlFor="title">Title</FieldLabel>
-                <CopyWriter
-                  write={(provider) =>
-                    writeCopy({ field: 'title', provider, script: scriptRef.current?.value ?? '' })
-                  }
-                  label="Title"
-                  hasText={() => (titleRef.current?.value ?? '') !== ''}
-                  onWritten={({ text }) => {
-                    if (titleRef.current) titleRef.current.value = text;
-                  }}
-                  disabled={!hasScript}
-                />
-              </div>
-              <Input
-                ref={titleRef}
-                id="title"
-                name="title"
-                type="text"
-                maxLength={200}
-                aria-invalid={titleErrors.length > 0 || undefined}
-                aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
-              />
-              <FieldError id="title-error" errors={titleErrors} />
-            </Field>
+            <TitleField
+              ref={titleRef}
+              errors={titleErrors}
+              scriptText={() => scriptRef.current?.value ?? ''}
+              disabled={!hasScript}
+            />
 
             <Field data-invalid={scriptErrors.length > 0 || undefined}>
               <FieldLabel htmlFor="script">Script</FieldLabel>
