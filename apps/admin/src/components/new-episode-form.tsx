@@ -1,8 +1,10 @@
 import type { CreateEpisodeInput } from '@ebn/contracts';
 import { Link } from '@tanstack/react-router';
-import { useRef, type SubmitEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 
 import { ApiError } from '@/api/api-error';
+import { writeCopy } from '@/api/copy';
+import { CopyWriter } from '@/components/copy-writer';
 import { ScriptWriterCard } from '@/components/script-writer-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,9 +20,12 @@ type NewEpisodeFormProps = {
   isPending: boolean;
 };
 
-// Only what's needed to save. The site text is generated on the edit page, from the saved script.
+// Only what's needed to save. The summary and meta description are generated on the edit page.
 export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormProps) {
+  const titleRef = useRef<HTMLInputElement>(null);
   const scriptRef = useRef<HTMLTextAreaElement>(null);
+  // Generate writes the title from the script, so its button waits for one.
+  const [hasScript, setHasScript] = useState(false);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,6 +74,8 @@ export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormPro
         hasScript={() => (scriptRef.current?.value ?? '') !== ''}
         onWritten={(script) => {
           if (scriptRef.current) scriptRef.current.value = script;
+          // Setting the value in code fires no change event.
+          setHasScript(script.trim() !== '');
         }}
       />
 
@@ -79,8 +86,22 @@ export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormPro
         <CardContent>
           <FieldGroup>
             <Field data-invalid={titleErrors.length > 0 || undefined}>
-              <FieldLabel htmlFor="title">Title</FieldLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="title">Title</FieldLabel>
+                <CopyWriter
+                  write={(provider) =>
+                    writeCopy({ field: 'title', provider, script: scriptRef.current?.value ?? '' })
+                  }
+                  label="Title"
+                  hasText={() => (titleRef.current?.value ?? '') !== ''}
+                  onWritten={({ text }) => {
+                    if (titleRef.current) titleRef.current.value = text;
+                  }}
+                  disabled={!hasScript}
+                />
+              </div>
               <Input
+                ref={titleRef}
                 id="title"
                 name="title"
                 type="text"
@@ -98,6 +119,7 @@ export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormPro
                 id="script"
                 name="script"
                 rows={15}
+                onChange={(event) => setHasScript(event.target.value.trim() !== '')}
                 aria-invalid={scriptErrors.length > 0 || undefined}
                 aria-describedby={
                   scriptErrors.length > 0 ? 'script-hint script-error' : 'script-hint'
