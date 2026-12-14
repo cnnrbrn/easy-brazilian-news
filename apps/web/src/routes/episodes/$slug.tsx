@@ -88,8 +88,10 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
         </ol>
       </nav>
 
-      <div className="page-width flex flex-col gap-2xl pt-lg pb-3xl lg:flex-row lg:items-start">
-        <div className="flex flex-col gap-lg lg:w-[744px] lg:shrink-0">
+      {/* The summary spans both rows, and extra height goes to the transcript's row, so a long
+          summary never leaves a gap under the video. */}
+      <div className="page-width grid gap-2xl pt-lg pb-18 lg:grid-cols-[744px_minmax(0,328px)] lg:grid-rows-[auto_1fr] lg:items-start">
+        <div className="flex flex-col gap-lg">
           <div className="flex flex-col gap-3">
             <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
               {episode.title}
@@ -105,7 +107,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
         </div>
 
         {(episode.summary || episode.storyTitles.length > 0) && (
-          <aside className="flex flex-col gap-3 rounded-md border border-t-[3px] border-line border-t-link p-lg lg:w-[328px]">
+          <aside className="flex flex-col gap-3 rounded-md border border-t-[3px] border-line border-t-link p-lg lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <h2 className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase">
               Summary
             </h2>
@@ -129,32 +131,28 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
             )}
           </aside>
         )}
-      </div>
 
-      {stories.length > 0 && (
-        <section className="border-t border-line">
-          <div className="page-width pt-14 pb-18">
-            <div className="flex flex-col gap-10 lg:w-[744px]">
-              <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
-              {stories.map((story, index) => (
-                <div key={index} className="flex flex-col gap-3">
-                  {story.title && (
-                    <h3
-                      id={story.anchor ?? undefined}
-                      className="scroll-mt-lg font-heading text-xl/xl font-semibold"
-                    >
-                      {story.title}
-                    </h3>
-                  )}
-                  <p className="text-lg/transcript max-md:text-base/[30px]" lang="pt-BR">
-                    {story.text}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+        {stories.length > 0 && (
+          <section className="flex flex-col gap-10 lg:col-start-1">
+            <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
+            {stories.map((story, index) => (
+              <div key={index} className="flex flex-col gap-3">
+                {story.title && (
+                  <h3
+                    id={story.anchor ?? undefined}
+                    className="scroll-mt-lg font-heading text-xl/xl font-semibold"
+                  >
+                    {story.title}
+                  </h3>
+                )}
+                <p className="text-lg/transcript max-md:text-base/[30px]" lang="pt-BR">
+                  {story.text}
+                </p>
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
     </main>
   );
 }
