@@ -126,8 +126,6 @@ function EditEpisodePage() {
             onSubmit={(input) => saveMutation.mutate(input)}
             error={saveMutation.error}
             isPending={saveMutation.isPending}
-            submitLabel="Save changes"
-            pendingLabel="Saving..."
           />
 
           <ThumbnailCard
