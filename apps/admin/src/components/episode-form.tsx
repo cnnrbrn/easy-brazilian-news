@@ -6,6 +6,7 @@ import { ApiError } from '@/api/api-error';
 import { writeCopy } from '@/api/copy';
 import { CopyWriter } from '@/components/copy-writer';
 import { RichTextEditor, type RichTextEditorHandle } from '@/components/rich-text-editor';
+import { TitleField } from '@/components/title-field';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -31,7 +32,7 @@ export type EpisodeFormValues = CreateEpisodeInput &
 
 type EpisodeFormProps = {
   defaultValues?: EpisodeFormValues;
-  // Only a saved episode has a script on the server for an LLM to write from.
+  // The YouTube card writes its copy for this saved episode.
   episodeId?: number;
   // Audio and word timings were generated from this exact script.
   scriptLocked?: boolean;
@@ -71,10 +72,6 @@ export function EpisodeForm({
     return scriptRef.current?.value ?? '';
   }
 
-  function titleHasText() {
-    return (titleRef.current?.value ?? '') !== '';
-  }
-
   function summaryHasText() {
     const isEmpty = summaryRef.current?.isEmpty() ?? true;
     return !isEmpty;
@@ -82,13 +79,6 @@ export function EpisodeForm({
 
   function metaDescriptionHasText() {
     return (metaDescriptionRef.current?.value ?? '') !== '';
-  }
-
-  // Fills the field only; nothing is saved until Save changes.
-  function fillTitle(text: string) {
-    if (titleRef.current) titleRef.current.value = text;
-    // Setting the value in code fires no change event.
-    setHasTitle(text.trim() !== '');
   }
 
   function fillSlugFromTitle() {
@@ -175,34 +165,14 @@ export function EpisodeForm({
               <FieldError id="date-error" errors={dateErrors} />
             </Field>
 
-            <Field data-invalid={titleErrors.length > 0 || undefined}>
-              <div className="flex items-center justify-between gap-2">
-                <FieldLabel htmlFor="title">Title</FieldLabel>
-                {episodeId !== undefined && (
-                  <CopyWriter
-                    write={(provider) =>
-                      writeCopy({ field: 'title', provider, script: scriptText() })
-                    }
-                    label="Title"
-                    hasText={titleHasText}
-                    onWritten={({ text }) => fillTitle(text)}
-                    disabled={!hasScript}
-                  />
-                )}
-              </div>
-              <Input
-                ref={titleRef}
-                id="title"
-                name="title"
-                type="text"
-                maxLength={200}
-                defaultValue={defaultValues?.title}
-                onChange={(event) => setHasTitle(event.target.value.trim() !== '')}
-                aria-invalid={titleErrors.length > 0 || undefined}
-                aria-describedby={titleErrors.length > 0 ? 'title-error' : undefined}
-              />
-              <FieldError id="title-error" errors={titleErrors} />
-            </Field>
+            <TitleField
+              ref={titleRef}
+              defaultValue={defaultValues?.title}
+              errors={titleErrors}
+              scriptText={scriptText}
+              disabled={!hasScript}
+              onChange={(title) => setHasTitle(title.trim() !== '')}
+            />
 
             <Field data-invalid={slugErrors.length > 0 || undefined}>
               <div className="flex items-center justify-between gap-2">
