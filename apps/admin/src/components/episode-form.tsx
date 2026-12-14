@@ -26,24 +26,23 @@ import { textToParagraphs } from '@/lib/text-to-paragraphs';
 // Google cuts descriptions off around here; the database column is this long too.
 const META_DESCRIPTION_MAX = 160;
 
-// The slug and YouTube fields only exist on a saved episode, so a new one never sends them.
+// Every field the form holds; Save sends them all.
 export type EpisodeFormValues = CreateEpisodeInput &
-  Pick<UpdateEpisodeInput, 'slug' | 'youtubeTitle' | 'youtubeDescription'>;
+  Required<Pick<UpdateEpisodeInput, 'slug' | 'youtubeTitle' | 'youtubeDescription'>>;
 
 type EpisodeFormProps = {
-  defaultValues?: EpisodeFormValues;
-  // The YouTube card writes its copy for this saved episode.
-  episodeId?: number;
+  defaultValues: EpisodeFormValues;
+  // The YouTube card writes its copy for this episode.
+  episodeId: number;
   // Audio and word timings were generated from this exact script.
   scriptLocked?: boolean;
   onSubmit: (input: EpisodeFormValues) => void;
   // The mutation's error and pending state; the form only displays them.
   error: unknown;
   isPending: boolean;
-  submitLabel: string;
-  pendingLabel: string;
 };
 
+// The edit page's form. A new episode uses NewEpisodeForm.
 export function EpisodeForm({
   defaultValues,
   episodeId,
@@ -51,8 +50,6 @@ export function EpisodeForm({
   onSubmit,
   error,
   isPending,
-  submitLabel,
-  pendingLabel,
 }: EpisodeFormProps) {
   const titleRef = useRef<HTMLInputElement>(null);
   const slugRef = useRef<HTMLInputElement>(null);
@@ -61,10 +58,10 @@ export function EpisodeForm({
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
   const [showWholeScript, setShowWholeScript] = useState(false);
   // Generate writes from the script, so its buttons wait for one.
-  const [hasScript, setHasScript] = useState((defaultValues?.script ?? '') !== '');
-  const [hasTitle, setHasTitle] = useState((defaultValues?.title ?? '') !== '');
+  const [hasScript, setHasScript] = useState(defaultValues.script !== '');
+  const [hasTitle, setHasTitle] = useState(defaultValues.title !== '');
   const [metaDescriptionLength, setMetaDescriptionLength] = useState(
-    defaultValues?.metaDescription?.length ?? 0,
+    defaultValues.metaDescription?.length ?? 0,
   );
 
   // Generate writes from the Script field as it is now, unsaved edits included.
@@ -102,14 +99,13 @@ export function EpisodeForm({
     onSubmit({
       date: String(form.get('date')),
       title: String(form.get('title')),
-      ...(form.has('slug') && { slug: String(form.get('slug')) }),
+      slug: String(form.get('slug')),
       script: String(form.get('script')),
       summary: String(form.get('summary')),
       metaDescription: String(form.get('metaDescription')),
-      ...(form.has('youtubeTitle') && {
-        youtubeTitle: String(form.get('youtubeTitle')),
-        youtubeDescription: String(form.get('youtubeDescription')),
-      }),
+      // These two inputs are in the YouTube card, inside this form.
+      youtubeTitle: String(form.get('youtubeTitle')),
+      youtubeDescription: String(form.get('youtubeDescription')),
     });
   }
 
@@ -158,7 +154,7 @@ export function EpisodeForm({
                 name="date"
                 type="date"
                 required
-                defaultValue={defaultValues?.date}
+                defaultValue={defaultValues.date}
                 aria-invalid={dateErrors.length > 0 || undefined}
                 aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
               />
@@ -167,7 +163,7 @@ export function EpisodeForm({
 
             <TitleField
               ref={titleRef}
-              defaultValue={defaultValues?.title}
+              defaultValue={defaultValues.title}
               errors={titleErrors}
               scriptText={scriptText}
               disabled={!hasScript}
@@ -193,7 +189,7 @@ export function EpisodeForm({
                 name="slug"
                 type="text"
                 maxLength={200}
-                defaultValue={defaultValues?.slug}
+                defaultValue={defaultValues.slug}
                 aria-invalid={slugErrors.length > 0 || undefined}
                 aria-describedby={slugErrors.length > 0 ? 'slug-hint slug-error' : 'slug-hint'}
               />
@@ -212,7 +208,7 @@ export function EpisodeForm({
                 id="script"
                 name="script"
                 rows={15}
-                defaultValue={defaultValues?.script}
+                defaultValue={defaultValues.script}
                 // readOnly, not disabled: disabled fields are left out of FormData.
                 readOnly={scriptLocked}
                 className={scriptClassName}
@@ -271,7 +267,7 @@ export function EpisodeForm({
                 ref={summaryRef}
                 name="summary"
                 labelId="summary-label"
-                defaultValue={defaultValues?.summary}
+                defaultValue={defaultValues.summary}
                 invalid={summaryErrors.length > 0}
                 describedBy={
                   summaryErrors.length > 0 ? 'summary-hint summary-error' : 'summary-hint'
@@ -302,7 +298,7 @@ export function EpisodeForm({
                 name="metaDescription"
                 rows={3}
                 maxLength={META_DESCRIPTION_MAX}
-                defaultValue={defaultValues?.metaDescription}
+                defaultValue={defaultValues.metaDescription}
                 onChange={(event) => setMetaDescriptionLength(event.target.value.length)}
                 aria-invalid={metaDescriptionErrors.length > 0 || undefined}
                 aria-describedby={
@@ -323,15 +319,13 @@ export function EpisodeForm({
         </CardContent>
       </Card>
 
-      {episodeId !== undefined && (
-        <YoutubeCard
-          episodeId={episodeId}
-          slug={() => slugRef.current?.value ?? ''}
-          defaultTitle={defaultValues?.youtubeTitle ?? ''}
-          defaultDescription={defaultValues?.youtubeDescription ?? ''}
-          error={error}
-        />
-      )}
+      <YoutubeCard
+        episodeId={episodeId}
+        slug={() => slugRef.current?.value ?? ''}
+        defaultTitle={defaultValues.youtubeTitle}
+        defaultDescription={defaultValues.youtubeDescription}
+        error={error}
+      />
 
       {formError && <FieldError>{formError}</FieldError>}
       <div className="flex justify-end gap-2">
@@ -339,7 +333,7 @@ export function EpisodeForm({
           <Link to="/episodes">Cancel</Link>
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? pendingLabel : submitLabel}
+          {isPending ? 'Saving...' : 'Save changes'}
         </Button>
       </div>
     </form>
