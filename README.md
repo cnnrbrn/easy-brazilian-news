@@ -132,6 +132,7 @@ Each one records the context, the choice, its trade-offs, and when it stops bein
 - [Serve YouTube thumbnails from our own domain](docs/adr/0008-proxy-youtube-thumbnails.md)
 - [Use Umami Cloud for analytics](docs/adr/0009-umami-cloud-for-analytics.md)
 - [Write scripts from RSS feeds and check them in code](docs/adr/0010-scripts-from-rss-feeds-with-checks-in-code.md)
+- [Keep the script prompts in the database, not the repo](docs/adr/0011-script-prompts-in-the-database.md)
 
 ## License
 
