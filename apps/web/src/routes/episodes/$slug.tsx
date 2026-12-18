@@ -3,6 +3,7 @@ import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
 import { EpisodeVideo } from '../../components/episode-video';
+import { TranscriptWords } from '../../components/transcript-words';
 import { fetchFromApi } from '../../lib/api';
 import { formatDate, formatMinutes } from '../../lib/format';
 import { breadcrumbList, jsonLdTag, newsArticle, pageHead, SITE_URL } from '../../lib/seo';
@@ -137,16 +138,16 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
             <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
             {stories.map((story, index) => (
               <div key={index} className="flex flex-col gap-3">
-                {story.title && (
+                {story.titleWords.length > 0 && (
                   <h3
                     id={story.anchor ?? undefined}
                     className="scroll-mt-lg font-heading text-xl/xl font-semibold"
                   >
-                    {story.title}
+                    <TranscriptWords words={story.titleWords} />
                   </h3>
                 )}
                 <p className="text-lg/transcript max-md:text-base/[30px]" lang="pt-BR">
-                  {story.text}
+                  <TranscriptWords words={story.bodyWords} />
                 </p>
               </div>
             ))}

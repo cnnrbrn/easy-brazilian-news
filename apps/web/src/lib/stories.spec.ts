@@ -20,15 +20,34 @@ describe('toStories', () => {
     ];
 
     expect(toStories(words)).toEqual([
-      { anchor: 'story-1', title: 'Chuva no Sul', text: 'Choveu muito.' },
-      { anchor: 'story-2', title: 'Parque', text: 'Abriu.' },
+      {
+        anchor: 'story-1',
+        titleWords: [
+          { text: 'Chuva', index: 0 },
+          { text: 'no', index: 1 },
+          { text: 'Sul', index: 2 },
+        ],
+        bodyWords: [
+          { text: 'Choveu', index: 3 },
+          { text: 'muito.', index: 4 },
+        ],
+      },
+      {
+        anchor: 'story-2',
+        titleWords: [{ text: 'Parque', index: 5 }],
+        bodyWords: [{ text: 'Abriu.', index: 6 }],
+      },
     ]);
   });
 
   it('keeps words before the first title as a story with no title', () => {
     expect(toStories([word('Olá.'), word('Chuva', true), word('Choveu.')])).toEqual([
-      { anchor: null, title: null, text: 'Olá.' },
-      { anchor: 'story-1', title: 'Chuva', text: 'Choveu.' },
+      { anchor: null, titleWords: [], bodyWords: [{ text: 'Olá.', index: 0 }] },
+      {
+        anchor: 'story-1',
+        titleWords: [{ text: 'Chuva', index: 1 }],
+        bodyWords: [{ text: 'Choveu.', index: 2 }],
+      },
     ]);
   });
 });
