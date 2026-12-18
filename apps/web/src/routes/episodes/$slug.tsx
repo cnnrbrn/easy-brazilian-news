@@ -1,12 +1,14 @@
 import { type PublicEpisodeDetail, youtubeId } from '@ebn/contracts';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
+import { useState } from 'react';
 
 import { EpisodeVideo } from '../../components/episode-video';
 import { TranscriptWords } from '../../components/transcript-words';
 import { fetchFromApi } from '../../lib/api';
 import { formatDate, formatMinutes } from '../../lib/format';
 import { breadcrumbList, jsonLdTag, newsArticle, pageHead, SITE_URL } from '../../lib/seo';
+import { spokenWordIndex } from '../../lib/spoken-word';
 import { toStories } from '../../lib/stories';
 import { youtubeThumbnailPath } from '../../lib/youtube-thumbnail';
 
@@ -69,7 +71,11 @@ function EpisodeRoute() {
 }
 
 export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
-  const stories = toStories(episode.words ?? []);
+  const words = episode.words ?? [];
+  const stories = toStories(words);
+  // Holds the word, not the time: the time changes 20 times a second, but React skips the
+  // re-render when the new index is the same as the old one.
+  const [spokenIndex, setSpokenIndex] = useState<number | null>(null);
 
   return (
     <main>
@@ -104,7 +110,10 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
               {' · Read by an AI voice'}
             </p>
           </div>
-          <EpisodeVideo episode={episode} />
+          <EpisodeVideo
+            episode={episode}
+            onTimeUpdate={(seconds) => setSpokenIndex(spokenWordIndex(words, seconds))}
+          />
         </div>
 
         {(episode.summary || episode.storyTitles.length > 0) && (
@@ -143,11 +152,11 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                     id={story.anchor ?? undefined}
                     className="scroll-mt-lg font-heading text-xl/xl font-semibold"
                   >
-                    <TranscriptWords words={story.titleWords} />
+                    <TranscriptWords words={story.titleWords} spokenIndex={spokenIndex} />
                   </h3>
                 )}
                 <p className="text-lg/transcript max-md:text-base/[30px]" lang="pt-BR">
-                  <TranscriptWords words={story.bodyWords} />
+                  <TranscriptWords words={story.bodyWords} spokenIndex={spokenIndex} />
                 </p>
               </div>
             ))}
