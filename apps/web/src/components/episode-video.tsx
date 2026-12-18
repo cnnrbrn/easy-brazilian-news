@@ -13,7 +13,7 @@ export type EpisodeVideoHandle = {
 type EpisodeVideoProps = {
   episode: PublicEpisode;
   ref?: Ref<EpisodeVideoHandle>;
-  // Called about 4 times a second while playing, so the transcript can follow the spoken word.
+  // Called 20 times a second while playing, so the transcript can follow the spoken word.
   onTimeUpdate?: (seconds: number) => void;
 };
 
@@ -69,7 +69,9 @@ export function EpisodeVideo({ episode, ref, onTimeUpdate }: EpisodeVideoProps) 
             clearInterval(timer);
             // YouTube has no time event, so the time is read while the video plays.
             if (data === YT.PlayerState.PLAYING) {
-              timer = setInterval(() => reportTime(player.getCurrentTime()), 250);
+              // Every 50ms: at 250ms the highlight lagged the voice by up to a quarter second.
+              // Cheap, because the page only re-renders when the word changes.
+              timer = setInterval(() => reportTime(player.getCurrentTime()), 50);
             }
           },
         },
