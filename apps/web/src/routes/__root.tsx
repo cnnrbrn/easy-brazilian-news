@@ -1,4 +1,10 @@
-import { createRootRoute, HeadContent, Scripts, useMatches } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useMatches,
+  useSearch,
+} from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import type { ReactNode } from 'react';
 
@@ -55,13 +61,16 @@ function RootDocument({ children }: { children: ReactNode }) {
   const isPrintPage = useMatches({
     select: (matches) => matches.some((match) => match.staticData.isPrintPage),
   });
+  const search = useSearch({ strict: false });
+  // A print page takes its theme from the URL, not the reader's saved choice: Chromium has none.
+  const isDarkPrintPage = isPrintPage && search.theme === 'dark';
 
   return (
     // The script adds `dark` before React hydrates, so the class differs from the server's on purpose.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={isDarkPrintPage ? 'dark' : undefined} suppressHydrationWarning>
       <head>
         <HeadContent />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {!isPrintPage && <script dangerouslySetInnerHTML={{ __html: themeScript }} />}
         {/* Production only, so local visits aren't counted. It also counts route changes,
             since it watches the browser history. */}
         {import.meta.env.PROD && UMAMI_WEBSITE_ID && (

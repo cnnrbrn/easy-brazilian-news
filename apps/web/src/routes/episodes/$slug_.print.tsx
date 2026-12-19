@@ -8,6 +8,11 @@ import { type Story, type TranscriptWord, toStories } from '../../lib/stories';
 // The page Chromium prints to make the episode's PDF. Nothing links to it, and it's noindex.
 // `$slug_` keeps it out of the episode page's layout, so it isn't nested inside it.
 export const Route = createFileRoute('/episodes/$slug_/print')({
+  // ?theme=dark for the dark PDF. Anything else is light. The root layout sets the class.
+  validateSearch: (search): { theme?: 'dark' } => {
+    if (search.theme === 'dark') return { theme: 'dark' };
+    return {};
+  },
   loader: ({ params }) => fetchEpisode({ data: params.slug }),
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
@@ -59,7 +64,6 @@ function PrintPage() {
         <p className="text-[12px]/[16px] text-muted">
           {formatDate(episode.date)}
           {episode.audioDurationSecs !== null && ` · ${formatMinutes(episode.audioDurationSecs)}`}
-          {' · Read by an AI voice'}
         </p>
       </div>
 
