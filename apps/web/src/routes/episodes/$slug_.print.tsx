@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { Logo } from '../../components/logo';
 import { fetchEpisode } from '../../lib/fetch-episode';
-import { formatDate, formatMinutes } from '../../lib/format';
+import { formatDate } from '../../lib/format';
 import { pageHead, SITE_URL } from '../../lib/seo';
 import { type Story, type TranscriptWord, toStories } from '../../lib/stories';
 
@@ -59,13 +60,14 @@ function PrintPage() {
 
   return (
     <main className="mx-auto max-w-[794px] px-3xl pt-14 pb-10">
-      <div className="flex flex-col gap-sm">
-        <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight">{episode.title}</h1>
-        <p className="text-[12px]/[16px] text-muted">
-          {formatDate(episode.date)}
-          {episode.audioDurationSecs !== null && ` · ${formatMinutes(episode.audioDurationSecs)}`}
-        </p>
-      </div>
+      <header className="flex items-center justify-between border-b border-line pb-md">
+        <Logo size="small" />
+        <p className="text-[12px]/[16px] text-muted">{formatDate(episode.date)}</p>
+      </header>
+
+      <h1 className="mt-10 font-heading text-2xl/2xl font-semibold tracking-tight">
+        {episode.title}
+      </h1>
 
       {(episode.summary || episode.storyTitles.length > 0) && (
         <section className="mt-7 flex flex-col gap-2.5 rounded-b-md border-t-[3px] border-link bg-surface px-lg py-5">
