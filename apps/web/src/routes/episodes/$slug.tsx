@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { EpisodeVideo } from '../../components/episode-video';
+import { PdfDownloadLink } from '../../components/pdf-download-link';
 import { TranscriptWords } from '../../components/transcript-words';
 import { fetchEpisode } from '../../lib/fetch-episode';
 import { formatDate, formatMinutes } from '../../lib/format';
@@ -131,7 +132,11 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
 
         {stories.length > 0 && (
           <section className="flex flex-col gap-10 lg:col-start-1">
-            <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
+            <div className="flex flex-col gap-md md:flex-row md:items-center md:justify-between">
+              <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
+              <PdfDownloadLink slug={episode.slug} theme="light" />
+              <PdfDownloadLink slug={episode.slug} theme="dark" />
+            </div>
             {stories.map((story, index) => (
               <div key={index} className="flex flex-col gap-3">
                 {story.titleWords.length > 0 && (
