@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   real,
   serial,
   text,
@@ -74,6 +75,22 @@ export const episodes = pgTable(
 
 export type EpisodeRow = typeof episodes.$inferSelect;
 export type NewEpisodeRow = typeof episodes.$inferInsert;
+
+// Each transcript PDF is made on its first download, then kept and reused.
+export const episodePdfs = pgTable(
+  'episode_pdfs',
+  {
+    episodeId: integer('episode_id')
+      .notNull()
+      .references(() => episodes.id, { onDelete: 'cascade' }),
+    theme: varchar('theme', { length: 10 }).$type<'light' | 'dark'>().notNull(),
+    // The episode's updated_at when the PDF was made. If they differ, the episode was edited
+    // since, so the PDF is made again.
+    builtFrom: timestamp('built_from', { withTimezone: true }).notNull(),
+    pdf: bytea('pdf').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.episodeId, table.theme] })],
+);
 
 // The prompts for writing scripts. Kept in the database, not the repo, because the repo is public.
 // One row: the check stops a second one, so there's never a question of which is current.
