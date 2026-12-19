@@ -72,8 +72,9 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
         {!isPrintPage && <script dangerouslySetInnerHTML={{ __html: themeScript }} />}
         {/* Production only, so local visits aren't counted. It also counts route changes,
-            since it watches the browser history. */}
-        {import.meta.env.PROD && UMAMI_WEBSITE_ID && (
+            since it watches the browser history. Not on print pages: only Chromium opens them,
+            to make a PDF. */}
+        {import.meta.env.PROD && !isPrintPage && UMAMI_WEBSITE_ID && (
           <script defer src="https://cloud.umami.is/script.js" data-website-id={UMAMI_WEBSITE_ID} />
         )}
       </head>
