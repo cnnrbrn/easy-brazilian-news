@@ -12,23 +12,33 @@ const layoutClasses =
 // theme toggle: the server can't know the theme. A plain <a>, since the PDF is a server route.
 export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
   const [isPreparing, setIsPreparing] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
   const href = theme === 'dark' ? `/episodes/${slug}/pdf?theme=dark` : `/episodes/${slug}/pdf`;
   const showForTheme = theme === 'dark' ? 'hidden dark:flex' : 'flex dark:hidden';
 
   // Fetched here, not left to the browser, so the button can say it's working: the first
   // print of an episode takes about 2s. Without JavaScript the link still downloads.
-  async function download(event: MouseEvent<HTMLAnchorElement>) {
-    event.preventDefault();
-    if (isPreparing) return;
-
+  async function download() {
+    setHasFailed(false);
     setIsPreparing(true);
     try {
       const response = await fetch(href);
-      if (!response.ok) return;
-      saveFile(await response.blob(), fileNameFrom(response) ?? `${slug}.pdf`);
+      if (response.ok) {
+        saveFile(await response.blob(), fileNameFrom(response) ?? `${slug}.pdf`);
+      } else {
+        setHasFailed(true);
+      }
+    } catch {
+      // No connection.
+      setHasFailed(true);
     } finally {
       setIsPreparing(false);
     }
+  }
+
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    if (!isPreparing) void download();
   }
 
   const stateClasses = isPreparing
@@ -36,21 +46,33 @@ export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
     : 'border-link text-link lg:underline';
 
   return (
-    <a
-      href={href}
-      onClick={download}
-      aria-disabled={isPreparing}
-      className={`${showForTheme} ${layoutClasses} ${stateClasses}`}
-    >
-      {isPreparing ? (
-        'Preparing PDF…'
-      ) : (
-        <>
-          <DownloadIcon />
-          Download PDF
-        </>
+    <div className={`${showForTheme} relative flex-col gap-sm`}>
+      <a
+        href={href}
+        onClick={handleClick}
+        aria-disabled={isPreparing}
+        className={`flex ${layoutClasses} ${stateClasses}`}
+      >
+        {isPreparing ? (
+          'Preparing PDF…'
+        ) : (
+          <>
+            <DownloadIcon />
+            Download PDF
+          </>
+        )}
+      </a>
+
+      {/* Stays until the next click. From md up it sits under the button without moving the heading. */}
+      {hasFailed && (
+        <p
+          role="alert"
+          className="text-[14px]/[20px] font-medium text-error md:absolute md:top-full md:right-0 md:mt-[6px] md:whitespace-nowrap"
+        >
+          Couldn't download the PDF. Try again.
+        </p>
       )}
-    </a>
+    </div>
   );
 }
 
