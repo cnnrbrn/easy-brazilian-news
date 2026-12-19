@@ -8,6 +8,7 @@ import { EpisodesModule } from './episodes/episodes.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
+import { PdfsModule } from './pdfs/pdfs.module';
 import { RenderModule } from './render/render.module';
 import { ScriptPromptsModule } from './script-prompts/script-prompts.module';
 import { ScriptsModule } from './scripts/scripts.module';
@@ -25,6 +26,7 @@ import { ThumbnailsModule } from './thumbnails/thumbnails.module';
     ThumbnailsModule,
     ScriptPromptsModule,
     ScriptsModule,
+    PdfsModule,
   ],
   controllers: [HealthController],
   providers: [HealthService],

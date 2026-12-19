@@ -14,6 +14,9 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+      # Both on the ebn Docker network, so the PDFs never go out through Caddy.
+      BROWSER_URL: ws://browser:3000/
+      WEB_URL: http://web:3000
     # Only Caddy on the box can reach it, not the internet.
     ports:
       - '127.0.0.1:3100:3000'
