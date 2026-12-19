@@ -16,7 +16,8 @@ services:
       PORT: 3000
       # Both on the ebn Docker network, so the PDFs never go out through Caddy.
       BROWSER_URL: ws://browser:3000/
-      WEB_URL: http://web:3000
+      # Not web:3000: Chromium refuses plain HTTP to the bare name "web".
+      WEB_URL: http://webapp:3000
     # Only Caddy on the box can reach it, not the internet.
     ports:
       - '127.0.0.1:3100:3000'
@@ -61,6 +62,11 @@ services:
       API_URL: http://api:3000
     ports:
       - '127.0.0.1:3101:3000'
+    # The name the browser opens the print page by. See WEB_URL in the api service.
+    networks:
+      default:
+        aliases:
+          - webapp
     mem_limit: 384m
     depends_on:
       api:
