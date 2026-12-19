@@ -131,13 +131,10 @@ describe('sign in with an email code', () => {
     expect(stored?.value).not.toContain(code);
   });
 
-  it('sends no code to an email not on the allowlist, and answers the same', async () => {
-    await request(app.getHttpServer())
-      .post('/api/auth/email-otp/send-verification-otp')
-      .send({ email: 'stranger@example.com', type: 'sign-in' })
-      .expect(200);
+  it('sends a code to an email not on the allowlist, so learners can sign in', async () => {
+    await sendCode('learner@example.com');
 
-    expect(sentCodes.has('stranger@example.com')).toBe(false);
+    expect(sentCodes.has('learner@example.com')).toBe(true);
   });
 
   it('rejects a wrong code and sets no session cookie', async () => {
@@ -162,6 +159,15 @@ describe('admin guard', () => {
 
   it('401s without a session', async () => {
     await request(app.getHttpServer()).get('/api/admin/episodes').expect(401);
+  });
+
+  it('403s for a learner, who can sign in but is not on the allowlist', async () => {
+    const cookies = await signInAs('learner@example.com');
+
+    await request(app.getHttpServer())
+      .get('/api/admin/episodes')
+      .set('Cookie', cookies)
+      .expect(403);
   });
 
   it('403s for a session whose email has left the allowlist', async () => {

@@ -25,6 +25,9 @@ Until learner accounts are built, codes go only to emails on `ADMIN_EMAILS`
 ([ADR 0004](0004-admin-by-email-allowlist.md)). The reply is the same for any email, so it doesn't
 show who is an admin.
 
+**2026-12-19:** codes now go to any email, so learners can sign in. `AdminGuard` still checks
+`ADMIN_EMAILS` on every `/api/admin` route, so a learner's session gets a 403 there.
+
 ## Consequences
 
 - No passwords to store, leak or reset.
