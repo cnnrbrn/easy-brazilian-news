@@ -19,6 +19,21 @@ services:
       timeout: 5s
       retries: 5
 
+  # Chromium, for the transcript PDFs. The API connects to it and prints the web app's print page.
+  browser:
+    # The same version as playwright-core in the API, or they refuse to connect.
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    restart: unless-stopped
+    init: true
+    user: pwuser
+    working_dir: /home/pwuser
+    command: npx -y playwright@1.66.1 run-server --port 3002 --host 127.0.0.1
+    # The web dev server only listens on 127.0.0.1:3001, which a container on Docker's own
+    # network can't reach.
+    network_mode: host
+    # Docker's default 64MB of shared memory crashes Chromium on long pages.
+    shm_size: 256m
+
   renderer:
     build:
       context: apps/renderer
