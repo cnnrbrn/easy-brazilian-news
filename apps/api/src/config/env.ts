@@ -47,6 +47,10 @@ const envSchema = z.object({
   GLM_API_KEY: z.string().min(1).optional(),
   // "claude" tries Claude Sonnet as the script writer and checker.
   SCRIPT_MODELS: z.enum(['cheap', 'claude']).default('cheap'),
+  // The Chromium that prints the transcript PDFs. See ADR 0013.
+  BROWSER_URL: z.url({ protocol: /^wss?$/ }).default('ws://127.0.0.1:3002/'),
+  // The web app as the browser reaches it, to open the print page.
+  WEB_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:3001'),
 });
 
 export type Env = z.infer<typeof envSchema>;
