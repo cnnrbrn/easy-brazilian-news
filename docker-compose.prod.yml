@@ -33,6 +33,21 @@ services:
       retries: 3
       start_period: 20s
 
+  # Chromium, for the transcript PDFs. The API connects to it and prints the web app's print page.
+  browser:
+    # The same version as playwright-core in the API, or they refuse to connect.
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    restart: unless-stopped
+    init: true
+    user: pwuser
+    working_dir: /home/pwuser
+    # No ports: only the API, on the same Docker network, can reach it.
+    command: npx -y playwright@1.66.1 run-server --port 3000 --host 0.0.0.0
+    # Its own limit, so a heavy page kills the browser, not the API.
+    mem_limit: 512m
+    # Docker's default 64MB of shared memory crashes Chromium on long pages.
+    shm_size: 256m
+
   web:
     image: ghcr.io/cnnrbrn/easy-brazilian-news-web:${IMAGE_TAG:?set IMAGE_TAG to a commit sha}
     restart: unless-stopped
