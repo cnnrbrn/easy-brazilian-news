@@ -1,4 +1,10 @@
-import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useMatches,
+  useSearch,
+} from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import type { ReactNode } from 'react';
 
@@ -7,6 +13,13 @@ import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
 import { SITE_DESCRIPTION } from '../lib/seo';
 import appCss from '../styles/app.css?url';
+
+// A route sets `staticData: { isPrintPage: true }` to leave out the site header and footer.
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    isPrintPage?: boolean;
+  }
+}
 
 // From Umami Cloud's website settings (ADR 0009). Not a secret: it's in every page's HTML.
 const UMAMI_WEBSITE_ID = '2fde63f0-b65b-4c1b-9fd3-b842bfbfd195';
@@ -45,12 +58,19 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const isPrintPage = useMatches({
+    select: (matches) => matches.some((match) => match.staticData.isPrintPage),
+  });
+  const search = useSearch({ strict: false });
+  // A print page takes its theme from the URL, not the reader's saved choice: Chromium has none.
+  const isDarkPrintPage = isPrintPage && search.theme === 'dark';
+
   return (
     // The script adds `dark` before React hydrates, so the class differs from the server's on purpose.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={isDarkPrintPage ? 'dark' : undefined} suppressHydrationWarning>
       <head>
         <HeadContent />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {!isPrintPage && <script dangerouslySetInnerHTML={{ __html: themeScript }} />}
         {/* Production only, so local visits aren't counted. It also counts route changes,
             since it watches the browser history. */}
         {import.meta.env.PROD && UMAMI_WEBSITE_ID && (
@@ -59,9 +79,9 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       {/* A column the height of the screen, so the footer stays at the bottom of short pages. */}
       <body className="flex min-h-dvh flex-col bg-bg font-body text-text">
-        <SiteHeader />
+        {!isPrintPage && <SiteHeader />}
         <div className="flex-1">{children}</div>
-        <SiteFooter />
+        {!isPrintPage && <SiteFooter />}
         {/* Renders nothing in production builds. */}
         <TanStackRouterDevtools position="bottom-right" />
         <Scripts />

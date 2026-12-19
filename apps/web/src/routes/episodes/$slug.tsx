@@ -1,28 +1,15 @@
 import { type PublicEpisodeDetail, youtubeId } from '@ebn/contracts';
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { EpisodeVideo } from '../../components/episode-video';
 import { TranscriptWords } from '../../components/transcript-words';
-import { fetchFromApi } from '../../lib/api';
+import { fetchEpisode } from '../../lib/fetch-episode';
 import { formatDate, formatMinutes } from '../../lib/format';
 import { breadcrumbList, jsonLdTag, newsArticle, pageHead, SITE_URL } from '../../lib/seo';
 import { spokenWordIndex } from '../../lib/spoken-word';
 import { toStories } from '../../lib/stories';
 import { youtubeThumbnailPath } from '../../lib/youtube-thumbnail';
-
-const fetchEpisode = createServerFn({ method: 'GET' })
-  .validator((slug: string) => slug)
-  .handler(async ({ data: slug }) => {
-    const res = await fetchFromApi(`/api/episodes/${encodeURIComponent(slug)}`);
-    // A draft 404s too, so it shows the same page as a slug that never existed.
-    if (res.status === 404) throw notFound();
-    if (!res.ok) throw new Error(`Episode request failed with ${res.status}`);
-
-    const episode: PublicEpisodeDetail = await res.json();
-    return episode;
-  });
 
 export const Route = createFileRoute('/episodes/$slug')({
   loader: ({ params }) => fetchEpisode({ data: params.slug }),

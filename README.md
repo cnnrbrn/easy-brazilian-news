@@ -40,13 +40,14 @@ flowchart LR
 - A home page with the latest episode and its stories, and a list of every episode, newest first.
 - Each episode's video, with the spoken word marked on screen, and the English summary and
   Portuguese transcript below it.
+- A transcript that follows the video, with the spoken word highlighted as it plays.
 - No cookies, and nothing loaded from YouTube until Play is pressed.
 
 ## What's next
 
 - Downloadable PDF transcripts, in light or dark to match the site's theme.
 - Free learner accounts, which unlock the PDFs.
-- A transcript that follows the video, with any word clickable to jump to it or translate it.
+- Click any word in the transcript to translate it or play the video from there.
 - An email when a new episode is out.
 
 ## How to run it
