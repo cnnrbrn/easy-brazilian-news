@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -7,6 +7,8 @@ import { PdfPrinter, type PdfTheme } from './pdf-printer';
 
 @Injectable()
 export class PdfsService {
+  private readonly logger = new Logger('Pdfs');
+
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly printer: PdfPrinter,
@@ -34,7 +36,11 @@ export class PdfsService {
     // saved copy would never equal updated_at in SQL. Both sides here are cut to milliseconds.
     if (row.pdf && row.builtFrom?.getTime() === row.updatedAt.getTime()) return row.pdf;
 
-    const pdf = await this.printer.print(slug, theme);
+    // Logged here: Nest doesn't log the 502 or its cause.
+    const pdf = await this.printer.print(slug, theme).catch((error) => {
+      this.logger.error(`The browser failed to print ${slug} (${theme})`, error);
+      throw new BadGatewayException('The browser failed to print the PDF');
+    });
 
     // If two downloads print at once, both save the same PDF and the second one wins.
     await this.db
