@@ -1,6 +1,5 @@
-import { useId } from 'react';
-
 import { authClient } from '../../lib/auth-client';
+import { CodeInput } from './code-input';
 import { SubmitButton } from './submit-button';
 
 type CodeStepProps = {
@@ -10,8 +9,6 @@ type CodeStepProps = {
 };
 
 export function CodeStep({ email, onSignedIn, onUseDifferentEmail }: CodeStepProps) {
-  const codeId = useId();
-
   async function signIn(formData: FormData) {
     const otp = String(formData.get('code') ?? '');
     const { error } = await authClient.signIn.emailOtp({ email, otp });
@@ -20,22 +17,7 @@ export function CodeStep({ email, onSignedIn, onUseDifferentEmail }: CodeStepPro
 
   return (
     <form action={signIn} className="flex flex-col gap-md">
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={codeId} className="text-[15px]/[18px] font-medium">
-          Code
-        </label>
-        <input
-          id={codeId}
-          name="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxLength={6}
-          required
-          autoFocus
-          className="h-12 rounded-md border border-field bg-bg px-3.5 text-base/sm"
-        />
-      </div>
+      <CodeInput />
       <SubmitButton pendingText="Checking code…">Log in</SubmitButton>
       <button
         type="button"
