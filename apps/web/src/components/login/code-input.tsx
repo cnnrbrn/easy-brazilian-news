@@ -4,16 +4,24 @@ const CODE_LENGTH = 6;
 
 // One real <input> lies over six boxes that only draw its digits. Six inputs would break
 // pasting and the phone's "fill code from email", and a screen reader would hear six fields.
-export function CodeInput() {
+// errorId: the id of the error message under the boxes, while one is shown.
+export function CodeInput({ errorId }: { errorId: string | undefined }) {
   const inputId = useId();
   const [code, setCode] = useState('');
   const [isFocused, setIsFocused] = useState(false);
+  const hasError = errorId !== undefined;
   // The box the next digit goes in, or the last box once all six are typed.
   const activeBox = Math.min(code.length, CODE_LENGTH - 1);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     // Digits only, so a pasted "123 456" still fits.
     setCode(event.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH));
+  }
+
+  function boxBorderClass(index: number) {
+    if (hasError) return 'border-2 border-error';
+    if (isFocused && index === activeBox) return 'border-2 border-text';
+    return 'border border-field';
   }
 
   return (
@@ -26,9 +34,7 @@ export function CodeInput() {
         {Array.from({ length: CODE_LENGTH }, (_, index) => (
           <div
             key={index}
-            className={`flex h-14 flex-1 items-center justify-center rounded-md text-[22px]/[28px] font-medium ${
-              isFocused && index === activeBox ? 'border-2 border-text' : 'border border-field'
-            }`}
+            className={`flex h-14 flex-1 items-center justify-center rounded-md text-[22px]/[28px] font-medium ${boxBorderClass(index)}`}
           >
             {code[index]}
           </div>
@@ -46,6 +52,8 @@ export function CodeInput() {
         autoComplete="one-time-code"
         pattern="[0-9]{6}"
         required
+        aria-invalid={hasError}
+        aria-describedby={errorId}
         autoFocus
         className="absolute inset-0 bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
       />
