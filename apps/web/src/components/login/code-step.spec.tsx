@@ -117,6 +117,22 @@ describe('CodeStep', () => {
     expect(await screen.findByText('That code is wrong. 2 tries left.')).toBeInTheDocument();
   });
 
+  it('asks to wait when too many codes were checked in a minute, without using up a try', async () => {
+    auth.checkCode
+      .mockResolvedValueOnce(WRONG_CODE)
+      .mockResolvedValueOnce({ error: { status: 429 } })
+      .mockResolvedValueOnce(WRONG_CODE);
+    const { user } = renderCodeStep();
+
+    await submitCode(user, '111111');
+    await submitCode(user, '222222');
+    expect(await screen.findByText(/You've tried a lot of codes/)).toBeInTheDocument();
+
+    // If the 429 counted as a wrong try, this would say "0 tries left" or "Too many wrong tries".
+    await submitCode(user, '333333');
+    expect(await screen.findByText('That code is wrong. 1 try left.')).toBeInTheDocument();
+  });
+
   it('locks the "Resend code" link for a minute after the code was sent', async () => {
     renderCodeStep();
 

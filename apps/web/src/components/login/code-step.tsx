@@ -87,6 +87,17 @@ export function CodeStep({ email, onSignedIn, onUseDifferentEmail }: CodeStepPro
       };
     }
 
+    // Better Auth's rate limit: 3 checks a minute per IP, so a fast 4th check lands here. The
+    // server never saw the code, so it isn't a wrong try and the code still works.
+    if (error.status === 429) {
+      return {
+        wrongTries: previous.wrongTries,
+        errorMessage: "You've tried a lot of codes in a short time. Wait a minute, then try again.",
+        needsNewCode: false,
+        newCodesSent: previous.newCodesSent,
+      };
+    }
+
     return {
       wrongTries: previous.wrongTries,
       errorMessage: "We couldn't check the code. Check your connection and try again.",
