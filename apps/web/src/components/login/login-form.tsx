@@ -15,6 +15,13 @@ type LoginFormProps = {
 // Shared by the /login page and the sign-in pop-up.
 export function LoginForm({ heading, intro, headingLevel, onSignedIn }: LoginFormProps) {
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  // Filled in again after "Use a different email": the usual reason to go back is a typo.
+  const [previousEmail, setPreviousEmail] = useState('');
+
+  function goBackToEmailStep(email: string) {
+    setPreviousEmail(email);
+    setCodeSentTo(null);
+  }
 
   // Two different components in the same place: going back to the email step unmounts the
   // code step, so its typed code is gone without any reset code.
@@ -22,7 +29,7 @@ export function LoginForm({ heading, intro, headingLevel, onSignedIn }: LoginFor
     return (
       <div className="flex flex-col gap-md">
         <FormHeader heading={heading} intro={intro} headingLevel={headingLevel} />
-        <EmailStep onCodeSent={setCodeSentTo} />
+        <EmailStep previousEmail={previousEmail} onCodeSent={setCodeSentTo} />
       </div>
     );
   }
@@ -31,13 +38,13 @@ export function LoginForm({ heading, intro, headingLevel, onSignedIn }: LoginFor
     <div className="flex flex-col gap-md">
       <FormHeader
         heading="Check your email"
-        intro={`We sent a 6-digit code to ${codeSentTo}. It works for 5 minutes.`}
+        intro={`We sent a 6-digit code to ${codeSentTo}. It works for 5 minutes. Can't find it? Check your spam folder.`}
         headingLevel={headingLevel}
       />
       <CodeStep
         email={codeSentTo}
         onSignedIn={onSignedIn}
-        onUseDifferentEmail={() => setCodeSentTo(null)}
+        onUseDifferentEmail={() => goBackToEmailStep(codeSentTo)}
       />
     </div>
   );

@@ -13,7 +13,7 @@ vi.mock('../../lib/auth-client', () => ({
 
 function renderEmailStep() {
   const onCodeSent = vi.fn();
-  render(<EmailStep onCodeSent={onCodeSent} />);
+  render(<EmailStep previousEmail="" onCodeSent={onCodeSent} />);
   return { user: userEvent.setup(), onCodeSent };
 }
 

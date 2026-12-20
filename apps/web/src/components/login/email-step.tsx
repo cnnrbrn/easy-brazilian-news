@@ -6,7 +6,13 @@ import { SubmitButton } from './submit-button';
 // email: put back in the field, because React empties a form's fields after its action runs.
 type SendResult = { email: string; errorMessage: string | null; emailIsInvalid: boolean };
 
-export function EmailStep({ onCodeSent }: { onCodeSent: (email: string) => void }) {
+type EmailStepProps = {
+  // The email from before "Use a different email", or '' on the first visit.
+  previousEmail: string;
+  onCodeSent: (email: string) => void;
+};
+
+export function EmailStep({ previousEmail, onCodeSent }: EmailStepProps) {
   // The pop-up can open on a page that already has a form, so the ids can't be fixed strings.
   const emailId = useId();
   const errorId = useId();
@@ -45,7 +51,7 @@ export function EmailStep({ onCodeSent }: { onCodeSent: (email: string) => void 
   }
 
   const [sendResult, formAction] = useActionState(sendCode, {
-    email: '',
+    email: previousEmail,
     errorMessage: null,
     emailIsInvalid: false,
   });
@@ -69,6 +75,9 @@ export function EmailStep({ onCodeSent }: { onCodeSent: (email: string) => void 
           autoComplete="email"
           required
           defaultValue={sendResult.email}
+          // Only when coming back: the "Use a different email" button is gone, so focus would
+          // fall to the page and a keyboard user would start again from the top.
+          autoFocus={previousEmail !== ''}
           placeholder="you@example.com"
           aria-invalid={sendResult.emailIsInvalid}
           aria-describedby={sendResult.errorMessage === null ? undefined : errorId}
