@@ -1,0 +1,118 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { CodeStep } from './code-step';
+
+// vi.mock runs before the imports, so the fakes it uses must be made with vi.hoisted.
+const auth = vi.hoisted(() => ({
+  checkCode: vi.fn(),
+  sendCode: vi.fn(),
+}));
+
+vi.mock('../../lib/auth-client', () => ({
+  authClient: {
+    signIn: { emailOtp: auth.checkCode },
+    emailOtp: { sendVerificationOtp: auth.sendCode },
+  },
+}));
+
+const EMAIL = 'ana@example.com';
+const WRONG_CODE = { error: { code: 'INVALID_OTP' } };
+const EXPIRED_CODE = { error: { code: 'OTP_EXPIRED' } };
+const NO_ERROR = { error: null };
+
+function renderCodeStep() {
+  const onSignedIn = vi.fn();
+  render(<CodeStep email={EMAIL} onSignedIn={onSignedIn} onUseDifferentEmail={vi.fn()} />);
+  return { user: userEvent.setup(), onSignedIn };
+}
+
+async function submitCode(user: ReturnType<typeof userEvent.setup>, code: string) {
+  const input = screen.getByLabelText('Code');
+  await user.clear(input);
+  await user.type(input, code);
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+}
+
+describe('CodeStep', () => {
+  beforeEach(() => {
+    auth.checkCode.mockReset();
+    auth.sendCode.mockReset();
+  });
+
+  it('signs in with the right code', async () => {
+    auth.checkCode.mockResolvedValue(NO_ERROR);
+    const { user, onSignedIn } = renderCodeStep();
+
+    await submitCode(user, '123456');
+
+    expect(auth.checkCode).toHaveBeenCalledWith({ email: EMAIL, otp: '123456' });
+    expect(onSignedIn).toHaveBeenCalled();
+  });
+
+  it('counts down the tries left on each wrong code', async () => {
+    auth.checkCode.mockResolvedValue(WRONG_CODE);
+    const { user } = renderCodeStep();
+
+    await submitCode(user, '111111');
+    expect(await screen.findByText('That code is wrong. 2 tries left.')).toBeInTheDocument();
+
+    await submitCode(user, '222222');
+    expect(await screen.findByText('That code is wrong. 1 try left.')).toBeInTheDocument();
+  });
+
+  it('asks for a new code after the third wrong code', async () => {
+    auth.checkCode.mockResolvedValue(WRONG_CODE);
+    const { user } = renderCodeStep();
+
+    await submitCode(user, '111111');
+    await submitCode(user, '222222');
+    await submitCode(user, '333333');
+
+    expect(await screen.findByText(/Too many wrong tries/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send a new code' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Code')).not.toBeInTheDocument();
+  });
+
+  it('asks for a new code when the code has expired', async () => {
+    auth.checkCode.mockResolvedValue(EXPIRED_CODE);
+    const { user } = renderCodeStep();
+
+    await submitCode(user, '123456');
+
+    expect(await screen.findByText(/That code has expired/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send a new code' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Code')).not.toBeInTheDocument();
+  });
+
+  it('sends a new code to the same email and gives 3 fresh tries', async () => {
+    auth.checkCode.mockResolvedValue(WRONG_CODE);
+    auth.sendCode.mockResolvedValue(NO_ERROR);
+    const { user } = renderCodeStep();
+
+    await submitCode(user, '111111');
+    await submitCode(user, '222222');
+    await submitCode(user, '333333');
+    await user.click(await screen.findByRole('button', { name: 'Send a new code' }));
+
+    expect(auth.sendCode).toHaveBeenCalledWith({ email: EMAIL, type: 'sign-in' });
+    expect(await screen.findByLabelText('Code')).toHaveValue('');
+
+    // If the old count carried over, this would be "Too many wrong tries" instead.
+    await submitCode(user, '444444');
+    expect(await screen.findByText('That code is wrong. 2 tries left.')).toBeInTheDocument();
+  });
+
+  it('keeps the send button when a new code fails to send', async () => {
+    auth.checkCode.mockResolvedValue(EXPIRED_CODE);
+    auth.sendCode.mockResolvedValue({ error: { code: 'TOO_MANY_REQUESTS' } });
+    const { user } = renderCodeStep();
+
+    await submitCode(user, '123456');
+    await user.click(await screen.findByRole('button', { name: 'Send a new code' }));
+
+    expect(await screen.findByText(/We couldn't send a new code/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send a new code' })).toBeInTheDocument();
+  });
+});
