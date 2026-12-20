@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CodeStep } from './code-step';
 
@@ -25,7 +25,14 @@ const NO_ERROR = { error: null };
 function renderCodeStep() {
   const onSignedIn = vi.fn();
   render(<CodeStep email={EMAIL} onSignedIn={onSignedIn} onUseDifferentEmail={vi.fn()} />);
-  return { user: userEvent.setup(), onSignedIn };
+  return { user: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }), onSignedIn };
+}
+
+// The "Resend code" link is locked for a minute after each code.
+function waitOutResendCooldown() {
+  act(() => {
+    vi.advanceTimersByTime(60_000);
+  });
 }
 
 async function submitCode(user: ReturnType<typeof userEvent.setup>, code: string) {
@@ -37,8 +44,14 @@ async function submitCode(user: ReturnType<typeof userEvent.setup>, code: string
 
 describe('CodeStep', () => {
   beforeEach(() => {
+    // shouldAdvanceTime: findBy* polls with timers, so the fake clock must still move on its own.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     auth.checkCode.mockReset();
     auth.sendCode.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('signs in with the right code', async () => {
@@ -102,6 +115,46 @@ describe('CodeStep', () => {
     // If the old count carried over, this would be "Too many wrong tries" instead.
     await submitCode(user, '444444');
     expect(await screen.findByText('That code is wrong. 2 tries left.')).toBeInTheDocument();
+  });
+
+  it('locks the "Resend code" link for a minute after the code was sent', async () => {
+    renderCodeStep();
+
+    expect(screen.getByRole('button', { name: 'Resend code in 60s' })).toBeDisabled();
+
+    waitOutResendCooldown();
+    expect(screen.getByRole('button', { name: 'Resend code' })).toBeEnabled();
+  });
+
+  it('sends a new code from the "Resend code" link, empties the boxes and locks the link again', async () => {
+    auth.checkCode.mockResolvedValue(WRONG_CODE);
+    auth.sendCode.mockResolvedValue(NO_ERROR);
+    const { user } = renderCodeStep();
+
+    await submitCode(user, '111111');
+    waitOutResendCooldown();
+    await user.click(screen.getByRole('button', { name: 'Resend code' }));
+
+    expect(auth.sendCode).toHaveBeenCalledWith({ email: EMAIL, type: 'sign-in' });
+    expect(await screen.findByText('We sent a new code.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Code')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Resend code in 60s' })).toBeDisabled();
+    expect(auth.checkCode).toHaveBeenCalledTimes(1);
+
+    await submitCode(user, '222222');
+    expect(await screen.findByText('That code is wrong. 2 tries left.')).toBeInTheDocument();
+  });
+
+  it('keeps the code boxes when the "Resend code" link fails to send', async () => {
+    auth.sendCode.mockResolvedValue({ error: { status: 429 } });
+    const { user } = renderCodeStep();
+
+    waitOutResendCooldown();
+    await user.click(screen.getByRole('button', { name: 'Resend code' }));
+
+    expect(await screen.findByText(/We couldn't send a new code/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Code')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();
   });
 
   it('keeps the send button when a new code fails to send', async () => {
