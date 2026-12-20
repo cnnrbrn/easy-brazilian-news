@@ -130,7 +130,7 @@ jobs:
             RENDER_TOKEN='${RENDER_TOKEN}'
             BETTER_AUTH_SECRET='${BETTER_AUTH_SECRET}'
             BETTER_AUTH_URL='https://admin.easybraziliannews.com'
-            TRUSTED_ORIGINS='https://admin.easybraziliannews.com'
+            TRUSTED_ORIGINS='https://admin.easybraziliannews.com,https://easybraziliannews.com'
             ADMIN_EMAILS='${ADMIN_EMAILS}'
             RESEND_API_KEY='${RESEND_API_KEY}'
             EMAIL_FROM='Easy Brazilian News <login@easybraziliannews.com>'
