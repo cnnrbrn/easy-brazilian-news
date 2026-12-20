@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { LoginForm } from '../components/login-form';
+import { LoginForm } from '../components/login/login-form';
 
 export const Route = createFileRoute('/login')({
   head: () => ({
@@ -10,16 +10,17 @@ export const Route = createFileRoute('/login')({
 });
 
 function LoginPage() {
+  const navigate = useNavigate();
+
   return (
-    <main className="page-width pt-10 pb-2xl md:pt-[88px]">
-      <div className="mx-auto flex max-w-[400px] flex-col gap-md">
-        <div className="flex flex-col gap-sm pb-sm">
-          <h1 className="font-heading text-[36px]/[40px] font-semibold tracking-tight">Log in</h1>
-          <p className="text-base/base text-muted">
-            New here? The same form creates your account. No password needed.
-          </p>
-        </div>
-        <LoginForm />
+    <main className="page-width pt-10 pb-2xl md:pt-22">
+      <div className="mx-auto max-w-100">
+        <LoginForm
+          heading="Log in"
+          intro="New here? The same form creates your account. No password needed."
+          headingLevel="h1"
+          onSignedIn={() => navigate({ to: '/' })}
+        />
       </div>
     </main>
   );
