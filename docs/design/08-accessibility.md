@@ -34,7 +34,10 @@ The target is WCAG 2.2 AA (`01-brief.md`). This lists what the design already do
   it, the page behind can't be reached, and focus goes back to the word or button that opened
   it.
 - Login: labelled fields. The code field has `autocomplete="one-time-code"` and
-  `inputmode="numeric"`, so phones offer the code from the email.
+  `inputmode="numeric"`, so phones offer the code from the email. It's one `<input>` behind six
+  drawn boxes, so a screen reader hears one field, not six. Errors are read out
+  (`role="alert"`) and tied to their field with `aria-describedby`. "Use a different email"
+  puts focus back in the email field, not at the top of the page.
 - "Download PDF" is a real button, with "Free with an account" in its description.
 
 ## Focus
