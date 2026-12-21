@@ -10,7 +10,7 @@ import { ENV } from '../config/config.module';
 import { loadEnv, type Env } from '../config/env';
 import { configureApp } from '../configure-app';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
-import { episodes, signInCodeSends, users, verifications } from '../db/schema';
+import { episodes, sessions, signInCodeSends, users, verifications } from '../db/schema';
 import { EMAIL_SENDER, type EmailSender } from '../email/email-sender';
 import { testDatabaseUrl } from '../test/db';
 import { CODES_PER_EMAIL_PER_HOUR } from './limit-codes-per-email';
@@ -204,6 +204,46 @@ describe('codes per email', () => {
     await requestCode(email).expect(200);
 
     expect(sentCodes.has(email)).toBe(true);
+  });
+});
+
+describe('delete account', () => {
+  const email = 'learner@example.com';
+  const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+
+  beforeEach(async () => {
+    const db = app.get<Database>(DRIZZLE);
+    await db.delete(users);
+    sentCodes.clear();
+  });
+
+  function deleteAccount(cookies: string[]) {
+    return request(app.getHttpServer())
+      .post('/api/auth/delete-user')
+      .set('Cookie', cookies)
+      .send({});
+  }
+
+  it('deletes the user, their sessions and every row with their email', async () => {
+    const cookies = await signInAs(email);
+
+    await deleteAccount(cookies).expect(200);
+
+    const db = app.get<Database>(DRIZZLE);
+    expect(await db.select().from(users)).toHaveLength(0);
+    expect(await db.select().from(sessions)).toHaveLength(0);
+    expect(await db.select().from(signInCodeSends)).toHaveLength(0);
+  });
+
+  it('refuses a sign-in more than a day old, so an old stolen cookie cannot delete', async () => {
+    const cookies = await signInAs(email);
+    const db = app.get<Database>(DRIZZLE);
+    await db.update(sessions).set({ createdAt: new Date(Date.now() - TWO_DAYS_MS) });
+
+    const response = await deleteAccount(cookies).expect(400);
+
+    expect(response.body.code).toBe('SESSION_EXPIRED');
+    expect(await db.select().from(users)).toHaveLength(1);
   });
 });
 

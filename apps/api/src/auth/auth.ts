@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { emailOTP } from 'better-auth/plugins/email-otp';
+import { eq } from 'drizzle-orm';
 
 import type { Env } from '../config/env';
 import type { Database } from '../db/drizzle.module';
@@ -19,6 +20,18 @@ export function createAuth(db: Database, env: Env, emailSender: EmailSender) {
     rateLimit: { storage: 'database' },
     // Runs in every environment, unlike the per-IP limit above.
     hooks: { before: limitCodesPerEmail(db) },
+    user: {
+      // Off by default. Without a password, Better Auth asks for a sign-in less than a day old.
+      deleteUser: {
+        enabled: true,
+        // Sessions and accounts go with the user (cascade). This table has only the email.
+        async afterDelete(user) {
+          await db
+            .delete(schema.signInCodeSends)
+            .where(eq(schema.signInCodeSends.email, user.email));
+        },
+      },
+    },
     plugins: [
       // Defaults: 6 digits, 5 minutes, 3 tries. Signing in with a code creates the account.
       emailOTP({
