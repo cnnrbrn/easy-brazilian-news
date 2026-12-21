@@ -3,7 +3,8 @@ import { useActionState, useId, useRef } from 'react';
 
 import { authClient } from '../lib/auth-client';
 
-type DeleteResult = { errorMessage: string | null };
+// sign-in-too-old: Better Auth only lets a sign-in less than a day old delete the account.
+type DeleteResult = { failure: 'sign-in-too-old' | 'request-failed' | null };
 
 // A modal <dialog> sits in the browser's top layer, above the page, so it needs no portal.
 // showModal() also moves focus to Cancel, the first button, so Enter doesn't delete by accident.
@@ -18,19 +19,22 @@ export function DeleteAccount() {
 
     if (error) {
       dialogRef.current?.close();
-      return {
-        errorMessage: "We couldn't delete your account. Check your connection and try again.",
-      };
+      if (error.code === 'SESSION_EXPIRED') return { failure: 'sign-in-too-old' };
+      return { failure: 'request-failed' };
     }
 
     // Navigating runs the root's beforeLoad again, so the header sees the reader is signed out.
     await navigate({ to: '/' });
-    return { errorMessage: null };
+    return { failure: null };
   }
 
-  const [deleteResult, formAction, isDeleting] = useActionState(deleteAccount, {
-    errorMessage: null,
-  });
+  const [deleteResult, formAction, isDeleting] = useActionState(deleteAccount, { failure: null });
+
+  // /login sends signed-in readers away, so the old session has to end first.
+  async function logInAgain() {
+    await authClient.signOut();
+    await navigate({ to: '/login', search: { redirect: '/account' } });
+  }
 
   function openDialog() {
     dialogRef.current?.showModal();
@@ -54,9 +58,18 @@ export function DeleteAccount() {
       >
         Delete account
       </button>
-      {deleteResult.errorMessage !== null && (
+      {deleteResult.failure === 'sign-in-too-old' && (
         <p role="alert" className="text-[15px]/[22px] font-medium text-error">
-          {deleteResult.errorMessage}
+          For your safety,{' '}
+          <button type="button" onClick={logInAgain} className="underline">
+            log in again
+          </button>{' '}
+          to delete your account.
+        </p>
+      )}
+      {deleteResult.failure === 'request-failed' && (
+        <p role="alert" className="text-[15px]/[22px] font-medium text-error">
+          We couldn't delete your account. Check your connection and try again.
         </p>
       )}
 
