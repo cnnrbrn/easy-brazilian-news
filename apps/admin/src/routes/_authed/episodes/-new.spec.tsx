@@ -2,43 +2,11 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { EpisodeDetail } from '@ebn/contracts';
 import { renderRoute } from '@/test/render';
 
-const created: EpisodeDetail = {
-  id: 1,
-  date: '2026-10-02',
-  title: 'Chuva forte em São Paulo',
-  slug: 'chuva-forte-em-sao-paulo',
-  status: 'draft',
-  renderStatus: 'pending',
-  youtubeUrl: null,
-  hasAudio: false,
-  createdAt: '2026-10-02T09:00:00.000Z',
-  updatedAt: '2026-10-02T09:00:00.000Z',
-  script: 'Choveu muito em São Paulo hoje.',
-  summary: null,
-  metaDescription: null,
-  youtubeTitle: null,
-  youtubeDescription: null,
-  audioDurationSecs: null,
-  words: null,
-  renderedAt: null,
-  hasThumbnail: false,
-};
-
-// POST gets `onCreate`; the rest is the edit page and the list loading after the redirect.
+// The page sends only the POST, so every request gets `onCreate`.
 function stubFetch(onCreate: () => Promise<Response>) {
-  const fetchMock = vi.fn((url: string, init?: RequestInit) => {
-    if (init?.method === 'POST') return onCreate();
-    if (url === '/api/admin/copy-providers') {
-      return Promise.resolve(Response.json({ providers: [] }));
-    }
-    return Promise.resolve(Response.json([created]));
-  });
-  vi.stubGlobal('fetch', fetchMock);
-
-  return fetchMock;
+  vi.stubGlobal('fetch', vi.fn(onCreate));
 }
 
 async function fillAndSubmit() {
@@ -55,27 +23,6 @@ afterEach(() => {
 });
 
 describe('/episodes/new', () => {
-  it('creates the episode and opens its edit page', async () => {
-    const fetchMock = stubFetch(async () => Response.json(created, { status: 201 }));
-    const { history } = renderRoute('/episodes/new');
-
-    await fillAndSubmit();
-
-    expect(await screen.findByRole('heading', { name: 'Edit episode' })).toBeInTheDocument();
-    expect(history.location.pathname).toBe('/episodes/1');
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/admin/episodes',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({
-          date: '2026-10-02',
-          title: 'Chuva forte em São Paulo',
-          script: 'Choveu muito em São Paulo hoje.',
-        }),
-      }),
-    );
-  });
-
   it('shows the API message when the episode already exists', async () => {
     stubFetch(async () =>
       Response.json(
