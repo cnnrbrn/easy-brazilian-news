@@ -1,8 +1,12 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 
 import { LoginForm } from '../components/login/login-form';
 
 export const Route = createFileRoute('/login')({
+  // Signing in again would only replace the session the reader already has.
+  beforeLoad: ({ context }) => {
+    if (context.signedInUser !== null) throw redirect({ to: '/' });
+  },
   head: () => ({
     meta: [{ title: 'Log in | Easy Brazilian News' }, { name: 'robots', content: 'noindex' }],
   }),
