@@ -1,3 +1,4 @@
+import { TOO_MANY_CODES_FOR_EMAIL_ERROR } from '@ebn/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { eq } from 'drizzle-orm';
@@ -9,9 +10,10 @@ import { ENV } from '../config/config.module';
 import { loadEnv, type Env } from '../config/env';
 import { configureApp } from '../configure-app';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
-import { episodes, users, verifications } from '../db/schema';
+import { episodes, signInCodeSends, users, verifications } from '../db/schema';
 import { EMAIL_SENDER, type EmailSender } from '../email/email-sender';
 import { testDatabaseUrl } from '../test/db';
+import { CODES_PER_EMAIL_PER_HOUR } from './limit-codes-per-email';
 
 // Keeps the last code per address, so a test can read it like the user reads their email.
 const sentCodes = new Map<string, string>();
@@ -52,6 +54,12 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app.close();
+});
+
+// The tests send admin@example.com more codes than the per-email limit allows in an hour.
+beforeEach(async () => {
+  const db = app.get<Database>(DRIZZLE);
+  await db.delete(signInCodeSends);
 });
 
 async function sendCode(email: string): Promise<string> {
@@ -147,6 +155,55 @@ describe('sign in with an email code', () => {
 
     expect(response.status).toBe(400);
     expect(response.headers['set-cookie']).toBeUndefined();
+  });
+});
+
+describe('codes per email', () => {
+  const email = 'ana@example.com';
+  const ONE_HOUR_MS = 60 * 60 * 1000;
+
+  beforeEach(() => {
+    sentCodes.clear();
+  });
+
+  function requestCode(emailAsTyped: string) {
+    return request(app.getHttpServer())
+      .post('/api/auth/email-otp/send-verification-otp')
+      .send({ email: emailAsTyped, type: 'sign-in' });
+  }
+
+  async function recordCodesSent(times: number, sentAt: Date) {
+    const db = app.get<Database>(DRIZZLE);
+    const rows = Array.from({ length: times }, () => ({ email, sentAt }));
+    await db.insert(signInCodeSends).values(rows);
+  }
+
+  it('refuses one more code than the limit within an hour, and sends no email', async () => {
+    for (let sent = 0; sent < CODES_PER_EMAIL_PER_HOUR; sent++) {
+      await requestCode(email).expect(200);
+    }
+    sentCodes.clear();
+
+    const response = await requestCode(email).expect(429);
+
+    expect(response.body.code).toBe(TOO_MANY_CODES_FOR_EMAIL_ERROR);
+    expect(sentCodes.size).toBe(0);
+  });
+
+  it('counts the same email in capitals as the same email', async () => {
+    await recordCodesSent(CODES_PER_EMAIL_PER_HOUR, new Date());
+
+    await requestCode('Ana@Example.com').expect(429);
+  });
+
+  it('sends again once the oldest code is more than an hour old', async () => {
+    const justOverAnHourAgo = new Date(Date.now() - ONE_HOUR_MS - 60_000);
+    await recordCodesSent(1, justOverAnHourAgo);
+    await recordCodesSent(CODES_PER_EMAIL_PER_HOUR - 1, new Date());
+
+    await requestCode(email).expect(200);
+
+    expect(sentCodes.has(email)).toBe(true);
   });
 });
 

@@ -1,7 +1,9 @@
+import { TOO_MANY_CODES_FOR_EMAIL_ERROR } from '@ebn/contracts';
 import { useActionState, useEffect, useId, useState, useTransition } from 'react';
 
 import { authClient } from '../../lib/auth-client';
 import { CodeInput } from './code-input';
+import { TOO_MANY_CODES_FOR_EMAIL_MESSAGE } from './messages';
 import { SubmitButton } from './submit-button';
 
 // Better Auth's default allowedAttempts. It doesn't say how many tries are left, so we count.
@@ -110,10 +112,14 @@ export function CodeStep({ email, onSignedIn, onUseDifferentEmail }: CodeStepPro
     const { error } = await authClient.emailOtp.sendVerificationOtp({ email, type: 'sign-in' });
 
     if (error) {
+      const errorMessage =
+        error.code === TOO_MANY_CODES_FOR_EMAIL_ERROR
+          ? TOO_MANY_CODES_FOR_EMAIL_MESSAGE
+          : "We couldn't send a new code. Wait a minute and try again.";
       // From the "Resend code" link the old code still works, so the boxes stay.
       return {
         wrongTries: previous.wrongTries,
-        errorMessage: "We couldn't send a new code. Wait a minute and try again.",
+        errorMessage,
         needsNewCode: previous.needsNewCode,
         newCodesSent: previous.newCodesSent,
       };

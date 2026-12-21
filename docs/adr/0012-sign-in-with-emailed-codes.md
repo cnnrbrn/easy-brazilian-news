@@ -36,6 +36,8 @@ show who is an admin.
 - Better Auth allows 3 codes sent and 3 codes checked a minute per IP, in production only. The
   login page locks "Resend code" for 60 seconds to match, and shows its own "wait a minute"
   message when either limit is hit.
+- **2026-12-21:** codes are also limited to 5 an hour for each email, whatever the IP
+  ([ADR 0015](0015-limit-sign-in-codes-per-email.md)).
 - Signing in takes a trip to the inbox each time the session ends.
 
 ## When this stops being right

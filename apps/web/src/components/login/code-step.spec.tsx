@@ -1,3 +1,4 @@
+import { TOO_MANY_CODES_FOR_EMAIL_ERROR } from '@ebn/contracts';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -171,6 +172,18 @@ describe('CodeStep', () => {
     expect(await screen.findByText(/We couldn't send a new code/)).toBeInTheDocument();
     expect(screen.getByLabelText('Code')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('asks to wait an hour when "Resend code" hits the limit for this email', async () => {
+    auth.sendCode.mockResolvedValue({
+      error: { status: 429, code: TOO_MANY_CODES_FOR_EMAIL_ERROR },
+    });
+    const { user } = renderCodeStep();
+
+    waitOutResendCooldown();
+    await user.click(screen.getByRole('button', { name: 'Resend code' }));
+
+    expect(await screen.findByText(/Try again in an hour/)).toBeInTheDocument();
   });
 
   it('keeps the send button when a new code fails to send', async () => {

@@ -1,3 +1,4 @@
+import { TOO_MANY_CODES_FOR_EMAIL_ERROR } from '@ebn/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,5 +57,14 @@ describe('EmailStep', () => {
     await submitEmail(user, 'ana@example.com');
 
     expect(await screen.findByText(/You've asked for a lot of codes/)).toBeInTheDocument();
+  });
+
+  it('asks to wait an hour when this email has had too many codes', async () => {
+    sendCode.mockResolvedValue({ error: { status: 429, code: TOO_MANY_CODES_FOR_EMAIL_ERROR } });
+    const { user } = renderEmailStep();
+
+    await submitEmail(user, 'ana@example.com');
+
+    expect(await screen.findByText(/Try again in an hour/)).toBeInTheDocument();
   });
 });

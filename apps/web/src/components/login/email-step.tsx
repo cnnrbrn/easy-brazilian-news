@@ -1,6 +1,8 @@
+import { TOO_MANY_CODES_FOR_EMAIL_ERROR } from '@ebn/contracts';
 import { useActionState, useId } from 'react';
 
 import { authClient } from '../../lib/auth-client';
+import { TOO_MANY_CODES_FOR_EMAIL_MESSAGE } from './messages';
 import { SubmitButton } from './submit-button';
 
 // email: put back in the field, because React empties a form's fields after its action runs.
@@ -32,6 +34,11 @@ export function EmailStep({ previousEmail, onCodeSent }: EmailStepProps) {
         errorMessage: 'Enter an email address, like name@example.com.',
         emailIsInvalid: true,
       };
+    }
+
+    // Checked before the plain 429 below, which it would otherwise match.
+    if (error.code === TOO_MANY_CODES_FOR_EMAIL_ERROR) {
+      return { email, errorMessage: TOO_MANY_CODES_FOR_EMAIL_MESSAGE, emailIsInvalid: false };
     }
 
     // Better Auth's rate limit answers 429 with no error code.

@@ -110,4 +110,16 @@ export const scriptPrompts = pgTable(
   (table) => [check('script_prompts_one_row', sql`${table.id} = 1`)],
 );
 
+// One row per sign-in code sent, to limit codes per email. Better Auth keeps only the latest code
+// in `verifications`, so it can't be counted there. Rows older than an hour are deleted.
+export const signInCodeSends = pgTable(
+  'sign_in_code_sends',
+  {
+    id: serial('id').primaryKey(),
+    email: text('email').notNull(),
+    sentAt: timestamp('sent_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('sign_in_code_sends_email_sent_at_idx').on(table.email, table.sentAt)],
+);
+
 export * from './auth-schema';
