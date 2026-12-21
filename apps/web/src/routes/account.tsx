@@ -1,5 +1,6 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 
+import { DeleteAccount } from '../components/delete-account';
 import { authClient } from '../lib/auth-client';
 
 export const Route = createFileRoute('/account')({
@@ -41,6 +42,8 @@ function AccountPage() {
         >
           Log out
         </button>
+        <hr className="border-line" />
+        <DeleteAccount />
       </div>
     </main>
   );
