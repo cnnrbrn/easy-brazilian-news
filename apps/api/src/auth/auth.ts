@@ -6,6 +6,7 @@ import type { Env } from '../config/env';
 import type { Database } from '../db/drizzle.module';
 import * as schema from '../db/schema';
 import type { EmailSender } from '../email/email-sender';
+import { limitCodesPerEmail } from './limit-codes-per-email';
 
 /** Built from injected config and database, like every other service, so tests can use their own. */
 export function createAuth(db: Database, env: Env, emailSender: EmailSender) {
@@ -16,6 +17,8 @@ export function createAuth(db: Database, env: Env, emailSender: EmailSender) {
     trustedOrigins: env.TRUSTED_ORIGINS,
     // Better Auth only enforces limits in production. In memory they would reset on every deploy.
     rateLimit: { storage: 'database' },
+    // Runs in every environment, unlike the per-IP limit above.
+    hooks: { before: limitCodesPerEmail(db) },
     plugins: [
       // Defaults: 6 digits, 5 minutes, 3 tries. Signing in with a code creates the account.
       emailOTP({
