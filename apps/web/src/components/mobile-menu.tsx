@@ -10,7 +10,13 @@ const linkClassName = 'flex h-3xl items-center border-b border-line text-lg font
 
 // A modal <dialog>: the browser closes it on Escape, keeps Tab inside it, makes the page behind
 // unclickable and returns focus to the Menu button on close.
-export function MobileMenu() {
+export function MobileMenu({
+  isSignedIn,
+  currentPath,
+}: {
+  isSignedIn: boolean;
+  currentPath: string;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   function openMenu() {
@@ -64,6 +70,20 @@ export function MobileMenu() {
           <Link to="/how-it-works" onClick={closeMenu} className={linkClassName}>
             How it works
           </Link>
+          {isSignedIn ? (
+            <Link to="/account" onClick={closeMenu} className={linkClassName}>
+              Account
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              search={{ redirect: currentPath }}
+              onClick={closeMenu}
+              className={linkClassName}
+            >
+              Log in
+            </Link>
+          )}
         </nav>
       </dialog>
     </>
