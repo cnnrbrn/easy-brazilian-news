@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
 import { SITE_DESCRIPTION } from '../lib/seo';
+import { fetchSignedInUser } from '../lib/session';
 import appCss from '../styles/app.css?url';
 
 // A route sets `staticData: { isPrintPage: true }` to leave out the site header and footer.
@@ -54,6 +55,9 @@ export const Route = createRootRoute({
   }),
   // The page around every route, rendered on the server. A shell, not `component`, so the
   // <html> document is still there when a route errors or isn't found.
+  // Runs before every page change, so the header and /account always see the current session.
+  // Its result goes into the router context, where any route's beforeLoad can read it.
+  beforeLoad: async () => ({ signedInUser: await fetchSignedInUser() }),
   shellComponent: RootDocument,
 });
 
