@@ -59,7 +59,11 @@ Branches:
      tablet.
 3. They pick "Continue with Google", or enter their email.
 4. With email, a 6-digit code arrives. They enter it.
-   - **Wrong or expired code:** the message says so, with a link to send a new one.
+   - **Wrong code:** "That code is wrong. 2 tries left." After the third wrong code, or once
+     the code is over 5 minutes old, a "Send a new code" button replaces the boxes.
+   - **No email:** the intro says to check the spam folder, and "Resend code" sends a new one.
+     It's locked for 60 seconds after each code.
+   - **Wrong email:** "Use a different email" goes back with the email filled in, to fix a typo.
 5. **New account only:** "Want an email when a new episode is out?" Yes / No thanks.
 6. The PDF downloads, and they stay on the episode page.
 

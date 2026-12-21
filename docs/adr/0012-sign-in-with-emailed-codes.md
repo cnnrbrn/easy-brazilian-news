@@ -33,6 +33,9 @@ show who is an admin.
 - No passwords to store, leak or reset.
 - One form for signing in and signing up.
 - Every sign-in sends an email, so it depends on Resend and its sending limits.
+- Better Auth allows 3 codes sent and 3 codes checked a minute per IP, in production only. The
+  login page locks "Resend code" for 60 seconds to match, and shows its own "wait a minute"
+  message when either limit is hit.
 - Signing in takes a trip to the inbox each time the session ends.
 
 ## When this stops being right
