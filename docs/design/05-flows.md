@@ -64,6 +64,8 @@ Branches:
    - **No email:** the intro says to check the spam folder, and "Resend code" sends a new one.
      It's locked for 60 seconds after each code.
    - **Wrong email:** "Use a different email" goes back with the email filled in, to fix a typo.
+   - **Too many codes:** after 5 codes in an hour for one email, "You've asked for too many codes
+     for this email. Try again in an hour." (ADR 0015).
 5. **New account only:** "Want an email when a new episode is out?" Yes / No thanks.
 6. The PDF downloads, and they stay on the episode page.
 
