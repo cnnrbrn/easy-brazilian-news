@@ -5,7 +5,9 @@ import { authClient } from '../lib/auth-client';
 export const Route = createFileRoute('/account')({
   // The root's beforeLoad has already read the session into the context.
   beforeLoad: ({ context }) => {
-    if (context.signedInUser === null) throw redirect({ to: '/login' });
+    if (context.signedInUser === null) {
+      throw redirect({ to: '/login', search: { redirect: '/account' } });
+    }
     // Returned again so the page's context has the user without the null.
     return { signedInUser: context.signedInUser };
   },
