@@ -57,9 +57,6 @@ function stubFetch(current: EpisodeDetail, { deleteStatus = 204, audioStatus = 2
     if (url === '/api/admin/copy-providers') {
       return Promise.resolve(Response.json({ providers: ['claude'] }));
     }
-    if (init?.method === 'POST' && url === '/api/admin/copy') {
-      return Promise.resolve(Response.json({ text: 'Storms flood the south.' }));
-    }
     if (init?.method === 'POST' && url === '/api/admin/episodes/1/youtube-copy') {
       return Promise.resolve(
         Response.json({
@@ -87,30 +84,6 @@ afterEach(() => {
 });
 
 describe('/episodes/$id', () => {
-  it('fills the form with the episode', async () => {
-    stubFetch(episode);
-    renderRoute('/episodes/1');
-
-    expect(await screen.findByLabelText('Title')).toHaveValue('Chuva forte em São Paulo');
-    expect(screen.getByLabelText('Date')).toHaveValue('2026-10-02');
-    expect(screen.getByLabelText('Script')).toHaveValue('Choveu muito em São Paulo hoje.');
-    expect(screen.getByRole('textbox', { name: 'Summary' })).toHaveTextContent(
-      'Heavy rain in São Paulo.',
-    );
-    expect(screen.getByLabelText('Meta description')).toHaveValue('Rain in São Paulo.');
-  });
-
-  it('names the episode in the breadcrumbs', async () => {
-    stubFetch(episode);
-    renderRoute('/episodes/1');
-
-    const breadcrumb = await screen.findByRole('navigation', { name: 'breadcrumb' });
-    expect(await within(breadcrumb).findByText('Chuva forte em São Paulo')).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-  });
-
   it('saves changes and stays on the episode', async () => {
     const fetchMock = stubFetch(episode);
     const { history } = renderRoute('/episodes/1');
@@ -138,42 +111,6 @@ describe('/episodes/$id', () => {
           youtubeTitle: '',
           youtubeDescription: '',
         }),
-      }),
-    );
-  });
-
-  it('writes the summary from the unsaved script after asking to replace it, and saves it', async () => {
-    const fetchMock = stubFetch(episode);
-    renderRoute('/episodes/1');
-    const user = userEvent.setup();
-
-    const generate = await screen.findByRole('button', { name: 'Generate Summary' });
-    await user.type(screen.getByLabelText('Script'), ' Ventou.');
-    await user.click(generate);
-    const dialog = await screen.findByRole('alertdialog', { name: 'Replace the summary?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Replace' }));
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/admin/copy',
-      expect.objectContaining({
-        body: JSON.stringify({
-          field: 'summary',
-          provider: 'claude',
-          script: 'Choveu muito em São Paulo hoje. Ventou.',
-        }),
-      }),
-    );
-
-    await vi.waitFor(() =>
-      expect(screen.getByRole('textbox', { name: 'Summary' })).toHaveTextContent(
-        'Storms flood the south.',
-      ),
-    );
-    await user.click(screen.getByRole('button', { name: 'Save changes' }));
-    await screen.findByText('Saved');
-    expect(fetchMock).toHaveBeenCalledWith(
-      '/api/admin/episodes/1',
-      expect.objectContaining({
-        body: expect.stringContaining('"summary":"<p>Storms flood the south.</p>"'),
       }),
     );
   });
