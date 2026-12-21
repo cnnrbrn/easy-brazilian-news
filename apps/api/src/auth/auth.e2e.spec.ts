@@ -1,3 +1,4 @@
+import { TOO_MANY_CODES_FOR_EMAIL_ERROR } from '@ebn/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { eq } from 'drizzle-orm';
@@ -185,7 +186,7 @@ describe('codes per email', () => {
 
     const response = await requestCode(email).expect(429);
 
-    expect(response.body.code).toBe('TOO_MANY_CODES_FOR_EMAIL');
+    expect(response.body.code).toBe(TOO_MANY_CODES_FOR_EMAIL_ERROR);
     expect(sentCodes.size).toBe(0);
   });
 

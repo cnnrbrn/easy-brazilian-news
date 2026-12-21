@@ -1,3 +1,4 @@
+import { TOO_MANY_CODES_FOR_EMAIL_ERROR } from '@ebn/contracts';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { and, count, eq, gt, lt } from 'drizzle-orm';
 
@@ -33,7 +34,7 @@ export function limitCodesPerEmail(db: Database) {
     // A refused request adds no row, or asking every minute would keep the email locked forever.
     if (codesSent >= CODES_PER_EMAIL_PER_HOUR) {
       throw new APIError('TOO_MANY_REQUESTS', {
-        code: 'TOO_MANY_CODES_FOR_EMAIL',
+        code: TOO_MANY_CODES_FOR_EMAIL_ERROR,
         message: `Only ${CODES_PER_EMAIL_PER_HOUR} codes an hour for each email.`,
       });
     }
