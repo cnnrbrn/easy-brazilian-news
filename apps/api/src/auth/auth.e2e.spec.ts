@@ -247,6 +247,28 @@ describe('delete account', () => {
   });
 });
 
+describe('signed-in guard', () => {
+  beforeEach(async () => {
+    const db = app.get<Database>(DRIZZLE);
+    await db.delete(users);
+    sentCodes.clear();
+  });
+
+  it('401s the PDF without a session', async () => {
+    await request(app.getHttpServer()).get('/api/episodes/no-such-episode/pdf').expect(401);
+  });
+
+  it('lets a learner through to the PDF', async () => {
+    const cookies = await signInAs('learner@example.com');
+
+    // 404, not 401: the guard let them in, and there is no episode to print.
+    await request(app.getHttpServer())
+      .get('/api/episodes/no-such-episode/pdf')
+      .set('Cookie', cookies)
+      .expect(404);
+  });
+});
+
 describe('admin guard', () => {
   beforeEach(async () => {
     const db = app.get<Database>(DRIZZLE);

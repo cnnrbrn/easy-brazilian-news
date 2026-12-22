@@ -1,4 +1,7 @@
-import { type MouseEvent, useState } from 'react';
+import { useRouteContext, useRouter } from '@tanstack/react-router';
+import { type MouseEvent, useRef, useState } from 'react';
+
+import { LoginForm } from './login/login-form';
 
 type PdfDownloadLinkProps = {
   slug: string;
@@ -13,8 +16,30 @@ const layoutClasses =
 export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
   const [isPreparing, setIsPreparing] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
-  const href = theme === 'dark' ? `/episodes/${slug}/pdf?theme=dark` : `/episodes/${slug}/pdf`;
+  const signInDialogRef = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const { signedInUser } = useRouteContext({ from: '__root__' });
+  const isSignedIn = signedInUser !== null;
+
+  const pdfPath = theme === 'dark' ? `/episodes/${slug}/pdf?theme=dark` : `/episodes/${slug}/pdf`;
+  // Without JavaScript, a signed-out reader goes to /login and comes back to this episode.
+  const href = isSignedIn ? pdfPath : `/login?redirect=/episodes/${slug}`;
   const showForTheme = theme === 'dark' ? 'hidden dark:flex' : 'flex dark:hidden';
+
+  function openSignInDialog() {
+    signInDialogRef.current?.showModal();
+  }
+
+  function closeSignInDialog() {
+    signInDialogRef.current?.close();
+  }
+
+  async function downloadAfterSignIn() {
+    closeSignInDialog();
+    // Runs the root's beforeLoad again, so the header and this link see the new session.
+    await router.invalidate();
+    void download();
+  }
 
   // Fetched here, not left to the browser, so the button can say it's working: the first
   // print of an episode takes about 2s. Without JavaScript the link still downloads.
@@ -22,9 +47,12 @@ export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
     setHasFailed(false);
     setIsPreparing(true);
     try {
-      const response = await fetch(href);
+      const response = await fetch(pdfPath);
       if (response.ok) {
         saveFile(await response.blob(), fileNameFrom(response) ?? `${slug}.pdf`);
+      } else if (response.status === 401) {
+        // The session ran out while the page was open.
+        openSignInDialog();
       } else {
         setHasFailed(true);
       }
@@ -38,7 +66,11 @@ export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
-    if (!isPreparing) void download();
+    if (!isSignedIn) {
+      openSignInDialog();
+    } else if (!isPreparing) {
+      void download();
+    }
   }
 
   const stateClasses = isPreparing
@@ -50,6 +82,7 @@ export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
       <a
         href={href}
         onClick={handleClick}
+        aria-haspopup={isSignedIn ? undefined : 'dialog'}
         aria-disabled={isPreparing}
         className={`flex ${layoutClasses} ${stateClasses}`}
       >
@@ -67,11 +100,39 @@ export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
       {hasFailed && (
         <p
           role="alert"
-          className="text-[14px]/[20px] font-medium text-error md:absolute md:top-full md:right-0 md:mt-[6px] md:whitespace-nowrap"
+          className="text-sm/sm font-medium text-error md:absolute md:top-full md:right-0 md:mt-[6px] md:whitespace-nowrap"
         >
           Couldn't download the PDF. Try again.
         </p>
       )}
+
+      {/* A sheet from the bottom on phones; a centred box from md up. Escape closes it. */}
+      <dialog
+        ref={signInDialogRef}
+        aria-label="Get the free PDF"
+        className="mt-auto mb-0 w-full max-w-none rounded-t-2xl bg-bg px-5 pt-3 pb-8 text-text shadow-[0_-8px_32px_#0B153033] backdrop:bg-video-bg/55 md:m-auto md:max-w-110 md:rounded-2xl md:py-8 md:shadow-[0_24px_64px_#0B15304D] dark:bg-surface"
+      >
+        <div className="flex flex-col gap-md">
+          <div aria-hidden="true" className="mx-auto h-1 w-9 rounded-[2px] bg-line md:hidden" />
+          <div className="pt-sm md:pt-0">
+            <LoginForm
+              heading="Get the free PDF"
+              intro="Log in or create an account. No password needed."
+              headingLevel="h2"
+              headerAction={
+                <button
+                  type="button"
+                  onClick={closeSignInDialog}
+                  className="flex h-11 shrink-0 items-center rounded-md border border-line px-3.5 text-[15px]/[18px] font-medium"
+                >
+                  Close
+                </button>
+              }
+              onSignedIn={downloadAfterSignIn}
+            />
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }
