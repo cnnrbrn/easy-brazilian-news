@@ -1,5 +1,5 @@
 import { TOO_MANY_CODES_FOR_EMAIL_ERROR } from '@ebn/contracts';
-import { useActionState, useEffect, useId, useState, useTransition } from 'react';
+import { useActionState, useEffect, useId, useRef, useState, useTransition } from 'react';
 
 import { authClient } from '../../lib/auth-client';
 import { CodeInput } from './code-input';
@@ -149,6 +149,17 @@ export function CodeStep({ email, onSignedIn, onUseDifferentEmail }: CodeStepPro
     newCodesSent: 0,
   });
 
+  const codeInputRef = useRef<HTMLInputElement>(null);
+
+  // After an error the digits are selected, so the next code types over them. Runs on codeCheck,
+  // not on the error: a second wrong code keeps the same error id but is a new codeCheck.
+  useEffect(() => {
+    const codeInput = codeInputRef.current;
+    if (codeCheck.errorMessage === null || codeInput === null) return;
+    codeInput.focus();
+    codeInput.select();
+  }, [codeCheck]);
+
   // Its own transition, so only the link says "Sending…". A submit button would set the form's
   // pending state, and the "Log in" button would say "Checking code…".
   const [isResending, startResending] = useTransition();
@@ -163,6 +174,7 @@ export function CodeStep({ email, onSignedIn, onUseDifferentEmail }: CodeStepPro
       {!codeCheck.needsNewCode && (
         <CodeInput
           key={codeCheck.newCodesSent}
+          ref={codeInputRef}
           errorId={codeCheck.errorMessage === null ? undefined : errorId}
         />
       )}
