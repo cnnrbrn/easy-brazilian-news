@@ -1,11 +1,18 @@
-import { type ChangeEvent, useId, useState } from 'react';
+import { type ChangeEvent, type Ref, useId, useState } from 'react';
 
 const CODE_LENGTH = 6;
 
 // One real <input> lies over six boxes that only draw its digits. Six inputs would break
 // pasting and the phone's "fill code from email", and a screen reader would hear six fields.
 // errorId: the id of the error message under the boxes, while one is shown.
-export function CodeInput({ errorId }: { errorId: string | undefined }) {
+// ref: the real <input>, so the code step can select the digits after a wrong code.
+export function CodeInput({
+  errorId,
+  ref,
+}: {
+  errorId: string | undefined;
+  ref?: Ref<HTMLInputElement>;
+}) {
   const inputId = useId();
   const [code, setCode] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -42,6 +49,7 @@ export function CodeInput({ errorId }: { errorId: string | undefined }) {
       </div>
       {/* No maxLength: the browser would cut a pasted "123 456" to "123 45" before handleChange. */}
       <input
+        ref={ref}
         id={inputId}
         name="code"
         value={code}
