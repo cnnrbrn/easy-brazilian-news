@@ -59,6 +59,12 @@ function LoginPage() {
     sendCode.mutate(String(new FormData(event.currentTarget).get('email')));
   }
 
+  function changeEmail() {
+    // Otherwise the last email's error shows under the next email's code.
+    signIn.reset();
+    setEmail(null);
+  }
+
   function handleCodeSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     signIn.mutate(String(new FormData(event.currentTarget).get('code')));
@@ -113,7 +119,7 @@ function LoginPage() {
                 <Button type="submit" disabled={signIn.isPending}>
                   {signIn.isPending ? 'Logging in...' : 'Log in'}
                 </Button>
-                <Button type="button" variant="ghost" onClick={() => setEmail(null)}>
+                <Button type="button" variant="ghost" onClick={changeEmail}>
                   Use a different email
                 </Button>
               </FieldGroup>
