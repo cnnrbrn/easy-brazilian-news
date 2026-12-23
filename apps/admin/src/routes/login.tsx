@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useState, type SubmitEvent } from 'react';
 
+import { fetchIsAdmin } from '@/api/admin-check';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -38,6 +39,13 @@ function LoginPage() {
     mutationFn: async (otp: string) => {
       const { error } = await authClient.signIn.emailOtp({ email: email ?? '', otp });
       if (error) throw new Error(error.message ?? "That code didn't work. Try again.");
+
+      // Learners can sign in too (for PDFs), so sign them straight back out here.
+      const isAdmin = await fetchIsAdmin();
+      if (!isAdmin) {
+        await authClient.signOut();
+        throw new Error("That email isn't an admin.");
+      }
     },
     onSuccess: () => {
       // The cached answer says signed out; drop it so the guard asks the API again.
