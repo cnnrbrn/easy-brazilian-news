@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AdminCheckModule } from './auth/admin-check.module';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './config/config.module';
 import { CopyModule } from './copy/copy.module';
@@ -19,6 +20,7 @@ import { ThumbnailsModule } from './thumbnails/thumbnails.module';
     ConfigModule,
     DrizzleModule,
     AuthModule,
+    AdminCheckModule,
     EpisodesModule,
     RenderModule,
     CopyModule,
