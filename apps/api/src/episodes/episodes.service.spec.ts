@@ -181,6 +181,12 @@ describe('EpisodesService', () => {
     });
   });
 
+  const flagged = (words: { lineBreak?: true }[] | null) =>
+    words?.flatMap((word, index) => (word.lineBreak ? [index] : []));
+
+  // The fixture's sentences end at "Olá." (0), "fácil." (8) and "você." (15). The last word gets none.
+  const automaticBreaks = [0, 8, 15];
+
   describe('generateAudio', () => {
     it('saves the audio, duration and words, which locks the script', async () => {
       const { id } = await service.create(input);
@@ -189,10 +195,18 @@ describe('EpisodesService', () => {
 
       expect(textToSpeech).toHaveBeenCalledWith('Olá.');
       expect(episode).toMatchObject({ hasAudio: true, audioDurationSecs: 13.096 });
-      expect(episode.words?.[0]).toEqual({ text: 'Olá.', start: 0, end: 0.778 });
+      expect(episode.words?.[0]).toEqual({ text: 'Olá.', start: 0, end: 0.778, lineBreak: true });
       await expect(service.update(id, { script: 'Tchau.' })).rejects.toBeInstanceOf(
         ConflictException,
       );
+    });
+
+    it('breaks the words into one sentence per screen', async () => {
+      const { id } = await service.create(input);
+
+      const episode = await service.generateAudio(id);
+
+      expect(flagged(episode.words)).toEqual(automaticBreaks);
     });
 
     it('409s without calling ElevenLabs when audio already exists', async () => {
@@ -207,10 +221,10 @@ describe('EpisodesService', () => {
     it('replaces audio on a draft, but 409s on a published episode', async () => {
       const { id } = await service.create(input);
       await service.generateAudio(id);
-      await service.setLineBreaks(id, { lineBreaks: [0] });
+      await service.setLineBreaks(id, { lineBreaks: [2] });
 
       const replaced = await service.generateAudio(id, true);
-      expect(replaced.words?.[0]?.lineBreak).toBeUndefined();
+      expect(flagged(replaced.words)).toEqual(automaticBreaks);
 
       await service.update(id, {
         status: 'published',
@@ -234,9 +248,6 @@ describe('EpisodesService', () => {
   });
 
   describe('setLineBreaks', () => {
-    const flagged = (words: { lineBreak?: true }[] | null) =>
-      words?.flatMap((word, index) => (word.lineBreak ? [index] : []));
-
     it('flags exactly the given words, clearing earlier breaks', async () => {
       const { id } = await service.create(input);
       const { words } = await service.generateAudio(id);
@@ -273,7 +284,7 @@ describe('EpisodesService', () => {
       await expect(
         service.setLineBreaks(id, { lineBreaks: [0, words!.length] }),
       ).rejects.toBeInstanceOf(BadRequestException);
-      expect(flagged((await service.findOne(id)).words)).toEqual([]);
+      expect(flagged((await service.findOne(id)).words)).toEqual(automaticBreaks);
     });
 
     it('404s on a missing id', async () => {

@@ -10,6 +10,7 @@ import type { CreateEpisodeInput, LineBreaksInput, UpdateEpisodeInput } from '@e
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { ElevenLabsClient } from '../audio/elevenlabs.client';
+import { findLineBreaks } from '../audio/line-breaks';
 import { prepareScript } from '../audio/prepare-script';
 import { toWords } from '../audio/word-timings';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -203,7 +204,8 @@ export class EpisodesService {
   }
 
   // Saving audio is what locks the script (see update). replace reads the same script again,
-  // for example after the voice settings change. It clears the line breaks, which live on the words.
+  // for example after the voice settings change. The line breaks live on the words, so replacing
+  // swaps any added by hand for new automatic ones.
   async generateAudio(id: number, replace = false) {
     const current = await this.findOne(id);
 
@@ -219,6 +221,12 @@ export class EpisodesService {
       throw new BadGatewayException('ElevenLabs request failed', { cause: error });
     });
 
+    const words = toWords(speech.alignment, titles);
+    const lineBreaks = new Set(findLineBreaks(words));
+    const wordsWithBreaks = words.map((word, index) =>
+      lineBreaks.has(index) ? { ...word, lineBreak: true as const } : word,
+    );
+
     // A first generation only saves if the episode still has no audio. If another request saved
     // first, nothing updates and this 409s.
     const onlyIfNoAudio = and(eq(episodes.id, id), isNull(episodes.audioData));
@@ -228,7 +236,7 @@ export class EpisodesService {
       .set({
         audioData: speech.audio,
         audioDurationSecs: speech.alignment.character_end_times_seconds.at(-1) ?? 0,
-        words: toWords(speech.alignment, titles),
+        words: wordsWithBreaks,
         // Any video made so far was made from the old audio.
         renderStatus: 'pending',
         renderedAt: null,
