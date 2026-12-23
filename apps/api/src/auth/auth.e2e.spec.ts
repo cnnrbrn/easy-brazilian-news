@@ -311,3 +311,27 @@ describe('admin guard', () => {
       .expect(200);
   });
 });
+
+describe('admin check', () => {
+  beforeEach(async () => {
+    const db = app.get<Database>(DRIZZLE);
+    await db.delete(users);
+    sentCodes.clear();
+  });
+
+  it('401s without a session', async () => {
+    await request(app.getHttpServer()).get('/api/admin/me').expect(401);
+  });
+
+  it('403s for a learner', async () => {
+    const cookies = await signInAs('learner@example.com');
+
+    await request(app.getHttpServer()).get('/api/admin/me').set('Cookie', cookies).expect(403);
+  });
+
+  it('204s for an admin', async () => {
+    const cookies = await signInAs('admin@example.com');
+
+    await request(app.getHttpServer()).get('/api/admin/me').set('Cookie', cookies).expect(204);
+  });
+});

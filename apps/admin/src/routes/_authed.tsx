@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
+import { isAdminQueryOptions } from '@/api/admin-check';
 import { AppBreadcrumbs } from '@/components/app-breadcrumbs';
 import { AppSidebar } from '@/components/app-sidebar';
 import { Separator } from '@/components/ui/separator';
@@ -19,6 +20,16 @@ export const Route = createFileRoute('/_authed')({
 
     if (!session) {
       throw redirect({ to: '/login', search: { redirect: location.href } });
+    }
+
+    // Learners can sign in too (for PDFs), so a session alone doesn't mean admin.
+    const isAdmin = await context.queryClient.query({
+      ...isAdminQueryOptions(session.user.id),
+      staleTime: 'static',
+    });
+
+    if (!isAdmin) {
+      throw redirect({ to: '/login' });
     }
   },
   component: () => (

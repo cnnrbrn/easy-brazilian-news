@@ -27,7 +27,7 @@ const session = {
 };
 
 // Answers like the API would, by path. Signed out until the code has been accepted.
-function stubApi() {
+function stubApi({ isAdmin = true }: { isAdmin?: boolean } = {}) {
   let signedIn = false;
 
   vi.stubGlobal(
@@ -43,6 +43,15 @@ function stubApi() {
       }
       if (url.includes('/api/auth/get-session')) {
         return Response.json(signedIn ? session : null);
+      }
+      if (url.includes('/api/auth/sign-out')) {
+        signedIn = false;
+        return Response.json({ success: true });
+      }
+      if (url.includes('/api/admin/me')) {
+        return isAdmin
+          ? new Response(null, { status: 204 })
+          : Response.json({ message: 'Forbidden' }, { status: 403 });
       }
       if (url.includes('/api/admin/episodes')) {
         return Response.json([]);
@@ -80,5 +89,22 @@ describe('/login', () => {
 
     await waitFor(() => expect(history.location.pathname).toBe('/episodes'));
     expect(await screen.findByText('No episodes yet')).toBeInTheDocument();
+  });
+
+  it('keeps a learner on the login page and signs them back out', async () => {
+    stubApi({ isAdmin: false });
+    const user = userEvent.setup();
+
+    const { history } = renderRoute('/episodes', { signedIn: false });
+
+    await user.type(await screen.findByLabelText('Email'), 'learner@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send code' }));
+    await user.type(await screen.findByLabelText('Code'), '123456');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(await screen.findByText("That email isn't an admin.")).toBeInTheDocument();
+    expect(history.location.pathname).toBe('/login');
+    const urls = vi.mocked(fetch).mock.calls.map(([input]) => String(input));
+    expect(urls.some((url) => url.includes('/api/auth/sign-out'))).toBe(true);
   });
 });
