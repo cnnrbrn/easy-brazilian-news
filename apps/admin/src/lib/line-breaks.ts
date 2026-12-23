@@ -1,7 +1,5 @@
-import type { Word } from '@ebn/contracts';
+import { MAX_BLOCK_CHARACTERS, type Word } from '@ebn/contracts';
 
-// An estimate: the real wrapping happens in the Python renderer, where about 7 lines fit.
-const MAX_BLOCK_CHARACTERS = 200;
 // Advice only: a shorter screen flashes past before it can be read.
 const MIN_SCREEN_SECONDS = 1;
 
