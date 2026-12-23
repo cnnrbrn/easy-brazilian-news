@@ -21,6 +21,9 @@ export type Word = {
   title?: true;
 };
 
+// An estimate: the real wrapping happens in the Python renderer, where about 7 lines fit.
+export const MAX_BLOCK_CHARACTERS = 200;
+
 // Strict: reject pipeline-owned fields (slug, words, status) instead of ignoring them.
 export const createEpisodeSchema = z
   .object({
