@@ -12,8 +12,8 @@ function stubFetch(onCreate: () => Promise<Response>) {
 async function fillAndSubmit() {
   const user = userEvent.setup();
 
-  await user.type(await screen.findByLabelText('Date'), '2026-10-02');
-  await user.type(screen.getByLabelText('Title'), 'Chuva forte em São Paulo');
+  // The date already defaults to today.
+  await user.type(await screen.findByLabelText('Title'), 'Chuva forte em São Paulo');
   await user.type(screen.getByLabelText('Script'), 'Choveu muito em São Paulo hoje.');
   await user.click(screen.getByRole('button', { name: 'Create episode' }));
 }
