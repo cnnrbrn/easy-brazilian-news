@@ -19,6 +19,15 @@ type NewEpisodeFormProps = {
   isPending: boolean;
 };
 
+// Local date as YYYY-MM-DD. toISOString() gives UTC, which is already tomorrow after 21:00 in Brazil.
+function todayAsDateInputValue() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 // Only what's needed to save. The summary and meta description are generated on the edit page.
 export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormProps) {
   const titleRef = useRef<HTMLInputElement>(null);
@@ -60,6 +69,7 @@ export function NewEpisodeForm({ onSubmit, error, isPending }: NewEpisodeFormPro
               id="date"
               name="date"
               type="date"
+              defaultValue={todayAsDateInputValue()}
               required
               aria-invalid={dateErrors.length > 0 || undefined}
               aria-describedby={dateErrors.length > 0 ? 'date-error' : undefined}
