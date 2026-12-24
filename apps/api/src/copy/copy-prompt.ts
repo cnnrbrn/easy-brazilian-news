@@ -7,6 +7,8 @@ const ABOUT_THE_SCRIPT =
   'Brazil, read slowly in Brazilian Portuguese for English speakers learning the language. ' +
   'Lines starting with "# " are story titles.';
 
+const BRITISH_SPELLING = 'Use British spelling, for example "colour", "organise" and "centre".';
+
 const INSTRUCTIONS: Record<CopyField, string> = {
   title: [
     ABOUT_THE_SCRIPT,
@@ -15,6 +17,7 @@ const INSTRUCTIONS: Record<CopyField, string> = {
     'Name the main stories in plain words, for example "Two days off a week, a deadly storm and racism in Brazil".',
     'Use only what the script says: add no names, numbers or details it does not contain.',
     'Plain text only: no quotation marks, Markdown or full stop at the end.',
+    BRITISH_SPELLING,
     'Reply with the title and nothing else.',
   ].join('\n'),
   summary: [
@@ -25,6 +28,7 @@ const INSTRUCTIONS: Record<CopyField, string> = {
     'Say what each decision or conflict is about and who wants what, using the facts in the script. Never leave a vague word like "rules" or "changes" without saying rules or changes to what.',
     'Use only what the script says: add no background, names, numbers or details it does not contain.',
     'Plain text only: no headings, lists, Markdown or quotation marks.',
+    BRITISH_SPELLING,
     'Reply with the summary and nothing else.',
   ].join('\n'),
   metaDescription: [
@@ -35,6 +39,7 @@ const INSTRUCTIONS: Record<CopyField, string> = {
     'Always use the word "slow": learners search for slow Portuguese news.',
     'Use only what the script says: add no background, names, numbers or details it does not contain.',
     'Plain text only: no quotation marks or Markdown.',
+    BRITISH_SPELLING,
     'Reply with the meta description and nothing else.',
   ].join('\n'),
 };
@@ -50,6 +55,7 @@ const ENGLISH_TITLES_INSTRUCTIONS = [
   'Two to four words each, in Title Case, saying what the story is about, for example "New Rules for Big Tech".',
   'Use only what the script says: add no names, numbers or details it does not contain.',
   'Plain text only: no numbering, bullets, quotation marks or Markdown.',
+  BRITISH_SPELLING,
   'Reply with the titles and nothing else.',
 ].join('\n');
 
