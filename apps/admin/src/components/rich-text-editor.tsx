@@ -5,9 +5,10 @@ import { useImperativeHandle, useState, type Ref } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-// For the form to put text in from outside, such as a summary an LLM wrote.
+// For the form to read the text, or put some in from outside, such as a summary an LLM wrote.
 export type RichTextEditorHandle = {
   isEmpty: () => boolean;
+  getHtml: () => string;
   setContent: (html: string) => void;
 };
 
@@ -67,6 +68,7 @@ export function RichTextEditor({
     ref,
     () => ({
       isEmpty: () => editor.isEmpty,
+      getHtml: () => editor.getHTML(),
       setContent: (html) => editor.commands.setContent(html),
     }),
     [editor],

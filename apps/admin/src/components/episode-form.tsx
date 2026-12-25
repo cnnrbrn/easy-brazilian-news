@@ -322,6 +322,7 @@ export function EpisodeForm({
       <YoutubeCard
         episodeId={episodeId}
         slug={() => slugRef.current?.value ?? ''}
+        summary={() => summaryRef.current?.getHtml() ?? ''}
         defaultTitle={defaultValues.youtubeTitle}
         defaultDescription={defaultValues.youtubeDescription}
         error={error}
