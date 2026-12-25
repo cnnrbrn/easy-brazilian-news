@@ -25,6 +25,8 @@ type YoutubeCardProps = {
   episodeId: number;
   // The Slug field as it is now, for the link in the description.
   slug: () => string;
+  // The Summary field's HTML as it is now, for the description.
+  summary: () => string;
   defaultTitle: string;
   defaultDescription: string;
   // The save mutation's error, for the field messages.
@@ -35,6 +37,7 @@ type YoutubeCardProps = {
 export function YoutubeCard({
   episodeId,
   slug,
+  summary,
   defaultTitle,
   defaultDescription,
   error,
@@ -56,10 +59,12 @@ export function YoutubeCard({
     <Card className="[--card-spacing:--spacing(6)]">
       <CardHeader className="border-b">
         <CardTitle>YouTube</CardTitle>
-        <CardDescription>Built from the saved summary and the audio.</CardDescription>
+        <CardDescription>Built from the summary and the audio.</CardDescription>
         <CardAction>
           <CopyWriter
-            write={(provider) => writeYoutubeCopy(episodeId, { provider, prefix, slug: slug() })}
+            write={(provider) =>
+              writeYoutubeCopy(episodeId, { provider, prefix, slug: slug(), summary: summary() })
+            }
             label="YouTube title and description"
             confirmTitle="Replace the YouTube title and description?"
             hasText={() => title !== '' || description !== ''}

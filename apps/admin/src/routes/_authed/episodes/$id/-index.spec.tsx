@@ -153,6 +153,7 @@ describe('/episodes/$id', () => {
           provider: 'claude',
           prefix: 'Slow Portuguese News',
           slug: 'chuva-forte-em-sao-paulo',
+          summary: '<p>Heavy <strong>rain</strong> in São Paulo.</p>',
         }),
       }),
     );

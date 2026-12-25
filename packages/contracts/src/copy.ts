@@ -30,12 +30,13 @@ export type WrittenCopy = { text: string };
 export type CopyProviders = { providers: CopyProvider[] };
 
 // The YouTube card's Generate: the LLM writes English story titles, and the API builds both fields.
-// The slug as it is in the admin's Slug field, for the link to the episode's page.
+// The slug and summary as they are in the admin's fields, saved or not.
 export const writeYoutubeCopySchema = z
   .object({
     provider: copyProviderSchema,
     prefix: z.enum(youtubeTitlePrefixes),
     slug: z.string().trim().regex(SLUG_PATTERN, 'add a slug first'),
+    summary: z.string(), // HTML, cleaned by the API, which rejects an empty one.
   })
   .strict();
 
