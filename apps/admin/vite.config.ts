@@ -17,5 +17,7 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.spec.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
+    // The first test in a file also loads the route's code, which can take over 5s on CI.
+    testTimeout: 15_000,
   },
 });
