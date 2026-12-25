@@ -18,6 +18,7 @@ import { eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { episodes } from '../db/schema';
+import { cleanSummary } from '../episodes/clean-summary';
 import { storyTitles } from '../episodes/story-titles';
 import { copyPrompt, englishTitlesPrompt } from './copy-prompt';
 import type { Prompt, TextGenerator } from './text-generator';
@@ -67,10 +68,11 @@ export class CopyService {
     return { text };
   }
 
-  // Writes from saved data and saves nothing. The chapters need the audio's word timings.
+  // Writes from the slug and summary it's sent and the saved script and audio, and saves nothing.
+  // The chapters need the audio's word timings.
   async writeYoutube(
     episodeId: number,
-    { provider, prefix, slug }: WriteYoutubeCopyInput,
+    { provider, prefix, slug, summary }: WriteYoutubeCopyInput,
   ): Promise<WrittenYoutubeCopy> {
     const generator = this.generatorFor(provider);
     const name = PROVIDER_NAMES[provider];
@@ -78,7 +80,6 @@ export class CopyService {
     const [episode] = await this.db
       .select({
         script: episodes.script,
-        summary: episodes.summary,
         words: episodes.words,
       })
       .from(episodes)
@@ -86,7 +87,9 @@ export class CopyService {
 
     if (!episode) throw new NotFoundException(`Episode ${episodeId} not found`);
     if (!episode.words) throw new BadRequestException('Generate the audio first.');
-    if (!episode.summary) throw new BadRequestException('Write and save the summary first.');
+
+    const cleanedSummary = cleanSummary(summary);
+    if (!cleanedSummary) throw new BadRequestException('Write the summary first.');
 
     const storyCount = storyTitles(episode.words).length;
     if (storyCount === 0) throw new BadRequestException('The script has no "# " story titles.');
@@ -110,7 +113,7 @@ export class CopyService {
     const copy = buildYoutubeCopy({
       prefix,
       englishTitles,
-      summary: episode.summary,
+      summary: cleanedSummary,
       slug,
       script: episode.script,
       words: episode.words,

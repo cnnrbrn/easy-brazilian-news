@@ -11,7 +11,7 @@ export type YoutubeCopySource = {
   prefix: string;
   // One per story, in script order, written by the LLM.
   englishTitles: string[];
-  // The saved summary, as cleaned HTML.
+  // Cleaned HTML.
   summary: string;
   slug: string;
   script: string;

@@ -131,11 +131,30 @@ describe('/api/admin youtube copy', () => {
       .where(eq(episodes.id, episodeId));
   }
 
+  // The slug and summary differ from the saved ones, like unsaved edits in the form.
+  const input = {
+    provider: 'claude',
+    prefix: 'Slow Portuguese News',
+    slug: 'chuva-forte',
+    summary: '<p>Heavy rain in Rio.</p>',
+  };
+
   it('400s before the audio exists', async () => {
-    await request(app.getHttpServer())
+    const res = await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
+      .send(input)
       .expect(400);
+    expect(res.body.message).toBe('Generate the audio first.');
+  });
+
+  it('400s when the summary sent is empty, even with one saved', async () => {
+    await withAudioAndSummary();
+
+    const res = await request(app.getHttpServer())
+      .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
+      .send({ ...input, summary: '<p></p>' })
+      .expect(400);
+    expect(res.body.message).toBe('Write the summary first.');
   });
 
   it('builds the title and description from the English titles', async () => {
@@ -144,13 +163,14 @@ describe('/api/admin youtube copy', () => {
 
     const res = await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
+      .send(input)
       .expect(200);
 
     expect(res.body.youtubeTitle).toBe('Slow Portuguese News: Heavy Rain');
     expect(res.body.youtubeDescription).toContain('0:00 Intro\n0:00 Heavy Rain\n1:10 Goodbye');
-    // The slug sent from the form, not the saved one.
+    // The slug and summary sent from the form, not the saved ones.
     expect(res.body.youtubeDescription).toContain('/chuva-forte');
+    expect(res.body.youtubeDescription).toContain('Heavy rain in Rio.');
   });
 
   it('502s when the titles do not match the stories', async () => {
@@ -159,7 +179,7 @@ describe('/api/admin youtube copy', () => {
 
     const res = await request(app.getHttpServer())
       .post(`/api/admin/episodes/${episodeId}/youtube-copy`)
-      .send({ provider: 'claude', prefix: 'Slow Portuguese News', slug: 'chuva-forte' })
+      .send(input)
       .expect(502);
     expect(res.body.message).toMatch(/one title per story/);
   });
