@@ -64,6 +64,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
   // Holds the word, not the time: the time changes 20 times a second, but React skips the
   // re-render when the new index is the same as the old one.
   const [spokenIndex, setSpokenIndex] = useState<number | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   return (
     <main>
@@ -143,12 +144,23 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                   <h3
                     id={story.anchor ?? undefined}
                     className="scroll-mt-lg font-heading text-xl/xl font-semibold"
+                    lang="pt-BR"
                   >
-                    <TranscriptWords words={story.titleWords} spokenIndex={spokenIndex} />
+                    <TranscriptWords
+                      words={story.titleWords}
+                      spokenIndex={spokenIndex}
+                      selectedIndex={selectedIndex}
+                      onSelectWord={setSelectedIndex}
+                    />
                   </h3>
                 )}
                 <p className="text-lg/transcript max-md:text-base/[30px]" lang="pt-BR">
-                  <TranscriptWords words={story.bodyWords} spokenIndex={spokenIndex} />
+                  <TranscriptWords
+                    words={story.bodyWords}
+                    spokenIndex={spokenIndex}
+                    selectedIndex={selectedIndex}
+                    onSelectWord={setSelectedIndex}
+                  />
                 </p>
               </div>
             ))}
