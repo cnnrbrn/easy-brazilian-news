@@ -19,6 +19,8 @@ type RichTextEditorProps = {
   defaultValue?: string;
   invalid?: boolean;
   describedBy?: string;
+  // Called on typing and on setContent, with '' when there's no text.
+  onChange?: (html: string) => void;
   ref?: Ref<RichTextEditorHandle>;
 };
 
@@ -28,6 +30,7 @@ export function RichTextEditor({
   defaultValue = '',
   invalid = false,
   describedBy,
+  onChange,
   ref,
 }: RichTextEditorProps) {
   const [html, setHtml] = useState(defaultValue);
@@ -60,7 +63,11 @@ export function RichTextEditor({
           'min-h-32 px-2.5 py-2 text-sm outline-none [&_a]:underline [&>*+*]:mt-3 [&_ul]:list-disc [&_ul]:pl-5',
       },
     },
-    onUpdate: ({ editor }) => setHtml(editor.isEmpty ? '' : editor.getHTML()),
+    onUpdate: ({ editor }) => {
+      const newHtml = editor.isEmpty ? '' : editor.getHTML();
+      setHtml(newHtml);
+      onChange?.(newHtml);
+    },
   });
 
   // setContent fires onUpdate, so the hidden input follows.

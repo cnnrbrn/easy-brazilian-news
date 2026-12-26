@@ -52,7 +52,6 @@ export function EpisodeForm({
   isPending,
 }: EpisodeFormProps) {
   const titleRef = useRef<HTMLInputElement>(null);
-  const slugRef = useRef<HTMLInputElement>(null);
   const scriptRef = useRef<HTMLTextAreaElement>(null);
   const summaryRef = useRef<RichTextEditorHandle>(null);
   const metaDescriptionRef = useRef<HTMLTextAreaElement>(null);
@@ -60,6 +59,9 @@ export function EpisodeForm({
   // Generate writes from the script, so its buttons wait for one.
   const [hasScript, setHasScript] = useState(defaultValues.script !== '');
   const [hasTitle, setHasTitle] = useState(defaultValues.title !== '');
+  // The YouTube card's Generate waits for these two.
+  const [slug, setSlug] = useState(defaultValues.slug);
+  const [hasSummary, setHasSummary] = useState(Boolean(defaultValues.summary));
   const [metaDescriptionLength, setMetaDescriptionLength] = useState(
     defaultValues.metaDescription?.length ?? 0,
   );
@@ -79,7 +81,7 @@ export function EpisodeForm({
   }
 
   function fillSlugFromTitle() {
-    if (slugRef.current) slugRef.current.value = slugify(titleRef.current?.value ?? '');
+    setSlug(slugify(titleRef.current?.value ?? ''));
   }
 
   function fillSummary(text: string) {
@@ -184,12 +186,12 @@ export function EpisodeForm({
                 </Button>
               </div>
               <Input
-                ref={slugRef}
                 id="slug"
                 name="slug"
                 type="text"
                 maxLength={200}
-                defaultValue={defaultValues.slug}
+                value={slug}
+                onChange={(event) => setSlug(event.target.value)}
                 aria-invalid={slugErrors.length > 0 || undefined}
                 aria-describedby={slugErrors.length > 0 ? 'slug-hint slug-error' : 'slug-hint'}
               />
@@ -268,6 +270,7 @@ export function EpisodeForm({
                 name="summary"
                 labelId="summary-label"
                 defaultValue={defaultValues.summary}
+                onChange={(html) => setHasSummary(html !== '')}
                 invalid={summaryErrors.length > 0}
                 describedBy={
                   summaryErrors.length > 0 ? 'summary-hint summary-error' : 'summary-hint'
@@ -321,8 +324,10 @@ export function EpisodeForm({
 
       <YoutubeCard
         episodeId={episodeId}
-        slug={() => slugRef.current?.value ?? ''}
+        slug={slug}
         summary={() => summaryRef.current?.getHtml() ?? ''}
+        hasSummary={hasSummary}
+        hasAudio={scriptLocked}
         defaultTitle={defaultValues.youtubeTitle}
         defaultDescription={defaultValues.youtubeDescription}
         error={error}
