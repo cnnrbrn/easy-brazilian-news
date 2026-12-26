@@ -57,6 +57,9 @@ function stubFetch(current: EpisodeDetail, { deleteStatus = 204, audioStatus = 2
     if (url === '/api/admin/copy-providers') {
       return Promise.resolve(Response.json({ providers: ['claude'] }));
     }
+    if (init?.method === 'POST' && url === '/api/admin/copy') {
+      return Promise.resolve(Response.json({ text: 'Heavy rain.' }));
+    }
     if (init?.method === 'POST' && url === '/api/admin/episodes/1/youtube-copy') {
       return Promise.resolve(
         Response.json({
@@ -130,8 +133,27 @@ describe('/episodes/$id', () => {
     expect(fetchMock).not.toHaveBeenCalledWith('/api/admin/copy', expect.anything());
   });
 
+  it("keeps the YouTube Generate button disabled until everything it's built from is there", async () => {
+    stubFetch({ ...episode, slug: null, summary: null, hasAudio: true });
+    renderRoute('/episodes/1');
+    const user = userEvent.setup();
+
+    const generate = await screen.findByRole('button', {
+      name: 'Generate YouTube title and description',
+    });
+    expect(generate).toBeDisabled();
+    expect(screen.getByText('To generate, first add: a valid slug, a summary.')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'From title' }));
+    expect(screen.getByText('To generate, first add: a summary.')).toBeVisible();
+
+    // The stub answers this with a summary, so the editor is filled in code, not typed in.
+    await user.click(screen.getByRole('button', { name: 'Generate Summary' }));
+    await vi.waitFor(() => expect(generate).toBeEnabled());
+  });
+
   it('writes the YouTube fields with the chosen title start, and swaps it when changed', async () => {
-    const fetchMock = stubFetch(episode);
+    const fetchMock = stubFetch({ ...episode, hasAudio: true });
     renderRoute('/episodes/1');
     const user = userEvent.setup();
 

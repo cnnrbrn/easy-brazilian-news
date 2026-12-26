@@ -1,4 +1,4 @@
-import { youtubeTitlePrefixes, type YoutubeTitlePrefix } from '@ebn/contracts';
+import { SLUG_PATTERN, youtubeTitlePrefixes, type YoutubeTitlePrefix } from '@ebn/contracts';
 import { useState } from 'react';
 
 import { writeYoutubeCopy } from '@/api/copy';
@@ -24,9 +24,11 @@ const DESCRIPTION_MAX = 5000;
 type YoutubeCardProps = {
   episodeId: number;
   // The Slug field as it is now, for the link in the description.
-  slug: () => string;
+  slug: string;
   // The Summary field's HTML as it is now, for the description.
   summary: () => string;
+  hasSummary: boolean;
+  hasAudio: boolean;
   defaultTitle: string;
   defaultDescription: string;
   // The save mutation's error, for the field messages.
@@ -38,6 +40,8 @@ export function YoutubeCard({
   episodeId,
   slug,
   summary,
+  hasSummary,
+  hasAudio,
   defaultTitle,
   defaultDescription,
   error,
@@ -52,6 +56,12 @@ export function YoutubeCard({
     setPrefix(next);
   }
 
+  // The API refuses to generate without these.
+  const missing: string[] = [];
+  if (!SLUG_PATTERN.test(slug.trim())) missing.push('a valid slug');
+  if (!hasSummary) missing.push('a summary');
+  if (!hasAudio) missing.push('the audio');
+
   const titleErrors = fieldErrors(error, 'youtubeTitle');
   const descriptionErrors = fieldErrors(error, 'youtubeDescription');
 
@@ -59,12 +69,17 @@ export function YoutubeCard({
     <Card className="[--card-spacing:--spacing(6)]">
       <CardHeader className="border-b">
         <CardTitle>YouTube</CardTitle>
-        <CardDescription>Built from the summary and the audio.</CardDescription>
+        <CardDescription>
+          {missing.length > 0
+            ? `To generate, first add: ${missing.join(', ')}.`
+            : 'Built from the summary and the audio.'}
+        </CardDescription>
         <CardAction>
           <CopyWriter
             write={(provider) =>
-              writeYoutubeCopy(episodeId, { provider, prefix, slug: slug(), summary: summary() })
+              writeYoutubeCopy(episodeId, { provider, prefix, slug, summary: summary() })
             }
+            disabled={missing.length > 0}
             label="YouTube title and description"
             confirmTitle="Replace the YouTube title and description?"
             hasText={() => title !== '' || description !== ''}
