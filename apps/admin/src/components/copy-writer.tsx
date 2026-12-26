@@ -62,7 +62,10 @@ export function CopyWriter<Written>({
 
   let errorMessage: string | undefined;
   if (writeMutation.error instanceof ApiError) {
-    errorMessage = writeMutation.error.message;
+    const { message, fieldErrors } = writeMutation.error;
+    // On a validation error, message is only "Validation failed"; fieldErrors say what's wrong.
+    errorMessage =
+      fieldErrors.map((error) => `${error.field}: ${error.message}`).join(', ') || message;
   } else if (writeMutation.error) {
     errorMessage = 'Could not reach the server.';
   }

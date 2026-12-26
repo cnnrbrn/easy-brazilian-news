@@ -75,4 +75,22 @@ describe('CopyWriter', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent("Claude couldn't write it");
   });
+
+  it('names the field when the API rejects one', async () => {
+    renderWriter(
+      ['claude'],
+      Response.json(
+        {
+          message: 'Validation failed',
+          errors: [{ field: 'slug', message: 'add a slug first' }],
+        },
+        { status: 400 },
+      ),
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Generate Summary' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('slug: add a slug first');
+  });
 });
