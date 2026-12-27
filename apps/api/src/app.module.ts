@@ -14,6 +14,7 @@ import { RenderModule } from './render/render.module';
 import { ScriptPromptsModule } from './script-prompts/script-prompts.module';
 import { ScriptsModule } from './scripts/scripts.module';
 import { ThumbnailsModule } from './thumbnails/thumbnails.module';
+import { TranslationsModule } from './translations/translations.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { ThumbnailsModule } from './thumbnails/thumbnails.module';
     ScriptPromptsModule,
     ScriptsModule,
     PdfsModule,
+    TranslationsModule,
   ],
   controllers: [HealthController],
   providers: [HealthService],

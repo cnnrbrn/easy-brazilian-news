@@ -122,4 +122,31 @@ export const signInCodeSends = pgTable(
   (table) => [index('sign_in_code_sends_email_sent_at_idx').on(table.email, table.sentAt)],
 );
 
+// DeepL's translations, saved so the same word is only paid for once. Keyed by the sentence, not the
+// episode, so a sentence used in every episode, such as the opening, is shared.
+export const wordTranslations = pgTable(
+  'word_translations',
+  {
+    sentence: text('sentence').notNull(),
+    // The word's place in the sentence, counted from 0.
+    wordPosition: integer('word_position').notNull(),
+    translation: text('translation').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.sentence, table.wordPosition] })],
+);
+
+// How many translations each reader has used today, for the daily limit. Holds logged-out readers' IP
+// addresses, so rows from earlier days are deleted.
+export const translationUses = pgTable(
+  'translation_uses',
+  {
+    // "user:" and the user's id, or "ip:" and the IP address.
+    reader: text('reader').notNull(),
+    day: date('day').notNull(),
+    uses: integer('uses').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.reader, table.day] })],
+);
+
 export * from './auth-schema';
