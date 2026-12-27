@@ -1,8 +1,9 @@
 import { type PublicEpisodeDetail, youtubeId } from '@ebn/contracts';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { EpisodeVideo } from '../../components/episode-video';
+import { EpisodeVideo, type EpisodeVideoHandle } from '../../components/episode-video';
+import { ExplanationPanel } from '../../components/explanation-panel';
 import { PdfDownloadLink } from '../../components/pdf-download-link';
 import { TranscriptWords } from '../../components/transcript-words';
 import { fetchEpisode } from '../../lib/fetch-episode';
@@ -65,6 +66,12 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
   // re-render when the new index is the same as the old one.
   const [spokenIndex, setSpokenIndex] = useState<number | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const selectedWord = selectedIndex === null ? undefined : words[selectedIndex];
+  const videoRef = useRef<EpisodeVideoHandle>(null);
+
+  function playFromSelectedWord() {
+    if (selectedWord) videoRef.current?.seekTo(selectedWord.start);
+  }
 
   return (
     <main>
@@ -84,7 +91,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
         </ol>
       </nav>
 
-      {/* The summary spans both rows, and extra height goes to the transcript's row, so a long
+      {/* The side column spans both rows, and extra height goes to the transcript's row, so a long
           summary never leaves a gap under the video. */}
       <div className="page-width grid gap-2xl pt-lg pb-18 lg:grid-cols-[minmax(0,744px)_328px] lg:grid-rows-[auto_1fr] lg:items-start">
         <div className="flex flex-col gap-lg">
@@ -100,36 +107,47 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
             </p>
           </div>
           <EpisodeVideo
+            ref={videoRef}
             episode={episode}
             onTimeUpdate={(seconds) => setSpokenIndex(spokenWordIndex(words, seconds))}
           />
         </div>
 
-        {(episode.summary || episode.storyTitles.length > 0) && (
-          <aside className="flex flex-col gap-3 rounded-md border border-t-[3px] border-line border-t-link p-lg lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <h2 className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase">
-              Summary
-            </h2>
-            {episode.summary && (
-              <div
-                className="text-base/base [&_a]:text-link [&_a]:underline [&>*+*]:mt-3 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-lg"
-                // Safe as HTML: the API cleans it before saving.
-                dangerouslySetInnerHTML={{ __html: episode.summary }}
-              />
-            )}
-            {episode.storyTitles.length > 0 && (
-              <ol className="flex flex-col gap-sm pt-xs">
-                {episode.storyTitles.map((storyTitle, index) => (
-                  <li key={storyTitle}>
-                    <a href={`#story-${index + 1}`} className="font-medium text-link underline">
-                      {index + 1}. {storyTitle}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </aside>
-        )}
+        {/* Full height, because the panel can only stick inside its parent. `contents` below lg:
+            the summary is then a plain grid item, as if this <div> weren't there. */}
+        <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-md lg:self-stretch">
+          {(episode.summary || episode.storyTitles.length > 0) && (
+            <aside className="flex flex-col gap-3 rounded-md border border-t-[3px] border-line border-t-link p-lg">
+              <h2 className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase">
+                Summary
+              </h2>
+              {episode.summary && (
+                <div
+                  className="text-base/base [&_a]:text-link [&_a]:underline [&>*+*]:mt-3 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-lg"
+                  // Safe as HTML: the API cleans it before saving.
+                  dangerouslySetInnerHTML={{ __html: episode.summary }}
+                />
+              )}
+              {episode.storyTitles.length > 0 && (
+                <ol className="flex flex-col gap-sm pt-xs">
+                  {episode.storyTitles.map((storyTitle, index) => (
+                    <li key={storyTitle}>
+                      <a href={`#story-${index + 1}`} className="font-medium text-link underline">
+                        {index + 1}. {storyTitle}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </aside>
+          )}
+          {stories.length > 0 && (
+            <ExplanationPanel
+              selectedWord={selectedWord?.text ?? null}
+              onPlayFromHere={playFromSelectedWord}
+            />
+          )}
+        </div>
 
         {stories.length > 0 && (
           <section className="flex flex-col gap-10 lg:col-start-1">
