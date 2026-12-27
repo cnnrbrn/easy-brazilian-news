@@ -45,6 +45,8 @@ const envSchema = z.object({
   OPENAI_API_KEY: z.string().min(1).optional(),
   DEEPSEEK_API_KEY: z.string().min(1).optional(),
   GLM_API_KEY: z.string().min(1).optional(),
+  // Translates the word a reader clicks in a transcript. Optional: only translations need it.
+  DEEPL_API_KEY: z.string().min(1).optional(),
   // "claude" tries Claude Sonnet as the script writer and checker.
   SCRIPT_MODELS: z.enum(['cheap', 'claude']).default('cheap'),
   // The Chromium that prints the transcript PDFs. See ADR 0013.
