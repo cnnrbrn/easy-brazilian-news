@@ -122,4 +122,18 @@ export const signInCodeSends = pgTable(
   (table) => [index('sign_in_code_sends_email_sent_at_idx').on(table.email, table.sentAt)],
 );
 
+// DeepL's translations, saved so the same word is only paid for once. Keyed by the sentence, not the
+// episode, so a sentence used in every episode, such as the opening, is shared.
+export const wordTranslations = pgTable(
+  'word_translations',
+  {
+    sentence: text('sentence').notNull(),
+    // The word's place in the sentence, counted from 0.
+    wordPosition: integer('word_position').notNull(),
+    translation: text('translation').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.sentence, table.wordPosition] })],
+);
+
 export * from './auth-schema';
