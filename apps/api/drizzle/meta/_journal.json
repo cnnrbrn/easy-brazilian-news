@@ -78,6 +78,13 @@
       "when": 1798389002443,
       "tag": "0010_add_word_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798389619213,
+      "tag": "0011_add_translation_uses",
+      "breakpoints": true
     }
   ]
 }

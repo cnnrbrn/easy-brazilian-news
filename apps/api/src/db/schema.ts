@@ -136,4 +136,17 @@ export const wordTranslations = pgTable(
   (table) => [primaryKey({ columns: [table.sentence, table.wordPosition] })],
 );
 
+// How many translations each reader has used today, for the daily limit. Holds logged-out readers' IP
+// addresses, so rows from earlier days are deleted.
+export const translationUses = pgTable(
+  'translation_uses',
+  {
+    // "user:" and the user's id, or "ip:" and the IP address.
+    reader: text('reader').notNull(),
+    day: date('day').notNull(),
+    uses: integer('uses').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.reader, table.day] })],
+);
+
 export * from './auth-schema';
