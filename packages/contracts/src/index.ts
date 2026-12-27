@@ -6,4 +6,5 @@ export * from './scripts.js';
 export * from './sign-in.js';
 export * from './slug.js';
 export * from './thumbnails.js';
+export * from './translations.js';
 export * from './youtube.js';
