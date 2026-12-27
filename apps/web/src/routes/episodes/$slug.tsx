@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 
 import { EpisodeVideo, type EpisodeVideoHandle } from '../../components/episode-video';
+import { ExplanationDrawer } from '../../components/explanation-drawer';
 import { ExplanationPanel } from '../../components/explanation-panel';
 import { PdfDownloadLink } from '../../components/pdf-download-link';
 import { TranscriptWords } from '../../components/transcript-words';
@@ -69,7 +70,20 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
   const selectedWord = selectedIndex === null ? undefined : words[selectedIndex];
   const videoRef = useRef<EpisodeVideoHandle>(null);
 
+  const drawerRef = useRef<HTMLDialogElement>(null);
+
+  function selectWord(index: number) {
+    setSelectedIndex(index);
+    // Not showModal(): that blocks the transcript, so tapping another word would do nothing.
+    drawerRef.current?.show();
+  }
+
+  function closeDrawer() {
+    drawerRef.current?.close();
+  }
+
   function playFromSelectedWord() {
+    closeDrawer();
     if (selectedWord) videoRef.current?.seekTo(selectedWord.start);
   }
 
@@ -168,7 +182,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                       words={story.titleWords}
                       spokenIndex={spokenIndex}
                       selectedIndex={selectedIndex}
-                      onSelectWord={setSelectedIndex}
+                      onSelectWord={selectWord}
                     />
                   </h3>
                 )}
@@ -177,7 +191,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                     words={story.bodyWords}
                     spokenIndex={spokenIndex}
                     selectedIndex={selectedIndex}
-                    onSelectWord={setSelectedIndex}
+                    onSelectWord={selectWord}
                   />
                 </p>
               </div>
@@ -185,6 +199,13 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
           </section>
         )}
       </div>
+
+      <ExplanationDrawer
+        ref={drawerRef}
+        selectedWord={selectedWord?.text ?? null}
+        onPlayFromHere={playFromSelectedWord}
+        onClose={closeDrawer}
+      />
     </main>
   );
 }

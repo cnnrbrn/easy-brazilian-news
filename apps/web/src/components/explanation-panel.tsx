@@ -1,4 +1,4 @@
-import { withoutPunctuation } from '../lib/without-punctuation';
+import { SelectedWord } from './selected-word';
 
 type ExplanationPanelProps = {
   // The word the reader clicked, or null before the first click.
@@ -26,21 +26,7 @@ export function ExplanationPanel({ selectedWord, onPlayFromHere }: ExplanationPa
           Click a word in the transcript, then play the video from there.
         </p>
       ) : (
-        <>
-          <p className="font-heading text-xl/xl font-semibold" lang="pt-BR">
-            {withoutPunctuation(selectedWord)}
-          </p>
-          <button
-            type="button"
-            onClick={onPlayFromHere}
-            className="flex h-11 cursor-pointer items-center justify-center gap-sm rounded-md border border-line text-[15px]/[20px] font-medium"
-          >
-            <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3 shrink-0">
-              <path d="M2 1 L11 6 L2 11 Z" fill="currentColor" />
-            </svg>
-            Play from here
-          </button>
-        </>
+        <SelectedWord word={selectedWord} onPlayFromHere={onPlayFromHere} />
       )}
     </aside>
   );
