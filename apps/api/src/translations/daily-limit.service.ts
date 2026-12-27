@@ -1,8 +1,7 @@
+import { TRANSLATIONS_PER_DAY_LOGGED_IN, TRANSLATIONS_PER_DAY_LOGGED_OUT } from '@ebn/contracts';
 import { Inject, Injectable } from '@nestjs/common';
 import { lt, sql } from 'drizzle-orm';
 
-import { ENV } from '../config/config.module';
-import type { Env } from '../config/env';
 import { DRIZZLE, type Database } from '../db/drizzle.module';
 import { translationUses } from '../db/schema';
 
@@ -11,18 +10,13 @@ export type Reader = { userId: string } | { ipAddress: string };
 
 @Injectable()
 export class DailyLimitService {
-  constructor(
-    @Inject(DRIZZLE) private readonly db: Database,
-    @Inject(ENV) private readonly env: Env,
-  ) {}
+  constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
   /** Counts one translation for this reader. False if they have none left today. */
   async countTranslation(reader: Reader): Promise<boolean> {
     const isLoggedIn = 'userId' in reader;
     const readerKey = isLoggedIn ? `user:${reader.userId}` : `ip:${reader.ipAddress}`;
-    const limit = isLoggedIn
-      ? this.env.TRANSLATIONS_PER_DAY_LOGGED_IN
-      : this.env.TRANSLATIONS_PER_DAY_LOGGED_OUT;
+    const limit = isLoggedIn ? TRANSLATIONS_PER_DAY_LOGGED_IN : TRANSLATIONS_PER_DAY_LOGGED_OUT;
 
     // The day in UTC, such as "2026-12-27".
     const today = new Date().toISOString().slice(0, 10);

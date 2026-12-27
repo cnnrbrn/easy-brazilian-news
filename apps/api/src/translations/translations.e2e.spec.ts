@@ -1,3 +1,4 @@
+import { TRANSLATIONS_PER_DAY_LOGGED_OUT } from '@ebn/contracts';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -35,7 +36,6 @@ beforeAll(async () => {
         RENDER_TOKEN: 'test-render-token-that-is-32-chars',
         BETTER_AUTH_SECRET: 'test-auth-secret-that-is-32-chars',
         BETTER_AUTH_URL: 'http://localhost:3000',
-        TRANSLATIONS_PER_DAY_LOGGED_OUT: '1',
       }),
     )
     .overrideProvider(EMAIL_SENDER)
@@ -96,6 +96,9 @@ it('counts logged-out readers by IP address and logged-in readers by account', a
   const response = await translateFrom('203.0.113.1').expect(200);
   expect(response.body).toEqual({ translation: 'banco in English' });
 
+  for (let used = 1; used < TRANSLATIONS_PER_DAY_LOGGED_OUT; used++) {
+    await translateFrom('203.0.113.1').expect(200);
+  }
   await translateFrom('203.0.113.1').expect(429);
   await translateFrom('203.0.113.2').expect(200);
 

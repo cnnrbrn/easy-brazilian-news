@@ -47,9 +47,6 @@ const envSchema = z.object({
   GLM_API_KEY: z.string().min(1).optional(),
   // Translates the word a reader clicks in a transcript. Optional: only translations need it.
   DEEPL_API_KEY: z.string().min(1).optional(),
-  // Logged-out readers are counted by IP address, logged-in ones by account.
-  TRANSLATIONS_PER_DAY_LOGGED_OUT: z.coerce.number().int().positive().default(10),
-  TRANSLATIONS_PER_DAY_LOGGED_IN: z.coerce.number().int().positive().default(100),
   // "claude" tries Claude Sonnet as the script writer and checker.
   SCRIPT_MODELS: z.enum(['cheap', 'claude']).default('cheap'),
   // The Chromium that prints the transcript PDFs. See ADR 0013.

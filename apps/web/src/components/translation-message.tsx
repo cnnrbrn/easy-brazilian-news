@@ -1,3 +1,4 @@
+import { TRANSLATIONS_PER_DAY_LOGGED_IN, TRANSLATIONS_PER_DAY_LOGGED_OUT } from '@ebn/contracts';
 import { Link, useLocation, useRouteContext } from '@tanstack/react-router';
 
 import type { Gloss } from '../lib/use-glosses';
@@ -7,8 +8,7 @@ type TranslationMessageProps = {
   onTryAgain: () => void;
 };
 
-// Shown under the selected word when it has no translation. The daily limits are the API's
-// defaults, in apps/api/src/config/env.ts.
+// Shown under the selected word when it has no translation.
 export function TranslationMessage({ status, onTryAgain }: TranslationMessageProps) {
   const { signedInUser } = useRouteContext({ from: '__root__' });
   // So Log in can bring the reader back to this page.
@@ -43,7 +43,8 @@ export function TranslationMessage({ status, onTryAgain }: TranslationMessagePro
   return (
     <>
       <p className="text-[15px]/[22px] font-semibold">
-        You’ve used today’s 10 free translations. Log in for 100 a day. It’s free.
+        You’ve used today’s {TRANSLATIONS_PER_DAY_LOGGED_OUT} free translations. Log in for{' '}
+        {TRANSLATIONS_PER_DAY_LOGGED_IN} a day. It’s free.
       </p>
       <Link
         to="/login"
