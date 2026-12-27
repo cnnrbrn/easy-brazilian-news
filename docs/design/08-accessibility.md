@@ -25,8 +25,8 @@ The target is WCAG 2.2 AA (`01-brief.md`). This lists what the design already do
 
 - **The transcript is one Tab stop.** Inside it, Left and Right move word by word, Enter does
   what a tap does, and Escape clears the selection. So Enter on a word translates it, and Enter
-  on a later word in the same sentence makes the phrase, the same rule as the two taps. Without
-  this, a keyboard user can't translate anything: the words are plain text.
+  again removes the translation. Without this, a keyboard user can't translate anything: the
+  words are plain text. How the keyboard selects a phrase is still to decide.
 - Player bar and video: real buttons with names, such as "Pause" and "Speed 1×. Change speed".
   YouTube's player keeps its own keys. "Show video" moves focus to the video, not only the
   scroll.
@@ -63,7 +63,9 @@ The target is WCAG 2.2 AA (`01-brief.md`). This lists what the design already do
 
 ## Touch and pointer
 
-- A phrase never needs dragging (2.5.7): it's two taps. A mouse drag still works as an extra.
+- A phrase needs a drag: with a mouse, or on a phone, hold the first word and slide to the last.
+  2.5.7 asks for a way to do it without dragging. Two taps was that way, until glosses stayed on
+  the page (`06-testing.md`). Still to decide: another way.
 - Buttons are at least 44 by 44 px. Transcript words are inline text, which 2.5.8 exempts, and
   the 36 px line height leaves room to tap.
 

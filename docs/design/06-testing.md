@@ -128,6 +128,8 @@ Each change and the findings behind it, with the tested version first and the ch
 
 ![Phone after the first tap, with the sheet asking for the phrase's last word](images/testing-phrase-two-taps.png)
 
+Changed 2026-12-27, before the live site had phrases: on phones, hold the first word and slide to the last. Glosses now stay on the page, so a second tap has to mean a second word, not the end of a phrase. The phone's own text selection is turned off in the transcript, so its copy and translate menus don't open.
+
 **A player bar on desktop (finding 4).** The same bar in the right column, so the explanation panel moves up. The small video was also 184 px tall, under YouTube's minimum.
 
 ![The desktop right column while playing: the small video, then the player bar](images/testing-desktop-player-bar.png)
