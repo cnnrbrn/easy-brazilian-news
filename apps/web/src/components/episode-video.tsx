@@ -5,7 +5,7 @@ import { formatMinutes } from '../lib/format';
 import { loadYouTubeApi, type YouTubePlayer } from '../lib/youtube-api';
 import { EpisodeCover } from './episode-cover';
 
-// What the transcript will call: clicking a word jumps the video to it.
+// What "Play from here" in the explanation panel calls.
 export type EpisodeVideoHandle = {
   seekTo: (seconds: number) => void;
 };
@@ -21,6 +21,7 @@ type EpisodeVideoProps = {
 export function EpisodeVideo({ episode, ref, onTimeUpdate }: EpisodeVideoProps) {
   const [isStarted, setIsStarted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  // Set once the player is ready: before that, YouTube's player has no seekTo.
   const playerRef = useRef<YouTubePlayer | null>(null);
   const startAtRef = useRef(0);
   const videoId = episode.youtubeUrl ? youtubeId(episode.youtubeUrl) : null;
@@ -36,7 +37,7 @@ export function EpisodeVideo({ episode, ref, onTimeUpdate }: EpisodeVideoProps) 
         player.playVideo();
         return;
       }
-      // Still showing the cover: start the player there.
+      // Still showing the cover, or still loading: start the player there.
       startAtRef.current = seconds;
       setIsStarted(true);
     },
@@ -48,6 +49,7 @@ export function EpisodeVideo({ episode, ref, onTimeUpdate }: EpisodeVideoProps) 
 
     let isCancelled = false;
     let timer: ReturnType<typeof setInterval> | undefined;
+    let createdPlayer: YouTubePlayer | undefined;
 
     void loadYouTubeApi().then((YT) => {
       if (isCancelled) return;
@@ -56,12 +58,13 @@ export function EpisodeVideo({ episode, ref, onTimeUpdate }: EpisodeVideoProps) 
       const target = document.createElement('div');
       container.append(target);
 
-      playerRef.current = new YT.Player(target, {
+      createdPlayer = new YT.Player(target, {
         host: 'https://www.youtube-nocookie.com',
         videoId,
         playerVars: { playsinline: 1, rel: 0 },
         events: {
           onReady: ({ target: player }) => {
+            playerRef.current = player;
             if (startAtRef.current > 0) player.seekTo(startAtRef.current, true);
             player.playVideo();
           },
@@ -81,7 +84,7 @@ export function EpisodeVideo({ episode, ref, onTimeUpdate }: EpisodeVideoProps) 
     return () => {
       isCancelled = true;
       clearInterval(timer);
-      playerRef.current?.destroy();
+      createdPlayer?.destroy();
       playerRef.current = null;
       container.replaceChildren();
     };

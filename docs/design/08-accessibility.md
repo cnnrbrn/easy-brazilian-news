@@ -32,7 +32,8 @@ The target is WCAG 2.2 AA (`01-brief.md`). This lists what the design already do
   scroll.
 - Sheets and pop-ups: a native `<dialog>`, as in the prototype. Focus moves in, Escape closes
   it, the page behind can't be reached, and focus goes back to the word or button that opened
-  it.
+  it. The explanation drawer is the exception: it isn't modal, so the reader can tap another
+  word or scroll while it's open.
 - Login: labelled fields. The code field has `autocomplete="one-time-code"` and
   `inputmode="numeric"`, so phones offer the code from the email. It's one `<input>` behind six
   drawn boxes, so a screen reader hears one field, not six. Errors are read out
@@ -44,8 +45,9 @@ The target is WCAG 2.2 AA (`01-brief.md`). This lists what the design already do
 
 - A visible ring on everything that takes focus: 2px, 2px from the element, in the text colour
   (navy on light, #E8ECF5 on dark), so it's over 13:1 on every background.
-- The pinned player bar and the sheet never hide what has focus (2.4.11). The page gets a top
-  scroll padding the height of the bar; the sheet is modal, so nothing behind it takes focus.
+- The pinned player bar never hides what has focus (2.4.11): the page gets a top scroll padding
+  the height of the bar. The explanation drawer isn't modal, so it can cover something that has
+  focus, but Escape closes it without moving focus, which 2.4.11 allows.
 
 ## Screen readers
 

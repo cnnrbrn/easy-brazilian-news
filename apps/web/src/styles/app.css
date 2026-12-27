@@ -17,8 +17,8 @@
   color-scheme: dark;
 }
 
-/* The page behind the open menu doesn't scroll. */
-body:has(dialog[open]) {
+/* The page behind the open menu doesn't scroll. The explanation drawer isn't modal, so it does. */
+body:has(dialog:modal) {
   overflow: hidden;
 }
 
