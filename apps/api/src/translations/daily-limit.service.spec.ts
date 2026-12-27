@@ -1,15 +1,18 @@
+import { TRANSLATIONS_PER_DAY_LOGGED_IN, TRANSLATIONS_PER_DAY_LOGGED_OUT } from '@ebn/contracts';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Env } from '../config/env';
 import { translationUses } from '../db/schema';
 import { createTestDb } from '../test/db';
-import { DailyLimitService } from './daily-limit.service';
+import { DailyLimitService, type Reader } from './daily-limit.service';
 
 const { db, pool } = createTestDb();
-const dailyLimit = new DailyLimitService(db, {
-  TRANSLATIONS_PER_DAY_LOGGED_OUT: 1,
-  TRANSLATIONS_PER_DAY_LOGGED_IN: 2,
-} as Env);
+const dailyLimit = new DailyLimitService(db);
+
+async function useTranslations(reader: Reader, count: number) {
+  for (let used = 0; used < count; used++) {
+    expect(await dailyLimit.countTranslation(reader)).toBe(true);
+  }
+}
 
 beforeEach(async () => {
   await db.delete(translationUses);
@@ -28,11 +31,10 @@ describe('DailyLimitService', () => {
     const loggedOut = { ipAddress: '203.0.113.1' };
     const loggedIn = { userId: 'ana' };
 
-    expect(await dailyLimit.countTranslation(loggedOut)).toBe(true);
+    await useTranslations(loggedOut, TRANSLATIONS_PER_DAY_LOGGED_OUT);
     expect(await dailyLimit.countTranslation(loggedOut)).toBe(false);
 
-    expect(await dailyLimit.countTranslation(loggedIn)).toBe(true);
-    expect(await dailyLimit.countTranslation(loggedIn)).toBe(true);
+    await useTranslations(loggedIn, TRANSLATIONS_PER_DAY_LOGGED_IN);
     expect(await dailyLimit.countTranslation(loggedIn)).toBe(false);
   });
 

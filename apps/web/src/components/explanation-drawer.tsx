@@ -1,4 +1,4 @@
-import { type Ref, useId } from 'react';
+import { type ReactNode, type Ref, useId } from 'react';
 
 import { SelectedWord } from './selected-word';
 
@@ -6,6 +6,7 @@ type ExplanationDrawerProps = {
   // The page opens it with show() when a word is tapped.
   ref: Ref<HTMLDialogElement>;
   selectedWord: string | null;
+  message: ReactNode;
   onPlayFromHere: () => void;
   onClose: () => void;
 };
@@ -15,6 +16,7 @@ type ExplanationDrawerProps = {
 export function ExplanationDrawer({
   ref,
   selectedWord,
+  message,
   onPlayFromHere,
   onClose,
 }: ExplanationDrawerProps) {
@@ -45,7 +47,7 @@ export function ExplanationDrawer({
           </button>
         </div>
         {selectedWord !== null && (
-          <SelectedWord word={selectedWord} onPlayFromHere={onPlayFromHere} />
+          <SelectedWord word={selectedWord} message={message} onPlayFromHere={onPlayFromHere} />
         )}
       </div>
     </dialog>

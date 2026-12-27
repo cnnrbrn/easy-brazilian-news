@@ -21,7 +21,7 @@ function PrivacyPage() {
       title="Privacy"
       intro={
         <>
-          <p className="mb-3 text-sm/sm">Last updated 22 December 2026</p>
+          <p className="mb-3 text-sm/sm">Last updated 27 December 2026</p>
           <p>
             Easy Brazilian News has no ads. You don&apos;t need an account to read or watch, and the
             site counts visits without knowing who you are. It only sets a cookie if you sign in.
@@ -51,6 +51,19 @@ function PrivacyPage() {
             account page
           </Link>
           . That removes your email address and your sign-ins straight away.
+        </p>
+      </TextSection>
+
+      <TextSection heading="Translations">
+        <p>
+          There&apos;s a daily limit on translations. To keep to it, the site counts how many you
+          use each day, by your account if you&apos;re signed in, or by your IP address if
+          you&apos;re not. Each day&apos;s counts are deleted when the next day&apos;s translations
+          start.
+        </p>
+        <p>
+          The translations come from DeepL. It gets the words from the transcript, and nothing about
+          you.
         </p>
       </TextSection>
 
