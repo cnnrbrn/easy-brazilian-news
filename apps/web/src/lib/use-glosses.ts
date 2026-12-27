@@ -4,11 +4,16 @@ import { translateWord } from './translate-word';
 
 // The translation above one word. `text` is null until it has loaded.
 export type Gloss = {
-  status: 'loading' | 'loaded' | 'failed';
+  status: 'loading' | 'loaded' | 'failed' | 'limitReached';
   text: string | null;
   // False once the reader has clicked the word again to remove it.
   isShown: boolean;
 };
+
+// Nothing goes above the word: the panel says why, and the next click asks again.
+export function hasNoTranslation(gloss: Gloss) {
+  return gloss.status === 'failed' || gloss.status === 'limitReached';
+}
 
 // Keyed by the word's place in the whole transcript.
 export type Glosses = ReadonlyMap<number, Gloss>;
@@ -27,15 +32,15 @@ export function useGlosses(slug: string) {
 
   async function showGloss(wordIndex: number) {
     const existing = glosses.get(wordIndex);
-    if (existing && existing.status !== 'failed') {
+    if (existing && !hasNoTranslation(existing)) {
       updateGloss(wordIndex, { isShown: true });
       return;
     }
 
     updateGloss(wordIndex, { status: 'loading' });
     try {
-      const text = await translateWord({ data: { slug, transcriptPosition: wordIndex } });
-      updateGloss(wordIndex, { status: 'loaded', text });
+      const result = await translateWord({ data: { slug, transcriptPosition: wordIndex } });
+      updateGloss(wordIndex, result);
     } catch (error) {
       console.error('Translation failed', error);
       updateGloss(wordIndex, { status: 'failed' });

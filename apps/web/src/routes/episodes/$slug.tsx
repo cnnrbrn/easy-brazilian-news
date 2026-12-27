@@ -7,12 +7,13 @@ import { ExplanationDrawer } from '../../components/explanation-drawer';
 import { ExplanationPanel } from '../../components/explanation-panel';
 import { PdfDownloadLink } from '../../components/pdf-download-link';
 import { TranscriptWords } from '../../components/transcript-words';
+import { TranslationMessage } from '../../components/translation-message';
 import { fetchEpisode } from '../../lib/fetch-episode';
 import { formatDate, formatMinutes } from '../../lib/format';
 import { breadcrumbList, jsonLdTag, newsArticle, pageHead, SITE_URL } from '../../lib/seo';
 import { spokenWordIndex } from '../../lib/spoken-word';
 import { toStories } from '../../lib/stories';
-import { useGlosses } from '../../lib/use-glosses';
+import { hasNoTranslation, useGlosses } from '../../lib/use-glosses';
 import { youtubeThumbnailPath } from '../../lib/youtube-thumbnail';
 
 export const Route = createFileRoute('/episodes/$slug')({
@@ -76,9 +77,9 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
 
   function clickWord(index: number) {
     const gloss = glosses.get(index);
-    // A second click removes the gloss and leaves the panel as it is. If the gloss failed to load,
+    // A second click removes the gloss and leaves the panel as it is. If there's no translation,
     // it tries again instead.
-    if (gloss?.isShown && gloss.status !== 'failed') {
+    if (gloss?.isShown && !hasNoTranslation(gloss)) {
       hideGloss(index);
       return;
     }
@@ -97,6 +98,14 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
     closeDrawer();
     if (selectedWord) videoRef.current?.seekTo(selectedWord.start);
   }
+
+  const selectedGloss = selectedIndex === null ? undefined : glosses.get(selectedIndex);
+  const translationMessage = selectedIndex !== null && selectedGloss && (
+    <TranslationMessage
+      status={selectedGloss.status}
+      onTryAgain={() => void showGloss(selectedIndex)}
+    />
+  );
 
   return (
     <main>
@@ -169,6 +178,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
           {stories.length > 0 && (
             <ExplanationPanel
               selectedWord={selectedWord?.text ?? null}
+              message={translationMessage}
               onPlayFromHere={playFromSelectedWord}
             />
           )}
@@ -214,6 +224,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
       <ExplanationDrawer
         ref={drawerRef}
         selectedWord={selectedWord?.text ?? null}
+        message={translationMessage}
         onPlayFromHere={playFromSelectedWord}
         onClose={closeDrawer}
       />

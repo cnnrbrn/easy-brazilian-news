@@ -7,7 +7,7 @@ import { useGlosses } from './use-glosses';
 vi.mock('./translate-word', () => ({ translateWord: vi.fn() }));
 
 it('brings a removed gloss back without translating the word again', async () => {
-  vi.mocked(translateWord).mockResolvedValue('bank');
+  vi.mocked(translateWord).mockResolvedValue({ status: 'loaded', text: 'bank' });
   const { result } = renderHook(() => useGlosses('banks'));
 
   await act(() => result.current.showGloss(1));

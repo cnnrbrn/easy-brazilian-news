@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 
 import type { TranscriptWord } from '../lib/stories';
-import type { Glosses } from '../lib/use-glosses';
+import { type Glosses, hasNoTranslation } from '../lib/use-glosses';
 import { WordGloss } from './word-gloss';
 
 type TranscriptWordsProps = {
@@ -31,7 +31,7 @@ export function TranscriptWords({
           onClick={() => onClickWord(word.index)}
           className={`relative cursor-pointer ${wordClasses(word.index === spokenIndex, isGlossed)}`}
         >
-          {isGlossed && gloss.status !== 'failed' && <WordGloss text={gloss.text} />}
+          {isGlossed && !hasNoTranslation(gloss) && <WordGloss text={gloss.text} />}
           {word.text}
         </span>{' '}
       </Fragment>
