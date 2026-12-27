@@ -1,14 +1,16 @@
 import { Fragment } from 'react';
 
 import type { TranscriptWord } from '../lib/stories';
+import type { Glosses } from '../lib/use-glosses';
+import { WordGloss } from './word-gloss';
 
 type TranscriptWordsProps = {
   words: TranscriptWord[];
   // The word the video is saying now, or null before the first word.
   spokenIndex: number | null;
-  // The word the reader clicked, or null before the first click.
-  selectedIndex: number | null;
-  onSelectWord: (index: number) => void;
+  // The translations the reader has opened.
+  glosses: Glosses;
+  onClickWord: (index: number) => void;
 };
 
 // One <span> per word, so a single word can be styled and clicked. The space sits outside the
@@ -16,25 +18,31 @@ type TranscriptWordsProps = {
 export function TranscriptWords({
   words,
   spokenIndex,
-  selectedIndex,
-  onSelectWord,
+  glosses,
+  onClickWord,
 }: TranscriptWordsProps) {
-  return words.map((word) => (
-    <Fragment key={word.index}>
-      <span
-        onClick={() => onSelectWord(word.index)}
-        className={`cursor-pointer ${wordClasses(word.index === spokenIndex, word.index === selectedIndex)}`}
-      >
-        {word.text}
-      </span>{' '}
-    </Fragment>
-  ));
+  return words.map((word) => {
+    const gloss = glosses.get(word.index);
+    const isGlossed = gloss?.isShown === true;
+
+    return (
+      <Fragment key={word.index}>
+        <span
+          onClick={() => onClickWord(word.index)}
+          className={`relative cursor-pointer ${wordClasses(word.index === spokenIndex, isGlossed)}`}
+        >
+          {isGlossed && gloss.status !== 'failed' && <WordGloss text={gloss.text} />}
+          {word.text}
+        </span>{' '}
+      </Fragment>
+    );
+  });
 }
 
-function wordClasses(isSpoken: boolean, isSelected: boolean) {
-  if (isSpoken && isSelected) return `${spokenWordClasses} ${underlineBelowMarkerClasses}`;
+function wordClasses(isSpoken: boolean, isGlossed: boolean) {
+  if (isSpoken && isGlossed) return `${spokenWordClasses} ${underlineBelowMarkerClasses}`;
   if (isSpoken) return spokenWordClasses;
-  if (isSelected) return 'border-b-2 border-link';
+  if (isGlossed) return 'border-b-2 border-link';
   return '';
 }
 

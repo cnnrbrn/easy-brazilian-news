@@ -12,6 +12,7 @@ import { formatDate, formatMinutes } from '../../lib/format';
 import { breadcrumbList, jsonLdTag, newsArticle, pageHead, SITE_URL } from '../../lib/seo';
 import { spokenWordIndex } from '../../lib/spoken-word';
 import { toStories } from '../../lib/stories';
+import { useGlosses } from '../../lib/use-glosses';
 import { youtubeThumbnailPath } from '../../lib/youtube-thumbnail';
 
 export const Route = createFileRoute('/episodes/$slug')({
@@ -68,12 +69,22 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
   const [spokenIndex, setSpokenIndex] = useState<number | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const selectedWord = selectedIndex === null ? undefined : words[selectedIndex];
+  const { glosses, showGloss, hideGloss } = useGlosses(episode.slug);
   const videoRef = useRef<EpisodeVideoHandle>(null);
 
   const drawerRef = useRef<HTMLDialogElement>(null);
 
-  function selectWord(index: number) {
+  function clickWord(index: number) {
+    const gloss = glosses.get(index);
+    // A second click removes the gloss and leaves the panel as it is. If the gloss failed to load,
+    // it tries again instead.
+    if (gloss?.isShown && gloss.status !== 'failed') {
+      hideGloss(index);
+      return;
+    }
+
     setSelectedIndex(index);
+    void showGloss(index);
     // Not showModal(): that blocks the transcript, so tapping another word would do nothing.
     drawerRef.current?.show();
   }
@@ -181,8 +192,8 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                     <TranscriptWords
                       words={story.titleWords}
                       spokenIndex={spokenIndex}
-                      selectedIndex={selectedIndex}
-                      onSelectWord={selectWord}
+                      glosses={glosses}
+                      onClickWord={clickWord}
                     />
                   </h3>
                 )}
@@ -190,8 +201,8 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                   <TranscriptWords
                     words={story.bodyWords}
                     spokenIndex={spokenIndex}
-                    selectedIndex={selectedIndex}
-                    onSelectWord={selectWord}
+                    glosses={glosses}
+                    onClickWord={clickWord}
                   />
                 </p>
               </div>
