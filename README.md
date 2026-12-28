@@ -137,6 +137,7 @@ Each one records the context, the choice, its trade-offs, and when it stops bein
 - [Sign in with an emailed code, not a password](docs/adr/0012-sign-in-with-emailed-codes.md)
 - [Make transcript PDFs by printing the site's page in Chromium, in its own container](docs/adr/0013-print-pdfs-with-chromium-in-its-own-container.md)
 - [Send the main site's sign-in straight to the API](docs/adr/0014-main-site-sign-in-straight-to-the-api.md)
+- [Explain a word with an AI model and the whole script, and save each answer](docs/adr/0016-explain-words-with-the-whole-script.md)
 
 ## License
 

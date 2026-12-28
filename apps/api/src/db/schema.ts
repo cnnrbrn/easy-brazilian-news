@@ -136,17 +136,40 @@ export const wordTranslations = pgTable(
   (table) => [primaryKey({ columns: [table.sentence, table.wordPosition] })],
 );
 
-// How many translations each reader has used today, for the daily limit. Holds logged-out readers' IP
-// addresses, so rows from earlier days are deleted.
-export const translationUses = pgTable(
-  'translation_uses',
+// The model's explanations. Keyed by the episode, unlike the translations: "Isso vai mudar" can be
+// about something else in the next one. See ADR 0016.
+export const wordExplanations = pgTable(
+  'word_explanations',
   {
-    // "user:" and the user's id, or "ip:" and the IP address.
-    reader: text('reader').notNull(),
-    day: date('day').notNull(),
-    uses: integer('uses').notNull(),
+    episodeId: integer('episode_id')
+      .notNull()
+      .references(() => episodes.id, { onDelete: 'cascade' }),
+    // The word's place in the whole transcript, counted from 0.
+    transcriptPosition: integer('transcript_position').notNull(),
+    explanation: text('explanation').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [primaryKey({ columns: [table.reader, table.day] })],
+  (table) => [primaryKey({ columns: [table.episodeId, table.transcriptPosition] })],
 );
+
+// How many times each reader has used something today, for its daily limit. Holds logged-out readers'
+// IP addresses, so rows from earlier days are deleted.
+function dailyUsesTable(name: string) {
+  return pgTable(
+    name,
+    {
+      // "user:" and the user's id, or "ip:" and the IP address.
+      reader: text('reader').notNull(),
+      day: date('day').notNull(),
+      uses: integer('uses').notNull(),
+    },
+    (table) => [primaryKey({ columns: [table.reader, table.day] })],
+  );
+}
+
+export type DailyUsesTable = ReturnType<typeof dailyUsesTable>;
+
+export const translationUses = dailyUsesTable('translation_uses');
+export const explanationUses = dailyUsesTable('explanation_uses');
 
 export * from './auth-schema';
