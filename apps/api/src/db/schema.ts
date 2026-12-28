@@ -136,6 +136,22 @@ export const wordTranslations = pgTable(
   (table) => [primaryKey({ columns: [table.sentence, table.wordPosition] })],
 );
 
+// DeepSeek's explanations. Keyed by the episode, unlike the translations: "Isso vai mudar" can be
+// about something else in the next one. See ADR 0016.
+export const wordExplanations = pgTable(
+  'word_explanations',
+  {
+    episodeId: integer('episode_id')
+      .notNull()
+      .references(() => episodes.id, { onDelete: 'cascade' }),
+    // The word's place in the whole transcript, counted from 0.
+    transcriptPosition: integer('transcript_position').notNull(),
+    explanation: text('explanation').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.episodeId, table.transcriptPosition] })],
+);
+
 // How many translations each reader has used today, for the daily limit. Holds logged-out readers' IP
 // addresses, so rows from earlier days are deleted.
 export const translationUses = pgTable(
