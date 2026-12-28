@@ -152,17 +152,24 @@ export const wordExplanations = pgTable(
   (table) => [primaryKey({ columns: [table.episodeId, table.transcriptPosition] })],
 );
 
-// How many translations each reader has used today, for the daily limit. Holds logged-out readers' IP
-// addresses, so rows from earlier days are deleted.
-export const translationUses = pgTable(
-  'translation_uses',
-  {
-    // "user:" and the user's id, or "ip:" and the IP address.
-    reader: text('reader').notNull(),
-    day: date('day').notNull(),
-    uses: integer('uses').notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.reader, table.day] })],
-);
+// How many times each reader has used something today, for its daily limit. Holds logged-out readers'
+// IP addresses, so rows from earlier days are deleted.
+function dailyUsesTable(name: string) {
+  return pgTable(
+    name,
+    {
+      // "user:" and the user's id, or "ip:" and the IP address.
+      reader: text('reader').notNull(),
+      day: date('day').notNull(),
+      uses: integer('uses').notNull(),
+    },
+    (table) => [primaryKey({ columns: [table.reader, table.day] })],
+  );
+}
+
+export type DailyUsesTable = ReturnType<typeof dailyUsesTable>;
+
+export const translationUses = dailyUsesTable('translation_uses');
+export const explanationUses = dailyUsesTable('explanation_uses');
 
 export * from './auth-schema';

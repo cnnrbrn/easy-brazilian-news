@@ -92,6 +92,13 @@
       "when": 1798481061562,
       "tag": "0012_add_word_explanations",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798481848871,
+      "tag": "0013_add_explanation_uses",
+      "breakpoints": true
     }
   ]
 }
