@@ -6,6 +6,7 @@ import { ConfigModule } from './config/config.module';
 import { CopyModule } from './copy/copy.module';
 import { DrizzleModule } from './db/drizzle.module';
 import { EpisodesModule } from './episodes/episodes.module';
+import { ExplanationsModule } from './explanations/explanations.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
@@ -31,6 +32,7 @@ import { TranslationsModule } from './translations/translations.module';
     ScriptsModule,
     PdfsModule,
     TranslationsModule,
+    ExplanationsModule,
   ],
   controllers: [HealthController],
   providers: [HealthService],

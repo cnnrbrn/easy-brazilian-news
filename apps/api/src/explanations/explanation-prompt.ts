@@ -27,7 +27,7 @@ export function explanationPrompt(
     .map((word, index) => (index === wordPosition ? `[[${word}]]` : word))
     .join(' ');
 
-  // The script comes first because DeepSeek charges less for a start it has seen before.
+  // The script comes first because some providers charge less for a start they have seen before.
   return {
     instructions: INSTRUCTIONS,
     input: `Script:\n${script}\n\nSentence:\n${markedSentence}`,

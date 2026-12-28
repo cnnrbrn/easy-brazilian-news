@@ -136,7 +136,7 @@ export const wordTranslations = pgTable(
   (table) => [primaryKey({ columns: [table.sentence, table.wordPosition] })],
 );
 
-// DeepSeek's explanations. Keyed by the episode, unlike the translations: "Isso vai mudar" can be
+// The model's explanations. Keyed by the episode, unlike the translations: "Isso vai mudar" can be
 // about something else in the next one. See ADR 0016.
 export const wordExplanations = pgTable(
   'word_explanations',

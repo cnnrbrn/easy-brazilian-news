@@ -11,5 +11,7 @@ import { TranslationsService } from './translations.service';
   imports: [AuthModule],
   controllers: [TranslationsController],
   providers: [TranslationsService, DailyLimitService, DeepLClient],
+  // Explanations have a daily limit too.
+  exports: [DailyLimitService],
 })
 export class TranslationsModule {}

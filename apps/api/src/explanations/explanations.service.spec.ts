@@ -7,7 +7,7 @@ import { ExplanationsService, type WordToExplain } from './explanations.service'
 
 const { db, pool } = createTestDb();
 const generate = vi.fn<() => Promise<string>>();
-const explanations = new ExplanationsService(db, { deepseek: { generate } });
+const explanations = new ExplanationsService(db, { generate });
 
 const script = 'Isso vai mudar. Mas isso é bom.';
 let firstIsso: WordToExplain;
@@ -40,7 +40,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-it('asks DeepSeek once for each place in the transcript', async () => {
+it('asks the model once for each place in the transcript', async () => {
   generate.mockResolvedValueOnce('The rule.').mockResolvedValueOnce('The change.');
 
   expect(await explanations.findOrExplain(firstIsso)).toBe('The rule.');
