@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import type { TranscriptWord } from '../lib/stories';
 import { type Glosses, hasNoTranslation } from '../lib/use-glosses';
@@ -10,6 +10,10 @@ type TranscriptWordsProps = {
   spokenIndex: number | null;
   // The translations the reader has opened.
   glosses: Glosses;
+  // The word the reader clicked last, or null before the first click.
+  selectedIndex: number | null;
+  // Why the selected word has no translation. Only above that word, or messages would overlap.
+  translationMessage: ReactNode;
   onClickWord: (index: number) => void;
 };
 
@@ -19,19 +23,25 @@ export function TranscriptWords({
   words,
   spokenIndex,
   glosses,
+  selectedIndex,
+  translationMessage,
   onClickWord,
 }: TranscriptWordsProps) {
   return words.map((word) => {
     const gloss = glosses.get(word.index);
-    const isGlossed = gloss?.isShown === true;
+    const isSelected = word.index === selectedIndex;
+    const isTranslated = gloss?.isShown === true && !hasNoTranslation(gloss);
+    // A word without a translation is underlined only while its message shows.
+    const isUnderlined = isTranslated || (isSelected && gloss?.isShown === true);
 
     return (
       <Fragment key={word.index}>
         <span
           onClick={() => onClickWord(word.index)}
-          className={`relative cursor-pointer ${wordClasses(word.index === spokenIndex, isGlossed)}`}
+          className={`relative cursor-pointer ${wordClasses(word.index === spokenIndex, isUnderlined)}`}
         >
-          {isGlossed && !hasNoTranslation(gloss) && <WordGloss text={gloss.text} />}
+          {isTranslated && <WordGloss text={gloss.text} />}
+          {isSelected && translationMessage}
           {word.text}
         </span>{' '}
       </Fragment>
@@ -39,10 +49,10 @@ export function TranscriptWords({
   });
 }
 
-function wordClasses(isSpoken: boolean, isGlossed: boolean) {
-  if (isSpoken && isGlossed) return `${spokenWordClasses} ${underlineBelowMarkerClasses}`;
+function wordClasses(isSpoken: boolean, isUnderlined: boolean) {
+  if (isSpoken && isUnderlined) return `${spokenWordClasses} ${underlineBelowMarkerClasses}`;
   if (isSpoken) return spokenWordClasses;
-  if (isGlossed) return 'border-b-2 border-link';
+  if (isUnderlined) return 'border-b-2 border-link';
   return '';
 }
 
