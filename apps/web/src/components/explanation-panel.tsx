@@ -5,7 +5,6 @@ import { SelectedWord } from './selected-word';
 type ExplanationPanelProps = {
   // The word the reader clicked, or null before the first click.
   selectedWord: string | null;
-  message: ReactNode;
   explanation: ReactNode;
   onPlayFromHere: () => void;
 };
@@ -14,7 +13,6 @@ type ExplanationPanelProps = {
 // aria-live reads the new word and its explanation out to screen readers.
 export function ExplanationPanel({
   selectedWord,
-  message,
   explanation,
   onPlayFromHere,
 }: ExplanationPanelProps) {
@@ -37,7 +35,6 @@ export function ExplanationPanel({
       ) : (
         <SelectedWord
           word={selectedWord}
-          message={message}
           explanation={explanation}
           onPlayFromHere={onPlayFromHere}
         />

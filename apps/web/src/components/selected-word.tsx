@@ -4,20 +4,17 @@ import { withoutPunctuation } from '../lib/without-punctuation';
 
 type SelectedWordProps = {
   word: string;
-  // Why the word has no translation, if it hasn't.
-  message: ReactNode;
   explanation: ReactNode;
   onPlayFromHere: () => void;
 };
 
 // Shown in the side panel on desktop and in the bottom drawer on phone and tablet.
-export function SelectedWord({ word, message, explanation, onPlayFromHere }: SelectedWordProps) {
+export function SelectedWord({ word, explanation, onPlayFromHere }: SelectedWordProps) {
   return (
     <>
       <p className="font-heading text-xl/xl font-semibold" lang="pt-BR">
         {withoutPunctuation(word)}
       </p>
-      {message}
       <button
         type="button"
         onClick={onPlayFromHere}

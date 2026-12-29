@@ -6,11 +6,12 @@ import { translateWord } from './translate-word';
 export type Gloss = {
   status: 'loading' | 'loaded' | 'failed' | 'limitReached';
   text: string | null;
-  // False once the reader has clicked the word again to remove it.
+  // False once the reader has clicked to remove it. If there's no translation, this is whether the
+  // message saying why is shown.
   isShown: boolean;
 };
 
-// Nothing goes above the word: the panel says why, and the next click asks again.
+// A message above the word says why, and the next click on the word asks again.
 export function hasNoTranslation(gloss: Gloss) {
   return gloss.status === 'failed' || gloss.status === 'limitReached';
 }
@@ -37,7 +38,7 @@ export function useGlosses(slug: string) {
       return;
     }
 
-    updateGloss(wordIndex, { status: 'loading' });
+    updateGloss(wordIndex, { status: 'loading', isShown: true });
     try {
       const result = await translateWord({ data: { slug, transcriptPosition: wordIndex } });
       updateGloss(wordIndex, result);

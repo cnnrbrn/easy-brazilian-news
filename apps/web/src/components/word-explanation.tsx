@@ -1,11 +1,14 @@
 import type { Explanation } from '../lib/use-explanations';
+import { ExplanationMessage } from './explanation-message';
 
 type WordExplanationProps = {
   explanation: Explanation;
+  onTryAgain: () => void;
+  onLogIn: () => void;
 };
 
 // Under "Play from here": what the word means, then its sentence in English.
-export function WordExplanation({ explanation }: WordExplanationProps) {
+export function WordExplanation({ explanation, onTryAgain, onLogIn }: WordExplanationProps) {
   if (explanation.status === 'loading') {
     return (
       <>
@@ -17,7 +20,14 @@ export function WordExplanation({ explanation }: WordExplanationProps) {
     );
   }
 
-  if (explanation.status !== 'loaded') return null;
+  if (explanation.status !== 'loaded') {
+    return (
+      <>
+        <hr className="border-line" />
+        <ExplanationMessage status={explanation.status} onTryAgain={onTryAgain} onLogIn={onLogIn} />
+      </>
+    );
+  }
 
   const [meaning = '', ...sentenceInEnglish] = explanation.text.split('\n\n');
   // The API puts Portuguese between ** and **, so every second part is Portuguese.

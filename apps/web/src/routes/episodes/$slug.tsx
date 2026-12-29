@@ -1,10 +1,11 @@
 import { type PublicEpisodeDetail, youtubeId } from '@ebn/contracts';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 
 import { EpisodeVideo, type EpisodeVideoHandle } from '../../components/episode-video';
 import { ExplanationDrawer } from '../../components/explanation-drawer';
 import { ExplanationPanel } from '../../components/explanation-panel';
+import { SignInDialog } from '../../components/login/sign-in-dialog';
 import { PdfDownloadLink } from '../../components/pdf-download-link';
 import { TranscriptWords } from '../../components/transcript-words';
 import { TranslationMessage } from '../../components/translation-message';
@@ -77,12 +78,14 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
   const videoRef = useRef<EpisodeVideoHandle>(null);
 
   const drawerRef = useRef<HTMLDialogElement>(null);
+  const signInDialogRef = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
 
   function clickWord(index: number) {
     const gloss = glosses.get(index);
-    // A second click removes the gloss and leaves the panel as it is. If there's no translation,
-    // it tries again instead.
-    if (gloss?.isShown && !hasNoTranslation(gloss)) {
+    // A second click removes the translation, or the message, and leaves the panel as it is.
+    // Only the selected word shows a message.
+    if (gloss?.isShown && (!hasNoTranslation(gloss) || index === selectedIndex)) {
       hideGloss(index);
       return;
     }
@@ -105,15 +108,35 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
   }
 
   const selectedGloss = selectedIndex === null ? undefined : glosses.get(selectedIndex);
-  const translationMessage = selectedIndex !== null && selectedGloss && (
-    <TranslationMessage
-      status={selectedGloss.status}
-      onTryAgain={() => void showGloss(selectedIndex)}
-    />
-  );
   const selectedExplanation = selectedIndex === null ? undefined : explanations.get(selectedIndex);
-  const wordExplanation = selectedExplanation && (
-    <WordExplanation explanation={selectedExplanation} />
+
+  async function loadWordAfterSignIn() {
+    signInDialogRef.current?.close();
+    // Runs the root's beforeLoad again, so the header and the messages see the new session.
+    await router.invalidate();
+    if (selectedIndex === null) return;
+
+    void loadExplanation(selectedIndex);
+    if (selectedGloss && hasNoTranslation(selectedGloss)) void showGloss(selectedIndex);
+  }
+
+  const glossStatus = selectedGloss?.status;
+  const translationMessage = selectedIndex !== null &&
+    selectedGloss?.isShown &&
+    (glossStatus === 'failed' || glossStatus === 'limitReached') && (
+      <TranslationMessage
+        status={glossStatus}
+        onTryAgain={() => void showGloss(selectedIndex)}
+        onLogIn={() => signInDialogRef.current?.showModal()}
+        onHide={() => hideGloss(selectedIndex)}
+      />
+    );
+  const wordExplanation = selectedIndex !== null && selectedExplanation && (
+    <WordExplanation
+      explanation={selectedExplanation}
+      onTryAgain={() => void loadExplanation(selectedIndex)}
+      onLogIn={() => signInDialogRef.current?.showModal()}
+    />
   );
 
   return (
@@ -187,7 +210,6 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
           {stories.length > 0 && (
             <ExplanationPanel
               selectedWord={selectedWord?.text ?? null}
-              message={translationMessage}
               explanation={wordExplanation}
               onPlayFromHere={playFromSelectedWord}
             />
@@ -213,6 +235,8 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                       words={story.titleWords}
                       spokenIndex={spokenIndex}
                       glosses={glosses}
+                      selectedIndex={selectedIndex}
+                      translationMessage={translationMessage}
                       onClickWord={clickWord}
                     />
                   </h3>
@@ -222,6 +246,8 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                     words={story.bodyWords}
                     spokenIndex={spokenIndex}
                     glosses={glosses}
+                    selectedIndex={selectedIndex}
+                    translationMessage={translationMessage}
                     onClickWord={clickWord}
                   />
                 </p>
@@ -234,10 +260,16 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
       <ExplanationDrawer
         ref={drawerRef}
         selectedWord={selectedWord?.text ?? null}
-        message={translationMessage}
         explanation={wordExplanation}
         onPlayFromHere={playFromSelectedWord}
         onClose={closeDrawer}
+      />
+
+      <SignInDialog
+        ref={signInDialogRef}
+        heading="Log in for more"
+        onSignedIn={loadWordAfterSignIn}
+        onClose={() => signInDialogRef.current?.close()}
       />
     </main>
   );

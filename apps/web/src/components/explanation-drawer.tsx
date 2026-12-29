@@ -6,7 +6,6 @@ type ExplanationDrawerProps = {
   // The page opens it with show() when a word is tapped.
   ref: Ref<HTMLDialogElement>;
   selectedWord: string | null;
-  message: ReactNode;
   explanation: ReactNode;
   onPlayFromHere: () => void;
   onClose: () => void;
@@ -18,7 +17,6 @@ type ExplanationDrawerProps = {
 export function ExplanationDrawer({
   ref,
   selectedWord,
-  message,
   explanation,
   onPlayFromHere,
   onClose,
@@ -52,7 +50,6 @@ export function ExplanationDrawer({
         {selectedWord !== null && (
           <SelectedWord
             word={selectedWord}
-            message={message}
             explanation={explanation}
             onPlayFromHere={onPlayFromHere}
           />
