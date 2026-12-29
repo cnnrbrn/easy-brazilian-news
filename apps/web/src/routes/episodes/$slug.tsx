@@ -8,11 +8,13 @@ import { ExplanationPanel } from '../../components/explanation-panel';
 import { PdfDownloadLink } from '../../components/pdf-download-link';
 import { TranscriptWords } from '../../components/transcript-words';
 import { TranslationMessage } from '../../components/translation-message';
+import { WordExplanation } from '../../components/word-explanation';
 import { fetchEpisode } from '../../lib/fetch-episode';
 import { formatDate, formatMinutes } from '../../lib/format';
 import { breadcrumbList, jsonLdTag, newsArticle, pageHead, SITE_URL } from '../../lib/seo';
 import { spokenWordIndex } from '../../lib/spoken-word';
 import { toStories } from '../../lib/stories';
+import { useExplanations } from '../../lib/use-explanations';
 import { hasNoTranslation, useGlosses } from '../../lib/use-glosses';
 import { youtubeThumbnailPath } from '../../lib/youtube-thumbnail';
 
@@ -71,6 +73,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const selectedWord = selectedIndex === null ? undefined : words[selectedIndex];
   const { glosses, showGloss, hideGloss } = useGlosses(episode.slug);
+  const { explanations, loadExplanation } = useExplanations(episode.slug);
   const videoRef = useRef<EpisodeVideoHandle>(null);
 
   const drawerRef = useRef<HTMLDialogElement>(null);
@@ -85,7 +88,9 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
     }
 
     setSelectedIndex(index);
+    // Neither is awaited, so they load at the same time and one can fail without the other.
     void showGloss(index);
+    void loadExplanation(index);
     // Not showModal(): that blocks the transcript, so tapping another word would do nothing.
     drawerRef.current?.show();
   }
@@ -105,6 +110,10 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
       status={selectedGloss.status}
       onTryAgain={() => void showGloss(selectedIndex)}
     />
+  );
+  const selectedExplanation = selectedIndex === null ? undefined : explanations.get(selectedIndex);
+  const wordExplanation = selectedExplanation && (
+    <WordExplanation explanation={selectedExplanation} />
   );
 
   return (
@@ -179,6 +188,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
             <ExplanationPanel
               selectedWord={selectedWord?.text ?? null}
               message={translationMessage}
+              explanation={wordExplanation}
               onPlayFromHere={playFromSelectedWord}
             />
           )}
@@ -225,6 +235,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
         ref={drawerRef}
         selectedWord={selectedWord?.text ?? null}
         message={translationMessage}
+        explanation={wordExplanation}
         onPlayFromHere={playFromSelectedWord}
         onClose={closeDrawer}
       />

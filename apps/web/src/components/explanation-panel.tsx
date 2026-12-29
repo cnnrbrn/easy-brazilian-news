@@ -6,12 +6,18 @@ type ExplanationPanelProps = {
   // The word the reader clicked, or null before the first click.
   selectedWord: string | null;
   message: ReactNode;
+  explanation: ReactNode;
   onPlayFromHere: () => void;
 };
 
 // Desktop only. It sticks while the transcript scrolls, so a clicked word always shows here.
-// aria-live reads the new word out to screen readers.
-export function ExplanationPanel({ selectedWord, message, onPlayFromHere }: ExplanationPanelProps) {
+// aria-live reads the new word and its explanation out to screen readers.
+export function ExplanationPanel({
+  selectedWord,
+  message,
+  explanation,
+  onPlayFromHere,
+}: ExplanationPanelProps) {
   const isEmpty = selectedWord === null;
 
   return (
@@ -26,10 +32,15 @@ export function ExplanationPanel({ selectedWord, message, onPlayFromHere }: Expl
       </h2>
       {isEmpty ? (
         <p className="text-[15px]/[22px] text-muted">
-          Click a word in the transcript, then play the video from there.
+          Click a word in the transcript to see what it means here.
         </p>
       ) : (
-        <SelectedWord word={selectedWord} message={message} onPlayFromHere={onPlayFromHere} />
+        <SelectedWord
+          word={selectedWord}
+          message={message}
+          explanation={explanation}
+          onPlayFromHere={onPlayFromHere}
+        />
       )}
     </aside>
   );

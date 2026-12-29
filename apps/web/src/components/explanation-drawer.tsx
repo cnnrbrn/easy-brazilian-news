@@ -7,16 +7,19 @@ type ExplanationDrawerProps = {
   ref: Ref<HTMLDialogElement>;
   selectedWord: string | null;
   message: ReactNode;
+  explanation: ReactNode;
   onPlayFromHere: () => void;
   onClose: () => void;
 };
 
 // Phone and tablet only; desktop has ExplanationPanel.
 // closedby="closerequest": Escape, or Back on Android, closes it. A tap on the page doesn't.
+// The maximum height keeps Close on the screen when a phone is held sideways.
 export function ExplanationDrawer({
   ref,
   selectedWord,
   message,
+  explanation,
   onPlayFromHere,
   onClose,
 }: ExplanationDrawerProps) {
@@ -27,7 +30,7 @@ export function ExplanationDrawer({
       ref={ref}
       aria-labelledby={headingId}
       closedby="closerequest"
-      className="fixed top-auto bottom-0 z-10 w-full max-w-none rounded-t-[16px] border-t border-line bg-bg text-text shadow-[0_-8px_24px_#10214A1F] lg:hidden dark:bg-surface"
+      className="fixed top-auto bottom-0 z-10 max-h-[80dvh] w-full max-w-none overflow-y-auto rounded-t-[16px] border-t border-line bg-bg text-text shadow-[0_-8px_24px_#10214A1F] lg:hidden dark:bg-surface"
     >
       <div aria-live="polite" className="flex flex-col gap-3 px-5 pt-sm pb-xl md:px-10">
         <div aria-hidden="true" className="mx-auto h-1 w-9 rounded-[2px] bg-line" />
@@ -47,7 +50,12 @@ export function ExplanationDrawer({
           </button>
         </div>
         {selectedWord !== null && (
-          <SelectedWord word={selectedWord} message={message} onPlayFromHere={onPlayFromHere} />
+          <SelectedWord
+            word={selectedWord}
+            message={message}
+            explanation={explanation}
+            onPlayFromHere={onPlayFromHere}
+          />
         )}
       </div>
     </dialog>
