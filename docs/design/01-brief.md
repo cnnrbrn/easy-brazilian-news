@@ -47,7 +47,7 @@ MVP:
 - The home page with the latest episode, and the episode list.
 - The episode page with the video and a transcript that highlights along with it.
 - Click a word or select a phrase for its translation (gloss) above it and its context translation in the side panel, a bottom sheet on phone and tablet. "Play from here" in the panel jumps the video to that point.
-- Daily limits: glosses 20 logged out, 100 logged in; context translations 5 logged out, 30 logged in. A per-minute rate limit on both, to stop bots.
+- Daily limits: glosses 10 logged out, 100 logged in; context translations 3 logged out, 30 logged in. (Changed 2026-12-27: 20 and 5 logged out were the first plan.) A per-minute rate limit on both, to stop bots: not built yet.
 - Free accounts: Google or an emailed code, no passwords.
 - The PDFs.
 - An email when a new episode is out, for learners who opt in.

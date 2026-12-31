@@ -58,8 +58,9 @@ The target is WCAG 2.2 AA (`01-brief.md`). This lists what the design already do
   desktop the explanation panel is announced when it changes; on a phone it's a dialog that
   takes focus.
 - The moving spoken-word highlight isn't announced. It changes several times a second.
-- Limit messages and toasts use `role="status"`; errors use `role="alert"` and are linked to
-  their field.
+- The message above a word, for a failed translation or the limit, uses `role="alert"`. The
+  explanation's messages are read out by the panel or drawer they're in (`aria-live="polite"`).
+- Toasts use `role="status"`; form errors use `role="alert"` and are linked to their field.
 
 ## Touch and pointer
 

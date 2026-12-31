@@ -7,7 +7,8 @@ Short news stories from Brazil in slow, clear Portuguese, for English speakers l
 Each episode is made by a pipeline from a written script. An AI voice reads it aloud and returns the
 timing of every word. A renderer turns that into a video that marks each word as it's spoken, and
 the episode is published to YouTube and to the site, with an English summary and the full
-transcript. AI also drafts the summary and the YouTube thumbnail, which the admin approves.
+transcript. AI can also draft the script, the summary and the YouTube thumbnail, which the admin
+approves.
 
 Live at [easybraziliannews.com](https://easybraziliannews.com).
 
@@ -17,8 +18,8 @@ Live at [easybraziliannews.com](https://easybraziliannews.com).
 
 ```mermaid
 flowchart LR
-  A[Admin writes the script] --> B[ElevenLabs: audio and word timings]
-  B --> C[Admin: line breaks]
+  A[Script: written by the admin or drafted by AI] --> B[ElevenLabs: audio and word timings]
+  B --> C[Line breaks: automatic, admin can move them]
   C --> D[Renderer: video with the spoken word marked]
   A --> E[OpenAI: thumbnail]
   D --> F[YouTube]
@@ -26,11 +27,14 @@ flowchart LR
   F --> G[Public site: video and transcript]
 ```
 
-1. Write the script in the admin app, with a `# ` line for each story's title.
+1. Write the script in the admin app, with a `# ` line for each story's title. Or have AI draft it
+   from the week's news, with its quotes and numbers checked in code
+   ([ADR 0010](docs/adr/0010-scripts-from-rss-feeds-with-checks-in-code.md)).
 2. Generate the audio with ElevenLabs, which also gives the timing of every word, and play it back.
-3. Mark where each on-screen line ends.
-4. Draft the summary and meta description with Claude, OpenAI or DeepSeek, and the YouTube thumbnail
-   with OpenAI. Nothing is saved until the admin picks or edits it.
+3. Check the line breaks, which are made automatically with the audio, and move any that are wrong.
+4. Draft the summary, meta description, and YouTube title and description with Claude, OpenAI or
+   DeepSeek, and the YouTube thumbnail with OpenAI. Nothing is saved until the admin picks or edits
+   it.
 5. Render the video: the renderer reads the audio and word timings from the API, draws every frame
    with the spoken word marked, and ffmpeg encodes it to an MP4 at YouTube's loudness.
 6. Upload the video and thumbnail to YouTube, paste the link into the admin, and publish.
@@ -41,13 +45,16 @@ flowchart LR
 - Each episode's video, with the spoken word marked on screen, and the English summary and
   Portuguese transcript below it.
 - A transcript that follows the video, with the spoken word highlighted as it plays.
-- No cookies, and nothing loaded from YouTube until Play is pressed.
+- Click any word in the transcript to see its translation above it and an AI explanation of what it
+  means there, or to play the video from that word.
+- Free accounts, with an emailed code instead of a password. They unlock the PDFs and raise the
+  daily limits from 10 translations and 3 explanations to 100 and 30.
+- PDF transcripts, in light or dark to match the site's theme.
+- No cookies unless you sign in, and nothing loaded from YouTube until Play is pressed.
 
 ## What's next
 
-- Downloadable PDF transcripts, in light or dark to match the site's theme.
-- Free learner accounts, which unlock the PDFs.
-- Click any word in the transcript to translate it or play the video from there.
+- Translate a phrase, not only a single word.
 - An email when a new episode is out.
 
 ## How to run it
@@ -137,6 +144,7 @@ Each one records the context, the choice, its trade-offs, and when it stops bein
 - [Sign in with an emailed code, not a password](docs/adr/0012-sign-in-with-emailed-codes.md)
 - [Make transcript PDFs by printing the site's page in Chromium, in its own container](docs/adr/0013-print-pdfs-with-chromium-in-its-own-container.md)
 - [Send the main site's sign-in straight to the API](docs/adr/0014-main-site-sign-in-straight-to-the-api.md)
+- [Limit sign-in codes per email, not only per IP](docs/adr/0015-limit-sign-in-codes-per-email.md)
 - [Explain a word with an AI model and the whole script, and save each answer](docs/adr/0016-explain-words-with-the-whole-script.md)
 
 ## License
