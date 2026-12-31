@@ -40,3 +40,6 @@ learner's session to the admin site.
 
 When the main site's browser code calls more of the API, such as glosses and explanations. Then
 send all of `/api` to the API instead of adding a rule per feature.
+
+**2026-12-29:** glosses and explanations are built and didn't need this. The browser calls server
+functions in the web app, which pass the reader's cookie and IP address on to the API.

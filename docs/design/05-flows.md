@@ -29,19 +29,21 @@ block.
 1. The learner clicks a link in a YouTube description or a Google result and lands on the
    episode page.
 2. They press play. The spoken word is highlighted in the video and in the transcript.
-   - On a phone, the video stays pinned at the top and the transcript scrolls under it.
+   - On a phone, the video scrolls away with the page. After testing, the design pins a slim
+     player bar at the top instead of the video (`06-testing.md`); it's not built yet.
 3. They click a story in the summary to jump to its heading in the transcript.
 4. They click a word or select a phrase:
    - its gloss shows right above it
-   - its context translation opens in the side panel on desktop, or a bottom sheet on phone and
-     tablet
+   - its explanation, what it means in that sentence, opens in the side panel on desktop, or a
+     bottom sheet on phone and tablet
 5. "Play from here" in the panel jumps the video to that point.
 
 Branches:
 
-- **The daily limit is reached:** see flow 4.
-- **A translation fails:** the message says which one failed, the gloss or the context
-  translation. The other still shows.
+- **A daily limit is reached:** see flow 4.
+- **The gloss or the explanation fails:** a message with "Try again" shows where it would have
+  been: "Translation didn't load." above the word, or "The explanation didn't load." in the panel.
+  The other still shows.
 
 ## 2. From the home page to an episode
 
@@ -69,13 +71,20 @@ Branches:
 5. **New account only:** "Want an email when a new episode is out?" Yes / No thanks.
 6. The PDF downloads, and they stay on the episode page.
 
-## 4. The daily translation limit is reached
+## 4. A daily limit is reached
 
-1. The learner clicks a word or selects a phrase after using today's limit.
-   - **Logged out:** "You've used today's free translations. Log in for more. It's free." with
-     a Log in button. Logging in follows flow 3, steps 3-5, then returns to the episode with
-     the higher limit.
-   - **Logged in:** "You've used today's translations. More tomorrow."
+Glosses and explanations have separate limits: 10 and 3 a day logged out, 100 and 30 logged in.
+Each message shows where its answer would have been.
+
+1. The learner clicks a word or selects a phrase after using one of today's limits.
+   - **Glosses, logged out:** a small bubble above the word, "Translation limit reached. Log in".
+   - **Glosses, logged in:** the same bubble, "Translation limit reached. More tomorrow." A click
+     anywhere hides either one.
+   - **Explanations, logged out:** in the panel, "You've used today's 3 free explanations. Log in
+     for 30 a day. It's free." with a Log in button.
+   - **Explanations, logged in:** in the panel, "You've used today's explanations. More tomorrow."
+2. Log in opens the login over the page (flow 3, steps 3-5). Then the word they clicked loads by
+   itself, with the higher limit.
 
 ## 5. Get an email when a new episode is out
 
@@ -96,8 +105,8 @@ Pages render on the server, so the first load shows real content. Only what is f
 click waits:
 
 - **Gloss:** a skeleton bar above the word.
-- **Context translation:** skeleton lines in the panel or bottom sheet. The selected text and
-  "Play from here" show at once.
+- **Explanation:** skeleton lines in the panel or bottom sheet. The selected text and "Play from
+  here" show at once.
 - **Buttons that wait on the server:** disabled, saying what they are doing, such as "Sending
   code…" or "Preparing PDF…".
 - **Moving between pages:** links preload on hover or touch, so a skeleton shows only if it
