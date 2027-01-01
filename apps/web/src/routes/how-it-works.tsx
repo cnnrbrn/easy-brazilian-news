@@ -39,6 +39,7 @@ function HowItWorksPage() {
           <li>A video that highlights each word as it&apos;s spoken</li>
           <li>A summary in English, so you know what&apos;s coming</li>
           <li>The full transcript, to check anything you missed</li>
+          <li>A translation and a short explanation of any word you click or tap</li>
         </ul>
       </TextSection>
 

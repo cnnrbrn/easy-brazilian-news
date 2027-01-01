@@ -218,10 +218,16 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
 
         {stories.length > 0 && (
           <section className="flex flex-col gap-10 lg:col-start-1">
-            <div className="flex flex-col gap-md md:flex-row md:items-center md:justify-between">
-              <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
-              <PdfDownloadLink slug={episode.slug} theme="light" />
-              <PdfDownloadLink slug={episode.slug} theme="dark" />
+            <div className="flex flex-col gap-md">
+              <div className="flex flex-col gap-md md:flex-row md:items-center md:justify-between">
+                <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
+                <PdfDownloadLink slug={episode.slug} theme="light" />
+                <PdfDownloadLink slug={episode.slug} theme="dark" />
+              </div>
+              {/* Desktop has this hint in ExplanationPanel. */}
+              <p className="text-[18px]/[26px] font-semibold lg:hidden">
+                Tap a word to see what it means here.
+              </p>
             </div>
             {stories.map((story, index) => (
               <div key={index} className="flex flex-col gap-3">
