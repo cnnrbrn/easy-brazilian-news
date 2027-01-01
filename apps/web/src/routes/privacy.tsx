@@ -21,7 +21,7 @@ function PrivacyPage() {
       title="Privacy"
       intro={
         <>
-          <p className="mb-3 text-sm/sm">Last updated 27 December 2026</p>
+          <p className="mb-3 text-sm/sm">Last updated 1 January 2027</p>
           <p>
             Easy Brazilian News has no ads. You don&apos;t need an account to read or watch, and the
             site counts visits without knowing who you are. It only sets a cookie if you sign in.
@@ -95,6 +95,18 @@ function PrivacyPage() {
             Google&apos;s privacy policy
           </a>{' '}
           applies.
+        </p>
+      </TextSection>
+
+      <TextSection heading="Error reports">
+        <p>
+          If something breaks on the server, the site sends a report to Sentry, so it can be fixed.
+          The report says what went wrong and which address on the site was asked for. It leaves out
+          your IP address, your email address and your cookies. Sentry keeps it under{' '}
+          <a href="https://sentry.io/privacy/" className={textLinkClassName}>
+            Sentry&apos;s privacy policy
+          </a>
+          .
         </p>
       </TextSection>
 

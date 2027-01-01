@@ -1,4 +1,5 @@
 import { BadGatewayException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { and, eq } from 'drizzle-orm';
 
 import type { TextGenerator } from '../copy/text-generator';
@@ -54,9 +55,10 @@ export class ExplanationsService {
       );
     if (saved) return saved.explanation;
 
-    // Logged here: Nest doesn't log the 502 or its cause.
+    // Reported here: Nest doesn't log the 502 or its cause, and Sentry ignores it.
     const explanation = await this.askModel(wordToExplain).catch((error) => {
       this.logger.error('The model failed to explain a word', error);
+      Sentry.captureException(error);
       throw new BadGatewayException('The word could not be explained');
     });
 

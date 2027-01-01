@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { SentryModule } from '@sentry/nestjs/setup';
 
 import { AdminCheckModule } from './auth/admin-check.module';
 import { AuthModule } from './auth/auth.module';
@@ -19,6 +20,7 @@ import { TranslationsModule } from './translations/translations.module';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     ConfigModule,
     DrizzleModule,
     AuthModule,

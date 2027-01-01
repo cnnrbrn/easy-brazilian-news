@@ -6,6 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { DraftedScript, DraftScriptInput, ScriptStory } from '@ebn/contracts';
+import * as Sentry from '@sentry/nestjs';
 import { desc, eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -224,11 +225,12 @@ export class ScriptDraftService {
     return rows.map((row) => row.script);
   }
 
-  // The full error goes to the log, with what the run cost so far. The admin sees the model's
-  // reason when there's one to act on.
+  // The full error goes to the log, with what the run cost so far, and to Sentry. The admin sees
+  // the model's reason when there's one to act on.
   private reasonFor(step: string, cost: RunCost, error: unknown): string | null {
     const message = error instanceof Error ? error.message : String(error);
     this.logger.error(`${step} failed after $${cost.summary().dollars.toFixed(4)}: ${message}`);
+    Sentry.captureException(error);
     return error instanceof ModelError ? error.message : null;
   }
 
