@@ -42,7 +42,7 @@ export function AboveWord({ children, isBubble = false }: AboveWordProps) {
       <span
         ref={contentRef}
         style={{ translate: `calc(-50% + ${shift}px)` }}
-        className={`absolute bottom-full left-1/2 font-body text-base/sm font-semibold whitespace-nowrap select-none max-md:text-sm/sm ${isBubble ? 'z-1' : ''}`}
+        className={`absolute bottom-full left-1/2 font-body text-base/sm font-semibold whitespace-nowrap select-none ${isBubble ? 'z-1 max-md:text-sm/sm' : ''}`}
       >
         {children}
         {/* The arrow: a square turned 45 degrees, over the bubble's bottom edge. It stays above the

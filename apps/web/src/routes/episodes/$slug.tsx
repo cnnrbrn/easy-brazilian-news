@@ -189,13 +189,13 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
               </h2>
               {episode.summary && (
                 <div
-                  className="text-base/base [&_a]:text-link [&_a]:underline [&>*+*]:mt-3 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-lg"
+                  className="text-base/base max-lg:text-lg/xl [&_a]:text-link [&_a]:underline [&>*+*]:mt-3 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-lg"
                   // Safe as HTML: the API cleans it before saving.
                   dangerouslySetInnerHTML={{ __html: episode.summary }}
                 />
               )}
               {episode.storyTitles.length > 0 && (
-                <ol className="flex flex-col gap-sm pt-xs">
+                <ol className="flex flex-col gap-sm pt-xs max-lg:text-lg/xl">
                   {episode.storyTitles.map((storyTitle, index) => (
                     <li key={storyTitle}>
                       <a href={`#story-${index + 1}`} className="font-medium text-link underline">
@@ -218,16 +218,18 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
 
         {stories.length > 0 && (
           <section className="flex flex-col gap-10 lg:col-start-1">
-            <div className="flex flex-col gap-md">
-              <div className="flex flex-col gap-md md:flex-row md:items-center md:justify-between">
-                <h2 className="font-heading text-2xl/2xl font-semibold">Transcript</h2>
+            <div className="flex flex-col gap-3">
+              {/* Wraps on phones narrower than 360px, where the button doesn't fit beside the heading. */}
+              <div className="flex flex-wrap items-start justify-between gap-x-xs gap-y-3 md:items-center">
+                {/* On phones, as tall as the button, so a message under the button doesn't move it. */}
+                <h2 className="font-heading text-2xl/2xl font-semibold max-md:leading-[44px]">
+                  Transcript
+                </h2>
                 <PdfDownloadLink slug={episode.slug} theme="light" />
                 <PdfDownloadLink slug={episode.slug} theme="dark" />
               </div>
               {/* Desktop has this hint in ExplanationPanel. */}
-              <p className="text-[18px]/[26px] font-semibold lg:hidden">
-                Tap a word to see what it means here.
-              </p>
+              <p className="text-[18px]/[26px] lg:hidden">Tap a word to see what it means here.</p>
             </div>
             {stories.map((story, index) => (
               <div key={index} className="flex flex-col gap-3">
@@ -247,7 +249,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                     />
                   </h3>
                 )}
-                <p className="text-lg/transcript max-md:text-base/[30px]" lang="pt-BR">
+                <p className="text-lg/transcript" lang="pt-BR">
                   <TranscriptWords
                     words={story.bodyWords}
                     spokenIndex={spokenIndex}

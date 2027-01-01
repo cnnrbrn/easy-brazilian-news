@@ -36,7 +36,7 @@ export function WordExplanation({ explanation, onTryAgain, onLogIn }: WordExplan
   return (
     <>
       <hr className="border-line" />
-      <p className="text-[15px]/[22px]">
+      <p className="text-[15px]/[22px] max-lg:text-lg/xl">
         {meaningParts.map((part, index) => {
           const isPortuguese = index % 2 === 1;
           if (!isPortuguese) return part;
@@ -47,7 +47,9 @@ export function WordExplanation({ explanation, onTryAgain, onLogIn }: WordExplan
           );
         })}
       </p>
-      <p className="text-[15px]/[22px] text-muted">{sentenceInEnglish.join(' ')}</p>
+      <p className="text-[15px]/[22px] text-muted max-lg:text-lg/xl">
+        {sentenceInEnglish.join(' ')}
+      </p>
     </>
   );
 }

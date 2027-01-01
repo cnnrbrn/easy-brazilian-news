@@ -9,7 +9,7 @@ type PdfDownloadLinkProps = {
 };
 
 const layoutClasses =
-  'h-12 items-center justify-center gap-sm rounded-md border text-[15px]/[20px] font-semibold md:h-10 md:w-fit md:pr-md md:pl-[14px] lg:h-auto lg:gap-[6px] lg:border-0 lg:p-0 lg:font-medium';
+  'h-11 w-fit items-center justify-center gap-sm rounded-md border pr-md pl-[14px] text-[15px]/[20px] font-semibold md:h-10 lg:h-auto lg:gap-[6px] lg:border-0 lg:p-0 lg:font-medium';
 
 // The page renders one link per theme and CSS shows the one for the reader's theme, like the
 // theme toggle: the server can't know the theme. A plain <a>, since the PDF is a server route.
@@ -96,11 +96,12 @@ export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
         )}
       </a>
 
-      {/* Stays until the next click. From md up it sits under the button without moving the heading. */}
+      {/* Stays until the next click. From md up it sits under the button without moving the heading.
+          On phones, w-0 with min-w-full wraps it to the button's width, so it can't widen the row. */}
       {hasFailed && (
         <p
           role="alert"
-          className="text-sm/sm font-medium text-error md:absolute md:top-full md:right-0 md:mt-[6px] md:whitespace-nowrap"
+          className="text-sm/sm font-medium text-error max-md:w-0 max-md:min-w-full md:absolute md:top-full md:right-0 md:mt-[6px] md:whitespace-nowrap"
         >
           Couldn't download the PDF. Try again.
         </p>
