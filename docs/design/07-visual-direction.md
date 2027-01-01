@@ -55,12 +55,18 @@ Inter for reading, and Barlow Condensed Bold in capitals for the wordmark and co
 | Marker      | #FFD23F | #FFD23F | text on it 10.9 / 12.5  |
 | Marker edge | #9A7300 | -       | 4.35 on white           |
 | Error       | #C62828 | #FF9E8F | 5.6 / 9.1               |
+| Page        | #E9EDF5 | #0B1530 | muted on it 5.1 / 7.2   |
+| Card        | #FFFFFF | #182650 | muted on it 6.0 / 5.9   |
+| Card line   | #D3DAE8 | #2C3B68 | 1.4 / 1.35 on the card  |
 
 The style tile and the design tokens are in Paper, on the Style Guide page.
 
 The surface is a slight navy tint, or one step lighter than the background in dark mode, for the
 email block and footer, so the end of the page reads as its own area. The header stays on the
 background, so the covers are the only strong colour.
+
+Page, card and card line are only for the episode page on phones and tablets, where the summary
+and each story sit on a card. Desktop keeps the plain background.
 
 The video moves to the dark theme's navy and text colour, so the video and the dark page look
 like one surface.

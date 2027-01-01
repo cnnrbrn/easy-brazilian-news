@@ -9,7 +9,7 @@ type PdfDownloadLinkProps = {
 };
 
 const layoutClasses =
-  'h-11 w-fit items-center justify-center gap-sm rounded-md border pr-md pl-[14px] text-[15px]/[20px] font-semibold md:h-10 lg:h-auto lg:gap-[6px] lg:border-0 lg:p-0 lg:font-medium';
+  'h-11 w-fit items-center justify-center gap-sm rounded-md border bg-card pr-md pl-[14px] text-[15px]/[20px] font-semibold md:h-10 lg:h-auto lg:gap-[6px] lg:border-0 lg:bg-transparent lg:p-0 lg:font-medium';
 
 // The page renders one link per theme and CSS shows the one for the reader's theme, like the
 // theme toggle: the server can't know the theme. A plain <a>, since the PDF is a server route.
@@ -74,7 +74,7 @@ export function PdfDownloadLink({ slug, theme }: PdfDownloadLinkProps) {
   }
 
   const stateClasses = isPreparing
-    ? 'cursor-default border-line text-muted'
+    ? 'cursor-default border-card-line text-muted'
     : 'border-link text-link lg:underline';
 
   return (

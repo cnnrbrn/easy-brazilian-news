@@ -11,7 +11,7 @@ export function WordGloss({ text }: WordGlossProps) {
   return (
     <AboveWord>
       <span aria-hidden="true" className="text-link">
-        {text ?? <span className="my-1 block h-3 w-13 rounded-sm bg-line" />}
+        {text ?? <span className="my-1 block h-3 w-13 rounded-sm bg-card-line lg:bg-line" />}
       </span>
     </AboveWord>
   );

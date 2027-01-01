@@ -61,5 +61,7 @@ function wordClasses(isSpoken: boolean, isUnderlined: boolean) {
 const spokenWordClasses =
   '-mx-1 rounded-sm border-b-2 border-marker-edge bg-marker px-1 text-on-marker dark:border-transparent';
 
-// A 2px gap, then the green line. Shadows, because the marker already uses the border.
-const underlineBelowMarkerClasses = 'shadow-[0_2px_var(--color-bg),0_4px_var(--color-link)]';
+// A 2px gap, then the green line. Shadows, because the marker already uses the border. The gap has
+// the colour behind the text: a card below lg, the page on desktop.
+const underlineBelowMarkerClasses =
+  'shadow-[0_2px_var(--color-card),0_4px_var(--color-link)] lg:shadow-[0_2px_var(--color-bg),0_4px_var(--color-link)]';
