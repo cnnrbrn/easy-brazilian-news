@@ -2,6 +2,8 @@ import 'reflect-metadata';
 // Loads .env into process.env before anything reads it. In production the
 // variables come from the environment itself and this finds nothing to do.
 import 'dotenv/config';
+// Before Nest, or Sentry can't hook into it to catch errors.
+import './instrument';
 
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';

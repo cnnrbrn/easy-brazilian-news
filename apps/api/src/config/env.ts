@@ -53,6 +53,8 @@ const envSchema = z.object({
   BROWSER_URL: z.url({ protocol: /^wss?$/ }).default('ws://127.0.0.1:3002/'),
   // The web app as the browser reaches it, to open the print page.
   WEB_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:3001'),
+  // Where errors are sent. Only set in production. Read in instrument.ts, before Nest starts.
+  SENTRY_DSN: z.url({ protocol: /^https?$/ }).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
