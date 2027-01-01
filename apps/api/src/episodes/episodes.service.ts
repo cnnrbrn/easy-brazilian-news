@@ -8,6 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { CreateEpisodeInput, LineBreaksInput, UpdateEpisodeInput } from '@ebn/contracts';
+import * as Sentry from '@sentry/nestjs';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { ElevenLabsClient } from '../audio/elevenlabs.client';
@@ -220,9 +221,10 @@ export class EpisodesService {
     }
 
     const { text, titles } = prepareScript(current.script);
-    // Logged here: Nest doesn't log the 502 or its cause.
+    // Reported here: Nest doesn't log the 502 or its cause, and Sentry ignores it.
     const speech = await this.elevenLabs.textToSpeech(text).catch((error) => {
       this.logger.error(`ElevenLabs failed to make the audio for episode ${id}`, error);
+      Sentry.captureException(error);
       throw new BadGatewayException('ElevenLabs request failed');
     });
 

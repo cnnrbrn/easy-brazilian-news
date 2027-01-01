@@ -1,4 +1,5 @@
 import { BadGatewayException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { and, eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -46,11 +47,12 @@ export class TranslationsService {
       );
     if (saved) return saved.translation;
 
-    // Logged here: Nest doesn't log the 502 or its cause.
+    // Reported here: Nest doesn't log the 502 or its cause, and Sentry ignores it.
     const translation = await this.deepl
       .translateWord(withoutPunctuation(word), sentence)
       .catch((error) => {
         this.logger.error('DeepL failed to translate a word', error);
+        Sentry.captureException(error);
         throw new BadGatewayException('DeepL failed to translate the word');
       });
 

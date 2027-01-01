@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { type GeneratedThumbnails, type GenerateThumbnailsInput } from '@ebn/contracts';
+import * as Sentry from '@sentry/nestjs';
 import { eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -66,6 +67,7 @@ export class ThumbnailsService {
       pngs = results.flat();
     } catch (error) {
       this.logger.error('OpenAI failed to draw the thumbnails', error);
+      Sentry.captureException(error);
       throw new BadGatewayException("OpenAI couldn't draw them. Try again.");
     }
 

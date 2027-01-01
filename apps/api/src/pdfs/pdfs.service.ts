@@ -1,4 +1,5 @@
 import { BadGatewayException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { and, eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -36,9 +37,10 @@ export class PdfsService {
     // saved copy would never equal updated_at in SQL. Both sides here are cut to milliseconds.
     if (row.pdf && row.builtFrom?.getTime() === row.updatedAt.getTime()) return row.pdf;
 
-    // Logged here: Nest doesn't log the 502 or its cause.
+    // Reported here: Nest doesn't log the 502 or its cause, and Sentry ignores it.
     const pdf = await this.printer.print(slug, theme).catch((error) => {
       this.logger.error(`The browser failed to print ${slug} (${theme})`, error);
+      Sentry.captureException(error);
       throw new BadGatewayException('The browser failed to print the PDF');
     });
 

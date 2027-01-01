@@ -14,6 +14,7 @@ import type {
   WrittenCopy,
   WrittenYoutubeCopy,
 } from '@ebn/contracts';
+import * as Sentry from '@sentry/nestjs';
 import { eq } from 'drizzle-orm';
 
 import { DRIZZLE, type Database } from '../db/drizzle.module';
@@ -146,6 +147,7 @@ export class CopyService {
       text = await generator.generate(prompt);
     } catch (error) {
       this.logger.error(`${name} failed to write the ${what}`, error);
+      Sentry.captureException(error);
       throw new BadGatewayException(`${name} couldn't write it. Try again, or pick another.`);
     }
 
