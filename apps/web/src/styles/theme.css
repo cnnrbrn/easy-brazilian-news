@@ -12,6 +12,13 @@
   --color-error: #C62828;
   --color-surface: #F4F6FA;
   --color-field: #808A9E;
+  --color-page: #E9EDF5;
+  --color-card: #FFFFFF;
+  --color-card-line: #D3DAE8;
+  --color-drawer: #10214A;
+  --color-drawer-muted: #B4BDD2;
+  --color-drawer-line: #3F5088;
+  --color-drawer-button: #5B6C9E;
   --color-video-bg: #0B1530;
   --color-video-text: #E8ECF5;
   --color-cover-jade: #3DBE9A;
@@ -78,4 +85,8 @@
   --color-error: #FF9E8F;
   --color-surface: #101C3D;
   --color-field: #6B7894;
+  --color-page: #0B1530;
+  --color-card: #182650;
+  --color-card-line: #2C3B68;
+  --color-drawer: #24356B;
 }

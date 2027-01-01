@@ -45,22 +45,35 @@ The flag's four colours, toned down: navy does most of the work, yellow only for
 word and the logo's band, green only for links and rules (covers aside). Newsreader headings,
 Inter for reading, and Barlow Condensed Bold in capitals for the wordmark and cover titles.
 
-| Token       | Light   | Dark    | Contrast (light / dark) |
-| ----------- | ------- | ------- | ----------------------- |
-| Background  | #FFFFFF | #0B1530 |                         |
-| Surface     | #F4F6FA | #101C3D | muted on it 5.6 / 6.7   |
-| Text        | #10214A | #E8ECF5 | 15.7 / 15.2             |
-| Muted       | #5A6378 | #9AA4BC | 6.0 / 7.2               |
-| Green       | #00703C | #4ED18A | 6.2 / 9.3               |
-| Marker      | #FFD23F | #FFD23F | text on it 10.9 / 12.5  |
-| Marker edge | #9A7300 | -       | 4.35 on white           |
-| Error       | #C62828 | #FF9E8F | 5.6 / 9.1               |
+| Token         | Light   | Dark    | Contrast (light / dark)  |
+| ------------- | ------- | ------- | ------------------------ |
+| Background    | #FFFFFF | #0B1530 |                          |
+| Surface       | #F4F6FA | #101C3D | muted on it 5.6 / 6.7    |
+| Text          | #10214A | #E8ECF5 | 15.7 / 15.2              |
+| Muted         | #5A6378 | #9AA4BC | 6.0 / 7.2                |
+| Green         | #00703C | #4ED18A | 6.2 / 9.3                |
+| Marker        | #FFD23F | #FFD23F | text on it 10.9 / 12.5   |
+| Marker edge   | #9A7300 | -       | 4.35 on white            |
+| Error         | #C62828 | #FF9E8F | 5.6 / 9.1                |
+| Page          | #E9EDF5 | #0B1530 | muted on it 5.1 / 7.2    |
+| Card          | #FFFFFF | #182650 | muted on it 6.0 / 5.9    |
+| Card line     | #D3DAE8 | #2C3B68 | 1.4 / 1.35 on the card   |
+| Drawer        | #10214A | #24356B | text on it 13.3 / 9.9    |
+| Drawer muted  | #B4BDD2 | #B4BDD2 | 8.3 / 6.2 on the drawer  |
+| Drawer line   | #3F5088 | #3F5088 | 2.0 / 1.5 on the drawer  |
+| Drawer button | #5B6C9E | #5B6C9E | 3.05 / 2.3 on the drawer |
 
 The style tile and the design tokens are in Paper, on the Style Guide page.
 
 The surface is a slight navy tint, or one step lighter than the background in dark mode, for the
 email block and footer, so the end of the page reads as its own area. The header stays on the
 background, so the covers are the only strong colour.
+
+Page, card and card line are only for the episode page on phones and tablets, where the summary
+and each story sit on a card. Desktop keeps the plain background.
+
+The explanation drawer, also phones and tablets only, is navy in both themes, so it stands out from
+the cards. Its text, green and error colours are the dark theme's.
 
 The video moves to the dark theme's navy and text colour, so the video and the dark page look
 like one surface.
