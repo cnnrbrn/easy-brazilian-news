@@ -5,10 +5,18 @@
 # Keeps these containers apart from the other site's on the same box.
 name: ebn
 
+# Docker keeps logs without a limit by default. This keeps the newest 30MB per container.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
 services:
   api:
     image: ghcr.io/cnnrbrn/easy-brazilian-news-api:${IMAGE_TAG:?set IMAGE_TAG to a commit sha}
     restart: unless-stopped
+    logging: *logging
     # Written by the deploy from GitHub secrets; never committed.
     env_file: .env.production
     environment:
@@ -42,6 +50,7 @@ services:
     # The same version as playwright-core in the API, or they refuse to connect.
     image: mcr.microsoft.com/playwright:v1.66.1-noble
     restart: unless-stopped
+    logging: *logging
     init: true
     user: pwuser
     working_dir: /home/pwuser
@@ -55,6 +64,7 @@ services:
   web:
     image: ghcr.io/cnnrbrn/easy-brazilian-news-web:${IMAGE_TAG:?set IMAGE_TAG to a commit sha}
     restart: unless-stopped
+    logging: *logging
     environment:
       NODE_ENV: production
       PORT: 3000
