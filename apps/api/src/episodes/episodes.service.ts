@@ -4,6 +4,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import type { CreateEpisodeInput, LineBreaksInput, UpdateEpisodeInput } from '@ebn/contracts';
@@ -68,6 +69,8 @@ function emptyToNull(value: string | undefined) {
 
 @Injectable()
 export class EpisodesService {
+  private readonly logger = new Logger('Episodes');
+
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly elevenLabs: ElevenLabsClient,
@@ -217,8 +220,10 @@ export class EpisodesService {
     }
 
     const { text, titles } = prepareScript(current.script);
+    // Logged here: Nest doesn't log the 502 or its cause.
     const speech = await this.elevenLabs.textToSpeech(text).catch((error) => {
-      throw new BadGatewayException('ElevenLabs request failed', { cause: error });
+      this.logger.error(`ElevenLabs failed to make the audio for episode ${id}`, error);
+      throw new BadGatewayException('ElevenLabs request failed');
     });
 
     const words = toWords(speech.alignment, titles);
