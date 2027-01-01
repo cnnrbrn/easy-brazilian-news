@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/nestjs';
 
+import { withoutEmails } from './common/without-emails';
 import { withoutQueryValues } from './common/without-query-values';
 
 // Without SENTRY_DSN nothing is sent, so Sentry is off locally.
@@ -26,7 +27,7 @@ Sentry.init({
   maxBreadcrumbs: 0,
   beforeSend(event) {
     for (const exception of event.exception?.values ?? []) {
-      if (exception.value) exception.value = withoutQueryValues(exception.value);
+      if (exception.value) exception.value = withoutEmails(withoutQueryValues(exception.value));
     }
     return event;
   },
