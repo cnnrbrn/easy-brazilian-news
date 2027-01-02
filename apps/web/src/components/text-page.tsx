@@ -17,7 +17,7 @@ export function TextPage({
           <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
             {title}
           </h1>
-          <div className="text-lg/[28px] text-muted max-md:text-base">{intro}</div>
+          <div>{intro}</div>
         </div>
         {children}
       </div>

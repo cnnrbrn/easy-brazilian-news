@@ -21,7 +21,7 @@ function PrivacyPage() {
       title="Privacy"
       intro={
         <>
-          <p className="mb-3 text-sm/sm">Last updated 1 January 2027</p>
+          <p className="mb-3 text-sm/sm text-muted">Last updated 1 January 2027</p>
           <p>
             Easy Brazilian News has no ads. You don&apos;t need an account to read or watch, and the
             site counts visits without knowing who you are. It only sets a cookie if you sign in.
