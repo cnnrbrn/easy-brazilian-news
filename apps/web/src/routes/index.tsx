@@ -40,7 +40,7 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
         <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
           Brazilian news in slow, clear Portuguese
         </h1>
-        <p className="text-lg/[28px] text-muted max-lg:text-text">
+        <p className="text-lg/[28px]">
           Short news stories from Brazil, with an English summary and the full transcript.
         </p>
       </section>
@@ -59,7 +59,7 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
               <EpisodeCover episode={latest} size="large" isInCard />
             </Link>
             <div className="flex flex-col gap-3 max-lg:px-md max-lg:py-5 lg:gap-md">
-              <p className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase max-lg:text-sm/sm">
+              <p className="text-sm/sm font-semibold tracking-caps text-link uppercase">
                 Latest episode
               </p>
               <h2 className="font-heading text-2xl/2xl font-semibold max-lg:text-xl/xl">
@@ -73,10 +73,8 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
               </p>
               {latest.storyTitles.length > 0 && (
                 <div className="flex flex-col gap-sm py-xs">
-                  <h3 className="text-[15px]/[20px] font-semibold max-lg:text-sm/sm">
-                    In this episode
-                  </h3>
-                  <ul className="flex list-inside list-disc flex-col gap-sm text-base/base max-lg:list-outside max-lg:pl-4.5 max-lg:text-lg/xl">
+                  <h3 className="text-sm/sm font-semibold">In this episode</h3>
+                  <ul className="flex list-outside list-disc flex-col gap-sm pl-4.5 text-base/base max-lg:text-lg/xl">
                     {latest.storyTitles.map((storyTitle) => (
                       <li key={storyTitle}>{storyTitle}</li>
                     ))}

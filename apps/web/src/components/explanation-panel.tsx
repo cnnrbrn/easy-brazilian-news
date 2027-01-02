@@ -24,14 +24,12 @@ export function ExplanationPanel({
       className={`sticky top-10 flex flex-col gap-3 rounded-md border border-line p-lg max-lg:hidden ${isEmpty ? '' : 'border-t-[3px] border-t-link'}`}
     >
       <h2
-        className={`text-[13px]/[16px] font-semibold tracking-caps uppercase ${isEmpty ? 'text-muted' : 'text-link'}`}
+        className={`text-sm/sm font-semibold tracking-caps uppercase ${isEmpty ? 'text-muted' : 'text-link'}`}
       >
         Explanation
       </h2>
       {isEmpty ? (
-        <p className="text-[15px]/[22px] text-muted">
-          Click a word in the transcript to see what it means here.
-        </p>
+        <p className="text-base/base">Click a word in the transcript to see what it means here.</p>
       ) : (
         <SelectedWord
           word={selectedWord}

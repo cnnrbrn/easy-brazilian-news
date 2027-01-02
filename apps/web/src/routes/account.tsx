@@ -32,8 +32,10 @@ function AccountPage() {
     <main className="page-width pt-10 pb-2xl md:pt-22">
       <div className="mx-auto flex max-w-100 flex-col gap-5">
         <div className="flex flex-col gap-sm pb-sm">
-          <h1 className="font-heading text-[36px]/[40px] font-semibold tracking-tight">Account</h1>
-          <p className="text-base/base text-muted">{signedInUser.email}</p>
+          <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
+            Account
+          </h1>
+          <p className="text-base/base">{signedInUser.email}</p>
         </div>
         <button
           type="button"

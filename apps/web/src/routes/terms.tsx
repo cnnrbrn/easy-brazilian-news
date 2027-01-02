@@ -16,7 +16,10 @@ export const Route = createFileRoute('/terms')({
 
 function TermsPage() {
   return (
-    <TextPage title="Terms" intro={<p className="text-sm/sm">Last updated 30 November 2026</p>}>
+    <TextPage
+      title="Terms"
+      intro={<p className="text-sm/sm text-muted">Last updated 30 November 2026</p>}
+    >
       <TextSection heading="Using the site">
         <p>
           Easy Brazilian News is free for personal study. Share links to episodes as much as you

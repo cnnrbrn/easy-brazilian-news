@@ -179,13 +179,13 @@ export function CodeStep({ email, onSignedIn, onUseDifferentEmail }: CodeStepPro
         />
       )}
       {codeCheck.errorMessage !== null && (
-        <p id={errorId} role="alert" className="text-[15px]/sm font-medium text-error">
+        <p id={errorId} role="alert" className="text-base/base font-medium text-error">
           {codeCheck.errorMessage}
         </p>
       )}
       {/* Only right after a new code: any try after it sets an error message or signs in. */}
       {codeCheck.newCodesSent > 0 && codeCheck.errorMessage === null && (
-        <p role="status" className="text-[15px]/sm text-muted">
+        <p role="status" className="text-base/base">
           We sent a new code.
         </p>
       )}
@@ -207,7 +207,7 @@ export function CodeStep({ email, onSignedIn, onUseDifferentEmail }: CodeStepPro
         <button
           type="button"
           onClick={onUseDifferentEmail}
-          className="text-[15px]/sm font-medium text-link underline"
+          className="text-base/base font-medium text-link underline"
         >
           Use a different email
         </button>
@@ -240,7 +240,7 @@ function ResendCodeButton({ isSending, onClick }: { isSending: boolean; onClick:
       type="button"
       onClick={onClick}
       disabled={isCoolingDown || isSending}
-      className="text-[15px]/sm font-medium text-link underline disabled:text-muted disabled:no-underline"
+      className="text-base/base font-medium text-link underline disabled:text-muted disabled:no-underline"
     >
       {buttonText()}
     </button>

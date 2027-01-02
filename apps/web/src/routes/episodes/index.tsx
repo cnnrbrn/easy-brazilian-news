@@ -59,10 +59,10 @@ export function AllEpisodesPage({ episodePage }: { episodePage: PublicEpisodePag
   return (
     <main className="page-width flex flex-col gap-10 pt-xl pb-20 md:pt-14">
       <div className="flex flex-col gap-sm">
-        <h1 className="font-heading text-3xl/3xl font-semibold tracking-tight md:text-[48px]/[52px]">
+        <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
           All episodes
         </h1>
-        <p className="text-base/base text-muted md:text-[17px]/[26px]">Two a week, newest first.</p>
+        <p className="text-base/base">Two a week, newest first.</p>
       </div>
 
       {groupByMonth(episodes).map((month) => (
@@ -86,7 +86,7 @@ export function AllEpisodesPage({ episodePage }: { episodePage: PublicEpisodePag
                     <EpisodeCover episode={episode} size="thumbnail" />
                   </div>
                   <div className="flex grow flex-col gap-1.5">
-                    <h3 className="font-heading text-lg/base font-semibold group-hover:underline sm:text-[22px]/[28px]">
+                    <h3 className="font-heading text-lg/base font-semibold group-hover:underline">
                       {episode.title}
                     </h3>
                     {episode.storyTitles.length > 0 && (
