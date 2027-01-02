@@ -19,18 +19,19 @@ const coverSizes = {
   large: '(min-width: 1024px) 744px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)',
   small:
     '(min-width: 1024px) 352px, (min-width: 768px) calc(50vw - 56px), (min-width: 640px) calc(50vw - 36px), calc(100vw - 48px)',
+  thumbnail: '(min-width: 640px) 160px, 112px',
 };
 
-export const tagDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
+const tagDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
 
 // The colour saved on the episode, the same one its YouTube thumbnail was drawn in.
-export function coverColour(episode: PublicEpisode) {
+function coverColour(episode: PublicEpisode) {
   return coverClassNames[episode.coverColour];
 }
 
 type EpisodeCoverProps = {
   episode: PublicEpisode;
-  size: 'large' | 'small';
+  size: 'large' | 'small' | 'thumbnail';
   // Fills the top of a card on phones and tablets, so the card draws the corners and sides.
   isInCard?: boolean;
 };
@@ -64,6 +65,15 @@ export function EpisodeCover({ episode, size, isInCard = false }: EpisodeCoverPr
         ref={(image) => {
           if (image?.complete && image.naturalWidth === 0) setThumbnailFailed(true);
         }}
+      />
+    );
+  }
+
+  // Too small for the title, so only the episode's colour.
+  if (size === 'thumbnail') {
+    return (
+      <div
+        className={`aspect-video w-full rounded-md border border-cover-edge dark:border-transparent ${coverColour(episode)}`}
       />
     );
   }
