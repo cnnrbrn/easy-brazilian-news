@@ -8,8 +8,8 @@ export const Route = createFileRoute('/login')({
   // /login?redirect=https://evil.com would send people there straight after they sign in.
   validateSearch: (search): { redirect?: string } => {
     const path = safeRedirectPath(search.redirect);
-    if (path === null) return {};
-    return { redirect: path };
+    // Not {}: the router merges this over the raw search, so the bad address would stay.
+    return { redirect: path ?? undefined };
   },
   // Signing in again would only replace the session the reader already has.
   beforeLoad: ({ context, search }) => {
