@@ -4,6 +4,9 @@ import { Logo } from './logo';
 import { MobileMenu } from './mobile-menu';
 import { ThemeToggle } from './theme-toggle';
 
+// The router sets aria-current="page" on the link to the page you're on.
+const navLinkClassName =
+  'hidden text-[15px] leading-4.5 font-medium decoration-link decoration-2 underline-offset-8 aria-[current=page]:underline md:block';
 const accountButtonClassName =
   'hidden h-11 items-center rounded-md px-5 text-[15px] leading-[18px] font-semibold md:flex';
 
@@ -21,10 +24,15 @@ export function SiteHeader() {
         <div className="flex items-center gap-sm">
           {/* The links show from tablet up; phones get them in the menu. */}
           <nav aria-label="Main" className="flex items-center gap-lg">
+            {/* Current on every page of the list, but not on a single episode. */}
             <Link
-              to="/how-it-works"
-              className="hidden text-[15px] leading-4.5 font-medium md:block"
+              to="/episodes"
+              activeOptions={{ exact: true, includeSearch: false }}
+              className={navLinkClassName}
             >
+              All episodes
+            </Link>
+            <Link to="/how-it-works" className={navLinkClassName}>
               How it works
             </Link>
             <ThemeToggle />

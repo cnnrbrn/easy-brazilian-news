@@ -6,7 +6,9 @@ import { ThemeToggle } from './theme-toggle';
 
 const buttonClassName =
   'flex h-11 items-center gap-sm rounded-md border border-line px-3 text-[15px] leading-[18px] font-medium';
-const linkClassName = 'flex h-3xl items-center border-b border-line text-lg font-medium';
+// The router sets aria-current="page" on the link to the page you're on.
+const linkClassName =
+  'flex h-3xl items-center border-b border-line text-lg font-medium aria-[current=page]:border-b-2 aria-[current=page]:border-link';
 
 // A modal <dialog>: the browser closes it on Escape, keeps Tab inside it, makes the page behind
 // unclickable and returns focus to the Menu button on close.
@@ -67,6 +69,15 @@ export function MobileMenu({
           </div>
         </div>
         <nav aria-label="Menu" className="page-width flex flex-col py-sm">
+          {/* Current on every page of the list, but not on a single episode. */}
+          <Link
+            to="/episodes"
+            activeOptions={{ exact: true, includeSearch: false }}
+            onClick={closeMenu}
+            className={linkClassName}
+          >
+            All episodes
+          </Link>
           <Link to="/how-it-works" onClick={closeMenu} className={linkClassName}>
             How it works
           </Link>
@@ -78,6 +89,7 @@ export function MobileMenu({
             <Link
               to="/login"
               search={{ redirect: currentPath }}
+              activeOptions={{ includeSearch: false }}
               onClick={closeMenu}
               className={linkClassName}
             >

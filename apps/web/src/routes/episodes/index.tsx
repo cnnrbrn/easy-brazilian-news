@@ -2,7 +2,7 @@ import { publicEpisodesQuerySchema, type PublicEpisodePage } from '@ebn/contract
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 
-import { coverColour, tagDate } from '../../components/episode-cover';
+import { EpisodeCover } from '../../components/episode-cover';
 import { fetchFromApi } from '../../lib/api';
 import { groupByMonth } from '../../lib/group-by-month';
 import { pageNumbers } from '../../lib/page-numbers';
@@ -79,16 +79,11 @@ export function AllEpisodesPage({ episodePage }: { episodePage: PublicEpisodePag
                 <Link
                   to="/episodes/$slug"
                   params={{ slug: episode.slug }}
-                  className="group flex items-center gap-md py-md sm:gap-lg sm:py-5"
+                  className="group flex items-start gap-md py-md sm:items-center sm:gap-lg sm:py-5"
                 >
-                  {/* A small cover: the colour and date, no title. */}
-                  <div
-                    aria-hidden
-                    className={`flex h-13 w-24 shrink-0 items-end rounded-md border border-cover-edge p-1.5 sm:h-18 sm:w-32 sm:p-sm dark:border-transparent ${coverColour(episode)}`}
-                  >
-                    <span className="rounded-[2px] bg-[#10214A] px-[5px] py-0.5 font-brand text-[11px]/[13px] font-bold text-[#FFFFFF] uppercase sm:text-xs/[14px]">
-                      {tagDate.format(new Date(episode.date))}
-                    </span>
+                  {/* On phones, 4px down, level with the title's capitals. */}
+                  <div className="w-28 shrink-0 max-sm:mt-1 sm:w-40">
+                    <EpisodeCover episode={episode} size="thumbnail" />
                   </div>
                   <div className="flex grow flex-col gap-1.5">
                     <h3 className="font-heading text-lg/base font-semibold group-hover:underline sm:text-[22px]/[28px]">
