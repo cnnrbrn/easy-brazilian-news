@@ -23,7 +23,8 @@ export const Route = createFileRoute('/episodes/')({
   // first page can leave it out, and a bad value shows page 1 instead of an error.
   validateSearch: (search): { page?: number } => {
     const parsed = publicEpisodesQuerySchema.safeParse(search);
-    return parsed.success && parsed.data.page > 1 ? { page: parsed.data.page } : {};
+    // Not {}: the router merges this over the raw search, so a bad page would stay.
+    return { page: parsed.success && parsed.data.page > 1 ? parsed.data.page : undefined };
   },
   loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
   loader: async ({ deps }) => {
