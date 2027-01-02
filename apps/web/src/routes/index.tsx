@@ -96,10 +96,10 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
       )}
 
       {earlier.length > 0 && (
-        <section className="border-t border-line">
-          <div className="page-width flex flex-col gap-xl pt-14 pb-18">
+        <section className="lg:border-t lg:border-line">
+          <div className="page-width flex flex-col gap-md pb-2xl lg:gap-xl lg:pt-14 lg:pb-18">
             <h2 className="font-heading text-2xl/2xl font-semibold">Earlier episodes</h2>
-            <ul className="grid gap-x-xl gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-md sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-xl lg:gap-y-10">
               {earlier.map((episode, index) => (
                 // Phones show 4: six full-width covers made the page too long.
                 <li key={episode.slug} className={index >= 4 ? 'max-sm:hidden' : undefined}>
@@ -107,20 +107,22 @@ export function HomePage({ episodes }: { episodes: PublicEpisode[] }) {
                   <Link
                     to="/episodes/$slug"
                     params={{ slug: episode.slug }}
-                    className="group flex flex-col gap-3"
+                    className="group flex flex-col max-lg:h-full max-lg:overflow-clip max-lg:rounded-md max-lg:border max-lg:border-card-line max-lg:bg-card lg:gap-3"
                   >
-                    <EpisodeCover episode={episode} size="small" />
-                    <p className="text-sm/sm text-muted">{formatDate(episode.date)}</p>
-                    <h3 className="font-heading text-lg/base font-semibold group-hover:underline">
-                      {episode.title}
-                    </h3>
+                    <EpisodeCover episode={episode} size="small" isInCard />
+                    <div className="flex flex-col gap-sm max-lg:px-md max-lg:pt-md max-lg:pb-5 lg:gap-3">
+                      <p className="text-sm/sm text-muted">{formatDate(episode.date)}</p>
+                      <h3 className="font-heading text-lg/base font-semibold group-hover:underline">
+                        {episode.title}
+                      </h3>
+                    </div>
                   </Link>
                 </li>
               ))}
             </ul>
             <Link
               to="/episodes"
-              className="flex items-center justify-center self-start rounded-md border border-text px-5 py-3 text-[15px]/[18px] font-semibold max-md:h-12 max-md:self-stretch"
+              className="flex items-center justify-center self-start rounded-md border border-text px-5 py-3 text-[15px]/[18px] font-semibold max-lg:bg-card max-md:h-12 max-md:self-stretch"
             >
               Older episodes
             </Link>

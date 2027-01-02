@@ -69,8 +69,8 @@ The surface is a slight navy tint, or one step lighter than the background in da
 email block and footer, so the end of the page reads as its own area. The header stays on the
 background, so the covers are the only strong colour.
 
-Page, card and card line are only for the episode page on phones and tablets, where the summary
-and each story sit on a card. Desktop keeps the plain background.
+Page, card and card line are only for the episode page and Home on phones and tablets, where the
+summary, each story and each of Home's episodes sit on a card. Desktop keeps the plain background.
 
 The explanation drawer, also phones and tablets only, is navy in both themes, so it stands out from
 the cards. Its text, green and error colours are the dark theme's.
