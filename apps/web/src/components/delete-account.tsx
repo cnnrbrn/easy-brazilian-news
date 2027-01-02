@@ -46,8 +46,8 @@ export function DeleteAccount() {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-heading text-[22px]/[28px] font-semibold">Delete account</h2>
-      <p className="text-[15px]/[22px] text-muted">
+      <h2 className="font-heading text-xl/xl font-semibold">Delete account</h2>
+      <p className="text-base/base">
         Deletes your account and email address. This can't be undone.
       </p>
       <button
@@ -59,7 +59,7 @@ export function DeleteAccount() {
         Delete account
       </button>
       {deleteResult.failure === 'sign-in-too-old' && (
-        <p role="alert" className="text-[15px]/[22px] font-medium text-error">
+        <p role="alert" className="text-base/base font-medium text-error">
           For your safety,{' '}
           <button type="button" onClick={logInAgain} className="underline">
             log in again
@@ -68,7 +68,7 @@ export function DeleteAccount() {
         </p>
       )}
       {deleteResult.failure === 'request-failed' && (
-        <p role="alert" className="text-[15px]/[22px] font-medium text-error">
+        <p role="alert" className="text-base/base font-medium text-error">
           We couldn't delete your account. Check your connection and try again.
         </p>
       )}
@@ -83,13 +83,10 @@ export function DeleteAccount() {
         <form action={formAction} className="flex flex-col gap-md md:gap-3">
           <div aria-hidden="true" className="mx-auto h-1 w-9 rounded-[2px] bg-line md:hidden" />
           <div className="flex flex-col gap-1.5 pt-sm md:pt-0">
-            <h2
-              id={titleId}
-              className="font-heading text-[28px]/[32px] font-semibold md:text-[26px]/[30px]"
-            >
+            <h2 id={titleId} className="font-heading text-xl/xl font-semibold">
               Delete your account?
             </h2>
-            <p id={descriptionId} className="text-[15px]/[22px] text-muted">
+            <p id={descriptionId} className="text-base/base">
               This deletes your account and email address. It can't be undone.
             </p>
           </div>

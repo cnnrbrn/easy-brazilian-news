@@ -73,8 +73,10 @@ function FormHeader({
   if (headingLevel === 'h1') {
     return (
       <div className="flex flex-col gap-sm pb-sm">
-        <h1 className="font-heading text-[36px]/[40px] font-semibold tracking-tight">{heading}</h1>
-        <p className="text-base/base text-muted">{intro}</p>
+        <h1 className="font-heading text-2xl/2xl font-semibold tracking-tight md:text-3xl/3xl">
+          {heading}
+        </h1>
+        <p className="text-base/base">{intro}</p>
       </div>
     );
   }
@@ -82,8 +84,8 @@ function FormHeader({
   return (
     <div className="flex items-start justify-between gap-md">
       <div className="flex flex-col gap-1.5">
-        <h2 className="font-heading text-[28px]/[32px] font-semibold">{heading}</h2>
-        <p className="text-[15px]/[22px] text-muted">{intro}</p>
+        <h2 className="font-heading text-xl/xl font-semibold">{heading}</h2>
+        <p className="text-base/base">{intro}</p>
       </div>
       {headerAction}
     </div>

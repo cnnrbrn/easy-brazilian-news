@@ -72,7 +72,7 @@ export function EmailStep({ previousEmail, onCodeSent }: EmailStepProps) {
     // own check would also let "ana@example" through.
     <form action={formAction} noValidate className="flex flex-col gap-md">
       <div className="flex flex-col gap-sm">
-        <label htmlFor={emailId} className="text-[15px]/[18px] font-medium">
+        <label htmlFor={emailId} className="text-base/sm font-medium">
           Email
         </label>
         <input
@@ -91,7 +91,7 @@ export function EmailStep({ previousEmail, onCodeSent }: EmailStepProps) {
           className={`h-12 rounded-md bg-bg px-3.5 text-base/sm placeholder:text-muted ${fieldBorderClass}`}
         />
         {sendResult.errorMessage !== null && (
-          <p id={errorId} role="alert" className="text-[15px]/sm font-medium text-error">
+          <p id={errorId} role="alert" className="text-base/base font-medium text-error">
             {sendResult.errorMessage}
           </p>
         )}

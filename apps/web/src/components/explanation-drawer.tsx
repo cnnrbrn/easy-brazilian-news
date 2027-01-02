@@ -33,16 +33,16 @@ export function ExplanationDrawer({
       {/* `dark` gives everything inside the dark colours in both themes. Not on the <dialog>: its
           background follows the page's theme. */}
       <div className="dark max-h-[80dvh] overflow-y-auto rounded-t-[16px] border-t-[3px] border-link text-text">
-        {/* Lighter greys and lines than the dark page's. On its own <div>, or `dark` would win. */}
+        {/* Lighter lines than the dark page's. On its own <div>, or `dark` would win. */}
         <div
           aria-live="polite"
-          className="flex flex-col gap-3 px-5 pt-sm pb-xl [--color-line:var(--color-drawer-line)] [--color-muted:var(--color-drawer-muted)] md:px-10 [&_button]:border-drawer-button"
+          className="flex flex-col gap-3 px-5 pt-sm pb-xl [--color-line:var(--color-drawer-line)] md:px-10 [&_button]:border-drawer-button"
         >
           <div aria-hidden="true" className="mx-auto h-1 w-9 rounded-[2px] bg-drawer-button" />
           <div className="flex items-center justify-between">
             <h2
               id={headingId}
-              className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase"
+              className="text-sm/sm font-semibold tracking-caps text-link uppercase"
             >
               Explanation
             </h2>

@@ -13,7 +13,7 @@ export function ExplanationMessage({ status, onTryAgain, onLogIn }: ExplanationM
 
   if (status === 'failed') {
     return (
-      <p className="text-[15px]/[22px] text-error max-lg:text-lg/xl">
+      <p className="text-base/base text-error max-lg:text-lg/xl">
         The explanation didn’t load.{' '}
         <button type="button" onClick={onTryAgain} className="cursor-pointer underline">
           Try again
@@ -25,10 +25,10 @@ export function ExplanationMessage({ status, onTryAgain, onLogIn }: ExplanationM
   if (signedInUser !== null) {
     return (
       <>
-        <p className="text-[15px]/[22px] font-semibold max-lg:text-lg/xl">
+        <p className="text-base/base font-semibold max-lg:text-lg/xl">
           You’ve used today’s explanations. More tomorrow.
         </p>
-        <p className="text-[15px]/[22px] text-muted max-lg:text-lg/xl">
+        <p className="text-base/base max-lg:text-lg/xl">
           The video and transcript still work as normal.
         </p>
       </>
@@ -37,7 +37,7 @@ export function ExplanationMessage({ status, onTryAgain, onLogIn }: ExplanationM
 
   return (
     <>
-      <p className="text-[15px]/[22px] font-semibold max-lg:text-lg/xl">
+      <p className="text-base/base font-semibold max-lg:text-lg/xl">
         You’ve used today’s {EXPLANATIONS_PER_DAY_LOGGED_OUT} free explanations. Log in for{' '}
         {EXPLANATIONS_PER_DAY_LOGGED_IN} a day. It’s free.
       </p>

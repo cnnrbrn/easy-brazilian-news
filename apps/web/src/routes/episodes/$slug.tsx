@@ -184,7 +184,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
         <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-md lg:self-stretch">
           {(episode.summary || episode.storyTitles.length > 0) && (
             <aside className="flex flex-col gap-3 rounded-md border border-t-[3px] border-card-line border-t-link bg-card px-md py-5 lg:border-line lg:border-t-link lg:bg-transparent lg:p-lg">
-              <h2 className="text-[13px]/[16px] font-semibold tracking-caps text-link uppercase">
+              <h2 className="text-sm/sm font-semibold tracking-caps text-link uppercase">
                 Summary
               </h2>
               {episode.summary && (
@@ -229,7 +229,7 @@ export function EpisodePage({ episode }: { episode: PublicEpisodeDetail }) {
                 <PdfDownloadLink slug={episode.slug} theme="dark" />
               </div>
               {/* Desktop has this hint in ExplanationPanel. */}
-              <p className="text-[18px]/[26px] lg:hidden">Tap a word to see what it means here.</p>
+              <p className="text-lg/xl lg:hidden">Tap a word to see what it means here.</p>
             </div>
             {stories.map((story, index) => (
               <div

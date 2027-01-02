@@ -41,7 +41,7 @@ export function CodeInput({
         {Array.from({ length: CODE_LENGTH }, (_, index) => (
           <div
             key={index}
-            className={`flex h-14 flex-1 items-center justify-center rounded-md text-[22px]/[28px] font-medium ${boxBorderClass(index)}`}
+            className={`flex h-14 flex-1 items-center justify-center rounded-md text-xl/xl font-medium ${boxBorderClass(index)}`}
           >
             {code[index]}
           </div>

@@ -59,7 +59,6 @@ Inter for reading, and Barlow Condensed Bold in capitals for the wordmark and co
 | Card          | #FFFFFF | #182650 | muted on it 6.0 / 5.9    |
 | Card line     | #D3DAE8 | #2C3B68 | 1.4 / 1.35 on the card   |
 | Drawer        | #10214A | #24356B | text on it 13.3 / 9.9    |
-| Drawer muted  | #B4BDD2 | #B4BDD2 | 8.3 / 6.2 on the drawer  |
 | Drawer line   | #3F5088 | #3F5088 | 2.0 / 1.5 on the drawer  |
 | Drawer button | #5B6C9E | #5B6C9E | 3.05 / 2.3 on the drawer |
 
